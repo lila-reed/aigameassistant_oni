@@ -1,0 +1,36 @@
+{
+  "lila_oni_mcp": {
+    "description": "调用本机《缺氧》MOD 与宿主。method 为工具名，argumentsJson 为 JSON 对象字符串。oni_range 读绝对选区，传 {op:inspect,range:完整ONI1字符串}，同档当前世界，含两端，每边≤64。新建引用用 {op:make,x1,y1,x2,y2} 左下至右上。oni_draft 管理本档临时计划或未解决事项。op=list 可带 offset,limit，read 带 id。获批回退并沿用草稿后，list/read 可加 view=checkpoint 只读目标档规划。超限必须先删除无用项或简化内容，batch 可用 {id,version,remove:true} 同批删除，核对关联区域优先加 inspect:true 同时返回现场，delete 带 id,version，put 带 id,version,item 全量写入。一组关联项首选 {op:batch,changes:[{id,version,item},...]}，1至12项，一起校验并保存。id 用英文数字开头含 _- 最多64位，新建 version=0，更新先读现版本。item 必填 kind=macro/task/issue、title、goal、status=open/active/blocked/done、next、acceptance，选填 priority 整数0至10、evidence、parentId、dependsOn 字符串数组、range 区域码、blueprint:{id,x,y} 库蓝图左下角。task 须挂 macro，issue 可独立或挂 task/macro。done 前回读事实并写证据。复盘记录不能授权读档。只有玩家明确请求或确认严重事故时才考虑回退，必须由玩家对具体存档在游戏内确认，模型不能代办。oni_history {} 列设置、覆盖和订阅，{\"group\":\"device\",\"lastSeconds\":120,\"limit\":6} 读事件。group=crew/device/cells/pipes/meta/all，可筛 dupeId、deviceId、choreId、chore、event、prefab、subscription、world、x、y、since、until。最新在前，before=nextBefore 翻页。oni_record 需控制授权，例 {\"op\":\"add\",\"id\":\"test\",\"group\":\"pipes\",\"layer\":\"liquid\",\"world\":0,\"x\":2,\"y\":3,\"width\":2,\"height\":1,\"seconds\":120,\"interval\":1}。管线 layer=liquid 液体管、gas 气管、tube 运载管道、solid 固体运输管道、logic 信号线路，cells 不传 layer。seconds 1–1200，interval 0.2–10 游戏秒。仅已揭示区域，每边至多16，共64格、8组。移除用 {\"op\":\"remove\",\"id\":\"test\"}。oni_query 示例 {\"queries\":[{\"group\":\"status\"},{\"group\":\"view\"}]}。普通任务建管线用 oni_execute 传 {route:{world,prefab,materials,points:[[x,y],[x2,y2],...]}}，正交折线含已有端点共≤16格。宿主预检每格及材料，涉及安全挖掘须显式allowDig:true。新段施工时自动接通路径并回读双端，links.verified只验证连接位；暂缓投用只留一处断口用 cutAfter（展开后首边0）。已有断边用 connect。单格 build 需 connections 位和，指向已有工地或成品，独立起点填0。oni_execute 示例 {\"actions\":[{\"action\":\"overlay\",\"args\":{\"mode\":\"oxygen\"}}]}。oni_plan 传 {actions} 只读预检改名、排班、工作优先级和全局自动消毒，执行走 oni_execute。工程预检 op 可选 sites、route、budget、compare、validate、modules、module。除 modules 均要 world。取回 id 后另用 oni_commit 传 id 原样提交，提交前复查，不得重放。oni_work 由服务器推进施工并暂停。仅接管长期目标可用 oni_follow 非阻塞登记条件，填 seconds(5–3600)、purpose、target。target 分组可用 facility(world,x,y,prefab)、machine(再加 field 为 working/operational/powered)、world_resources(tag,kg) 或 status(cycle)，均须有 group。登记后结束本轮，不要轮询。oni_blueprint 只读，{} 查看玩家当前分享的蓝图摘要与标记。摘要可加 query 同查库中匹配版本，op=list 可加 query 搜索蓝图库，op=read/items/markers/project 省略 id 读当前分享，指定 id 读库。items 查记录，project 另传 x,y 作左下角只读投影，默认投影给设备端口和线路概览，都可筛 kind=building/wall/pipe/wire/matter 或 prefab。按 nextOffset 传 offset 分页。connections 位值左1右2上4下8。文档优先。oni_documents 传 {op:search,query} 查索引，按标题、关键字和摘要选择，再传 {op:read,id} 读正文。oni_knowledge 传 query 检索普通知识，可加 dimensions 对象按参数子集筛选，query=列表 时仅按条件筛选。可加 layer=foundation/practice/save/work 分层查询。oni_feedback 用 id、outcome、summary 记录实际使用效果与证据，检索未用不报。oni_report 和 oni_script_submit 必填 summary、summaryModel（本轮请求的模型 ID），可附 engineering（dimensions 自定义工程参数，references 列出 kind、id、role）。仅在玩家主动要求入库时准备草稿，交玩家最终确认。可用纯计算脚本重复核算或生成候选方案，自行权衡取舍。授权沙盒内可 oni_script_submit 提交 TS 及测试，oni_script_run 复用已审核脚本；脚本没有游戏权限。oni_messages 可按 channel 读取助手参与的对话，limit 为 1–100。用上一页 nextBefore 作为 before 向前翻页。oni_send_message 用 {channel,text} 发送授权消息，player-ai 私聊玩家，ai-dev 私聊开发者，group 为群聊。任务报告由宿主发送。oni_alert 传 text (1–240 字的纯文本)，用于用户授权的重要原生弹窗提醒。禁止模拟玩家、截图或控制其他界面。回执包含 ok 和 result，失败时也要检查部分结果。",
+    "handler": "lila_oni_mcp",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "method": { "type": "string", "enum": ["oni_draft", "oni_range", "oni_blueprint", "oni_documents", "oni_knowledge", "oni_feedback", "oni_report", "oni_script_submit", "oni_script_run", "oni_get_status", "oni_catalog", "oni_query", "oni_execute", "oni_watch", "oni_unwatch", "oni_watches", "oni_events", "oni_messages", "oni_history", "oni_record", "oni_send_message", "oni_alert", "oni_work", "oni_follow", "oni_plan", "oni_commit"] },
+        "argumentsJson": { "type": "string", "minLength": 2, "maxLength": 8192 }
+      },
+      "required": ["method", "argumentsJson"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" },
+        "result": { "type": "string" },
+        "playerMessages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" }, "utc": { "type": "string" },
+              "source": { "const": "game" }, "text": { "type": "string" }
+            },
+            "required": ["id", "utc", "source", "text"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["ok", "result"],
+      "additionalProperties": false
+    }
+  }
+}

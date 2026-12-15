@@ -1,0 +1,70 @@
+/* Blueprint discussion and inspector */
+#atlas-alert, #bp-alert { background: #fff1d4; color: #834417; border-left: 4px solid #d38735; padding: 9px 15px; }
+#atlas-alert { margin-bottom: 16px; border-radius: 7px; }
+#show-blueprint, #chat-send { color: var(--green); background: #e3f3ed; border: 1px solid #badfd3; }
+#show-blueprint::before { content: "▦"; margin-right: .5em; }
+#chat-form { display: grid; gap: 9px; }
+.chat-actions, #pending-blueprint, .bp-top, #bp-input > div { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#chat-attach, #pending-title, #bp-example { margin-right: auto; }
+#chat-send { border-radius: 10px; padding: 9px 15px; font-weight: 600; }
+#chat-history { max-height: 325px; }
+#chat-history .ai p { border-left: 3px solid #479c87; }
+#pending-blueprint, .sheet-card { max-width: 100%; overflow-wrap: anywhere; border: 1px solid #acd4cf; border-radius: 10px; background: #effaf7; padding: 8px 12px; color: var(--green); }
+.sheet-card { display: grid; text-align: left; max-width: 93%; gap: 3px; }
+.sheet-card small { display: block; }
+.sheet-card:hover { border-color: var(--green); }
+#blueprint-viewer {
+  width: min(1340px,96vw); max-width: none; max-height: 96dvh; margin: auto; border: none;
+  border-radius: 18px; padding: 0; color: var(--ink); box-shadow: 0 28px 100px #00192550;
+}
+#blueprint-viewer:has(#bp-preview[hidden]) { width: min(700px,95vw); }
+#blueprint-viewer::backdrop { background: #051d2ab8; backdrop-filter: blur(4px); }
+.bp-top { border-bottom: 1px solid var(--line); padding: 15px 22px; }
+.bp-top > div { flex: 1; min-width: 150px; }
+#bp-title { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+#bp-close { font: 26px/32px system-ui; width: 34px; border-radius: 100%; background: #eff4f3; }
+#bp-input { padding: 22px; }
+#bp-json { font: 13px/1.6 Consolas, monospace; height: min(40dvh,330px); margin: 10px 0; }
+#bp-input > div { margin-top: 20px; }
+#bp-layers { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 12px 18px; }
+#bp-layers button { font-size: 13px; border-radius: 7px; border: 1px solid var(--line); padding: 5px 10px; display: flex; align-items: center; gap: 6px; }
+#bp-layers button:first-child { background: var(--ink); color: white; }
+#bp-layers [aria-pressed=true]:enabled { color: var(--ink); background: #f0f7f6; border-color: #bad6d1; }
+#bp-layers i { background: var(--layer); width: 9px; height: 9px; border-radius: 3px; }
+#bp-layers [aria-pressed=false] i { background: transparent; border: 1px solid #899; }
+#bp-layers [aria-pressed=false] { color: var(--muted); }
+#bp-main { display: grid; grid-template-columns: minmax(0,1fr) clamp(248px,25vw,330px); height: min(69dvh,850px); min-height: 380px; }
+#bp-map { position: relative; background: radial-gradient(ellipse at center,#213e53,#0f1d2a); overflow: hidden; }
+#bp-canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; touch-action: none; cursor: crosshair; outline-offset: -3px; }
+#bp-canvas:active { cursor: grabbing; }
+.bp-zoom, #bp-pos { position: absolute; bottom: 12px; color: white; background: #0b182ada; border: 1px solid #a6cde733; border-radius: 8px; font-size: 12px; }
+#bp-pos { left: 12px; padding: 5px 10px; pointer-events: none; }
+.bp-zoom { right: 12px; display: flex; }
+.bp-zoom button { padding: 6px 11px; color: white; }
+.bp-zoom button:hover { color: #9ffbd7; }
+#bp-side { overflow: auto; padding: 17px 19px 26px; font-size: 13px; overflow-wrap: anywhere; }
+#bp-side p { white-space: pre-line; }
+#bp-side h3 { margin-bottom: 7px; }
+#bp-notes h3 { margin-top: 16px; }
+#bp-notes button { display: flex; align-items: flex-start; width: 100%; text-align: left; gap: 9px; padding: 7px 0; }
+#bp-notes b { min-width: 21px; padding: 0 4px; border-radius: 100px; text-align: center; background: #ffdb98; color: #624416; }
+#bp-notes small { margin-top: 18px; display: block; }
+#bp-inspect { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+#bp-inspect section, .pin-info { padding: 9px 11px; margin-top: 8px; border-radius: 8px; background: #eff6f4; }
+#bp-inspect small { margin-left: 7px; }
+.pin-info { background: #fff3d9; }
+#bp-status { padding: 8px 20px; font-size: 13px; background: #fff4dc; color: #744318; }
+@media(max-width:780px) {
+  #bp-main { height: auto; display: block; }
+  #bp-map { height: 47dvh; min-height: 270px; }
+  #bp-side { max-height: 48dvh; }
+  #bp-layers { flex-wrap: nowrap; overflow-x: auto; padding: 9px 12px; }
+  #bp-layers button { flex-shrink: 0; }
+  .bp-top { gap: 8px; padding: 10px 12px; }
+  .bp-top > div { flex: 1 0 78%; }
+  #bp-close { order: -1; }
+  .bp-top .primary { margin-left: auto; padding: 6px 12px; }
+  .chat-actions { gap: 6px; }
+  #chat-send, #chat-ai { padding: 8px; }
+  #bp-pos { max-width: 38%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

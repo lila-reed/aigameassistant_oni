@@ -1,0 +1,3474 @@
+{
+  "gameBuild": "U60-766861",
+  "baseUrl": "/image/oni/",
+  "revision": "7e23d79214fdb33a97faba4a8f758f9cf0016fc339c297d572779410abd209a7",
+  "buildings": {
+    "AdvancedCraftingTable": {
+      "name": "焊接台",
+      "image": "AdvancedCraftingTable.png",
+      "tiles": null
+    },
+    "AdvancedDoctorStation": {
+      "name": "病诊站",
+      "image": "AdvancedDoctorStation.png",
+      "tiles": null
+    },
+    "AdvancedResearchCenter": {
+      "name": "超级计算机",
+      "image": "AdvancedResearchCenter.png",
+      "tiles": null
+    },
+    "AirBorneCritterCondo": {
+      "name": "飞行小动物公寓",
+      "image": "AirBorneCritterCondo.png",
+      "tiles": null
+    },
+    "AirConditioner": {
+      "name": "气温调节器",
+      "image": "AirConditioner.png",
+      "tiles": null
+    },
+    "AirFilter": {
+      "name": "空气净化器",
+      "image": "AirFilter.png",
+      "tiles": null
+    },
+    "AlgaeDistillery": {
+      "name": "藻类蒸馏器",
+      "image": "AlgaeDistillery.png",
+      "tiles": null
+    },
+    "AlgaeHabitat": {
+      "name": "藻类箱",
+      "image": "AlgaeHabitat.png",
+      "tiles": null
+    },
+    "Apothecary": {
+      "name": "配药桌",
+      "image": "Apothecary.png",
+      "tiles": null
+    },
+    "ArcadeMachine": {
+      "name": "游戏机台",
+      "image": "ArcadeMachine.png",
+      "tiles": null
+    },
+    "ArtifactAnalysisStation": {
+      "name": "工艺品分析站",
+      "image": "ArtifactAnalysisStation.png",
+      "tiles": null
+    },
+    "ArtifactCargoBay": {
+      "name": "工艺品运输舱",
+      "image": "ArtifactCargoBay.png",
+      "tiles": null
+    },
+    "AstronautTrainingCenter": {
+      "name": "太空过山车",
+      "image": "AstronautTrainingCenter.png",
+      "tiles": null
+    },
+    "AutoMiner": {
+      "name": "自动采矿机",
+      "image": "AutoMiner.png",
+      "tiles": null
+    },
+    "Battery": {
+      "name": "蓄电池",
+      "image": "Battery.png",
+      "tiles": null
+    },
+    "BatteryMedium": {
+      "name": "巨型蓄电池",
+      "image": "BatteryMedium.png",
+      "tiles": null
+    },
+    "BatteryModule": {
+      "name": "蓄电池舱",
+      "image": "BatteryModule.png",
+      "tiles": null
+    },
+    "BatterySmart": {
+      "name": "智能蓄电池",
+      "image": "BatterySmart.png",
+      "tiles": null
+    },
+    "BeachChair": {
+      "name": "沙滩椅",
+      "image": "BeachChair.png",
+      "tiles": null
+    },
+    "Bed": {
+      "name": "床铺",
+      "image": "Bed.png",
+      "tiles": null
+    },
+    "BiodieselEngineCluster": {
+      "name": "生物柴油引擎",
+      "image": "BiodieselEngineCluster.png",
+      "tiles": null
+    },
+    "BottleEmptierConduitGas": {
+      "name": "气罐抽出器",
+      "image": "BottleEmptierConduitGas.png",
+      "tiles": null
+    },
+    "BottleEmptierConduitLiquid": {
+      "name": "液桶抽出器",
+      "image": "BottleEmptierConduitLiquid.png",
+      "tiles": null
+    },
+    "BottleEmptier": {
+      "name": "液桶排倒器",
+      "image": "BottleEmptier.png",
+      "tiles": null
+    },
+    "BottleEmptierGas": {
+      "name": "气罐排倒器",
+      "image": "BottleEmptierGas.png",
+      "tiles": null
+    },
+    "BunkerDoor": {
+      "name": "地堡门",
+      "image": "BunkerDoor.png",
+      "tiles": null
+    },
+    "BunkerTile": {
+      "name": "地堡砖",
+      "image": "BunkerTile.png",
+      "tiles": [
+        "BunkerTile/0.png",
+        "BunkerTile/1.png",
+        "BunkerTile/2.png",
+        "BunkerTile/3.png",
+        "BunkerTile/4.png",
+        "BunkerTile/5.png",
+        "BunkerTile/6.png",
+        "BunkerTile/7.png",
+        "BunkerTile/8.png",
+        "BunkerTile/9.png",
+        "BunkerTile/10.png",
+        "BunkerTile/11.png",
+        "BunkerTile/12.png",
+        "BunkerTile/13.png",
+        "BunkerTile/14.png",
+        "BunkerTile/15.png"
+      ]
+    },
+    "CO2Engine": {
+      "name": "二氧化碳引擎",
+      "image": "CO2Engine.png",
+      "tiles": null
+    },
+    "CO2Scrubber": {
+      "name": "碳素脱离器",
+      "image": "CO2Scrubber.png",
+      "tiles": null
+    },
+    "Campfire": {
+      "name": "柴火炉",
+      "image": "Campfire.png",
+      "tiles": null
+    },
+    "Canvas": {
+      "name": "空白画布",
+      "image": "Canvas.png",
+      "tiles": null
+    },
+    "CanvasTall": {
+      "name": "纵向画布",
+      "image": "CanvasTall.png",
+      "tiles": null
+    },
+    "CanvasWide": {
+      "name": "横向画布",
+      "image": "CanvasWide.png",
+      "tiles": null
+    },
+    "CarpetTile": {
+      "name": "地毯砖",
+      "image": "CarpetTile.png",
+      "tiles": [
+        "CarpetTile/0.png",
+        "CarpetTile/1.png",
+        "CarpetTile/2.png",
+        "CarpetTile/3.png",
+        "CarpetTile/4.png",
+        "CarpetTile/5.png",
+        "CarpetTile/6.png",
+        "CarpetTile/7.png",
+        "CarpetTile/8.png",
+        "CarpetTile/9.png",
+        "CarpetTile/10.png",
+        "CarpetTile/11.png",
+        "CarpetTile/12.png",
+        "CarpetTile/13.png",
+        "CarpetTile/14.png",
+        "CarpetTile/15.png"
+      ]
+    },
+    "CeilingFossilSculpture": {
+      "name": "垂吊化石雕塑块",
+      "image": "CeilingFossilSculpture.png",
+      "tiles": null
+    },
+    "CeilingLight": {
+      "name": "吸顶灯",
+      "image": "CeilingLight.png",
+      "tiles": null
+    },
+    "Checkpoint": {
+      "name": "复制人检查站",
+      "image": "Checkpoint.png",
+      "tiles": null
+    },
+    "ChemicalRefinery": {
+      "name": "乳化器",
+      "image": "ChemicalRefinery.png",
+      "tiles": null
+    },
+    "Chlorinator": {
+      "name": "漂白石料斗",
+      "image": "Chlorinator.png",
+      "tiles": null
+    },
+    "ClothingAlterationStation": {
+      "name": "时装翻新器",
+      "image": "ClothingAlterationStation.png",
+      "tiles": null
+    },
+    "ClothingFabricator": {
+      "name": "纺织机",
+      "image": "ClothingFabricator.png",
+      "tiles": null
+    },
+    "ClusterTelescope": {
+      "name": "望远镜",
+      "image": "ClusterTelescope.png",
+      "tiles": null
+    },
+    "ClusterTelescopeEnclosed": {
+      "name": "隔绝式望远镜",
+      "image": "ClusterTelescopeEnclosed.png",
+      "tiles": null
+    },
+    "CometDetector": {
+      "name": "太空扫描仪",
+      "image": "CometDetector.png",
+      "tiles": null
+    },
+    "Compost": {
+      "name": "堆肥堆",
+      "image": "Compost.png",
+      "tiles": null
+    },
+    "GasConduitDiseaseSensor": {
+      "name": "气体管道病菌传感器",
+      "image": "GasConduitDiseaseSensor.png",
+      "tiles": null
+    },
+    "LiquidConduitDiseaseSensor": {
+      "name": "液体管道病菌传感器",
+      "image": "LiquidConduitDiseaseSensor.png",
+      "tiles": null
+    },
+    "GasConduitElementSensor": {
+      "name": "气体管道元素传感器",
+      "image": "GasConduitElementSensor.png",
+      "tiles": null
+    },
+    "LiquidConduitElementSensor": {
+      "name": "液体管道元素传感器",
+      "image": "LiquidConduitElementSensor.png",
+      "tiles": null
+    },
+    "GasConduitTemperatureSensor": {
+      "name": "气体管道温度传感器",
+      "image": "GasConduitTemperatureSensor.png",
+      "tiles": null
+    },
+    "LiquidConduitTemperatureSensor": {
+      "name": "液体管道温度传感器",
+      "image": "LiquidConduitTemperatureSensor.png",
+      "tiles": null
+    },
+    "ContactConductivePipeBridge": {
+      "name": "导热板",
+      "image": "ContactConductivePipeBridge.png",
+      "tiles": null
+    },
+    "CookingStation": {
+      "name": "电动烤炉",
+      "image": "CookingStation.png",
+      "tiles": null
+    },
+    "CornerMoulding": {
+      "name": "边角饰件",
+      "image": "CornerMoulding.png",
+      "tiles": null
+    },
+    "CraftingTable": {
+      "name": "工作台",
+      "image": "CraftingTable.png",
+      "tiles": null
+    },
+    "CreatureFeeder": {
+      "name": "小动物喂食器",
+      "image": "CreatureFeeder.png",
+      "tiles": null
+    },
+    "CritterCondo": {
+      "name": "小动物公寓",
+      "image": "CritterCondo.png",
+      "tiles": null
+    },
+    "CritterDropOff": {
+      "name": "小动物放生点",
+      "image": "CritterDropOff.png",
+      "tiles": null
+    },
+    "CritterPickUp": {
+      "name": "小动物移取点",
+      "image": "CritterPickUp.png",
+      "tiles": null
+    },
+    "CrownMoulding": {
+      "name": "天花板饰件",
+      "image": "CrownMoulding.png",
+      "tiles": null
+    },
+    "DLC1CosmicResearchCenter": {
+      "name": "虚拟天象仪",
+      "image": "DLC1CosmicResearchCenter.png",
+      "tiles": null
+    },
+    "DataMiner": {
+      "name": "数据挖掘仪",
+      "image": "DataMiner.png",
+      "tiles": null
+    },
+    "DecontaminationShower": {
+      "name": "除污淋浴隔间",
+      "image": "DecontaminationShower.png",
+      "tiles": null
+    },
+    "Deepfryer": {
+      "name": "油炸锅",
+      "image": "Deepfryer.png",
+      "tiles": null
+    },
+    "DevGenerator": {
+      "name": "开发者发电机",
+      "image": "DevGenerator.png",
+      "tiles": null
+    },
+    "DevHEPSpawner": {
+      "name": "开发者辐射粒子生成器",
+      "image": "DevHEPSpawner.png",
+      "tiles": null
+    },
+    "DevHeater": {
+      "name": "开发者加热器",
+      "image": "DevHeater.png",
+      "tiles": null
+    },
+    "DevLifeSupport": {
+      "name": "开发者维生器",
+      "image": "DevLifeSupport.png",
+      "tiles": null
+    },
+    "DevLightGenerator": {
+      "name": "开发者光源",
+      "image": "DevLightGenerator.png",
+      "tiles": null
+    },
+    "DevPumpGas": {
+      "name": "开发者气泵",
+      "image": "DevPumpGas.png",
+      "tiles": null
+    },
+    "DevPumpLiquid": {
+      "name": "开发者液泵",
+      "image": "DevPumpLiquid.png",
+      "tiles": null
+    },
+    "DevPumpSolid": {
+      "name": "开发者固体泵",
+      "image": "DevPumpSolid.png",
+      "tiles": null
+    },
+    "DevRadiationGenerator": {
+      "name": "开发者辐射释放器",
+      "image": "DevRadiationGenerator.png",
+      "tiles": null
+    },
+    "DiamondPress": {
+      "name": "钻石压机",
+      "image": "DiamondPress.png",
+      "tiles": null
+    },
+    "DiningTable": {
+      "name": "小餐桌",
+      "image": "DiningTable.png",
+      "tiles": null
+    },
+    "DoctorStation": {
+      "name": "医务站",
+      "image": "DoctorStation.png",
+      "tiles": null
+    },
+    "Door": {
+      "name": "气动门",
+      "image": "Door.png",
+      "tiles": null
+    },
+    "EggCracker": {
+      "name": "敲蛋桌",
+      "image": "EggCracker.png",
+      "tiles": null
+    },
+    "EggIncubator": {
+      "name": "孵化器",
+      "image": "EggIncubator.png",
+      "tiles": null
+    },
+    "ElectrobankCharger": {
+      "name": "移动电源充电机",
+      "image": "ElectrobankCharger.png",
+      "tiles": null
+    },
+    "Electrolyzer": {
+      "name": "电解器",
+      "image": "Electrolyzer.png",
+      "tiles": null
+    },
+    "EspressoMachine": {
+      "name": "浓缩咖啡机",
+      "image": "EspressoMachine.png",
+      "tiles": null
+    },
+    "EthanolDistillery": {
+      "name": "乙醇蒸馏器",
+      "image": "EthanolDistillery.png",
+      "tiles": null
+    },
+    "ExobaseHeadquarters": {
+      "name": "迷你舱",
+      "image": "ExobaseHeadquarters.png",
+      "tiles": null
+    },
+    "ExteriorWall": {
+      "name": "干板墙",
+      "image": "ExteriorWall.png",
+      "tiles": null
+    },
+    "FabricatedWoodMaker": {
+      "name": "胶合板压机",
+      "image": "FabricatedWoodMaker.png",
+      "tiles": null
+    },
+    "FacilityBackWallWindow": {
+      "name": "窗户",
+      "image": "FacilityBackWallWindow.png",
+      "tiles": null
+    },
+    "FarmStation": {
+      "name": "农业站",
+      "image": "FarmStation.png",
+      "tiles": null
+    },
+    "FarmTile": {
+      "name": "土培砖",
+      "image": "FarmTile.png",
+      "tiles": null
+    },
+    "FertilizerMaker": {
+      "name": "肥料合成器",
+      "image": "FertilizerMaker.png",
+      "tiles": null
+    },
+    "FirePole": {
+      "name": "消防滑杆",
+      "image": "FirePole.png",
+      "tiles": null
+    },
+    "FishDeliveryPoint": {
+      "name": "鱼类放生点",
+      "image": "FishDeliveryPoint.png",
+      "tiles": null
+    },
+    "FishFeeder": {
+      "name": "喂鱼器",
+      "image": "FishFeeder.png",
+      "tiles": null
+    },
+    "FishPickUp": {
+      "name": "鱼类移取点",
+      "image": "FishPickUp.png",
+      "tiles": null
+    },
+    "FloorLamp": {
+      "name": "电灯",
+      "image": "FloorLamp.png",
+      "tiles": null
+    },
+    "FloorSwitch": {
+      "name": "压力板",
+      "image": "FloorSwitch.png",
+      "tiles": null
+    },
+    "FlowerVase": {
+      "name": "花盆",
+      "image": "FlowerVase.png",
+      "tiles": null
+    },
+    "FlowerVaseHanging": {
+      "name": "垂吊花盆",
+      "image": "FlowerVaseHanging.png",
+      "tiles": null
+    },
+    "FlowerVaseHangingFancy": {
+      "name": "透明花盆",
+      "image": "FlowerVaseHangingFancy.png",
+      "tiles": null
+    },
+    "FlowerVaseWall": {
+      "name": "墙壁花盆",
+      "image": "FlowerVaseWall.png",
+      "tiles": null
+    },
+    "FlushToilet": {
+      "name": "抽水马桶",
+      "image": "FlushToilet.png",
+      "tiles": null
+    },
+    "FoodDehydrator": {
+      "name": "脱水机",
+      "image": "FoodDehydrator.png",
+      "tiles": null
+    },
+    "FoodRehydrator": {
+      "name": "充水机",
+      "image": "FoodRehydrator.png",
+      "tiles": null
+    },
+    "ForgeTools": {
+      "name": "锻造工具",
+      "image": "ForgeTools.png",
+      "tiles": null
+    },
+    "FossilDig": {
+      "name": "远古标本",
+      "image": "FossilDig.png",
+      "tiles": null
+    },
+    "FossilSculpture": {
+      "name": "化石雕塑块",
+      "image": "FossilSculpture.png",
+      "tiles": null
+    },
+    "Gantry": {
+      "name": "通行支架",
+      "image": "Gantry.png",
+      "tiles": null
+    },
+    "GasBottler": {
+      "name": "气体装罐器",
+      "image": "GasBottler.png",
+      "tiles": null
+    },
+    "GasCargoBayCluster": {
+      "name": "大型气罐货舱",
+      "image": "GasCargoBayCluster.png",
+      "tiles": null
+    },
+    "GasCargoBaySmall": {
+      "name": "气罐货舱",
+      "image": "GasCargoBaySmall.png",
+      "tiles": null
+    },
+    "GasConduitBridge": {
+      "name": "气体管桥",
+      "image": "GasConduitBridge.png",
+      "tiles": null
+    },
+    "GasConduit": {
+      "name": "气体管道",
+      "image": "GasConduit.png",
+      "tiles": null
+    },
+    "GasConduitRadiant": {
+      "name": "导热气体管道",
+      "image": "GasConduitRadiant.png",
+      "tiles": null
+    },
+    "GasFilter": {
+      "name": "气体筛选器",
+      "image": "GasFilter.png",
+      "tiles": null
+    },
+    "GasLimitValve": {
+      "name": "气体计量阀",
+      "image": "GasLimitValve.png",
+      "tiles": null
+    },
+    "GasLogicValve": {
+      "name": "气体截断阀",
+      "image": "GasLogicValve.png",
+      "tiles": null
+    },
+    "GasMiniPump": {
+      "name": "小型气泵",
+      "image": "GasMiniPump.png",
+      "tiles": null
+    },
+    "GasPermeableMembrane": {
+      "name": "透气砖",
+      "image": "GasPermeableMembrane.png",
+      "tiles": [
+        "GasPermeableMembrane/0.png",
+        "GasPermeableMembrane/1.png",
+        "GasPermeableMembrane/2.png",
+        "GasPermeableMembrane/3.png",
+        "GasPermeableMembrane/4.png",
+        "GasPermeableMembrane/5.png",
+        "GasPermeableMembrane/6.png",
+        "GasPermeableMembrane/7.png",
+        "GasPermeableMembrane/8.png",
+        "GasPermeableMembrane/9.png",
+        "GasPermeableMembrane/10.png",
+        "GasPermeableMembrane/11.png",
+        "GasPermeableMembrane/12.png",
+        "GasPermeableMembrane/13.png",
+        "GasPermeableMembrane/14.png",
+        "GasPermeableMembrane/15.png"
+      ]
+    },
+    "GasPump": {
+      "name": "气泵",
+      "image": "GasPump.png",
+      "tiles": null
+    },
+    "GasReservoir": {
+      "name": "储气库",
+      "image": "GasReservoir.png",
+      "tiles": null
+    },
+    "GasValve": {
+      "name": "气体调节阀",
+      "image": "GasValve.png",
+      "tiles": null
+    },
+    "GasVent": {
+      "name": "排气口",
+      "image": "GasVent.png",
+      "tiles": null
+    },
+    "GasVentHighPressure": {
+      "name": "高压排气口",
+      "image": "GasVentHighPressure.png",
+      "tiles": null
+    },
+    "Generator": {
+      "name": "煤炭发电机",
+      "image": "Generator.png",
+      "tiles": null
+    },
+    "GeneticAnalysisStation": {
+      "name": "植物分析仪",
+      "image": "GeneticAnalysisStation.png",
+      "tiles": null
+    },
+    "GeoTuner": {
+      "name": "地质调谐仪",
+      "image": "GeoTuner.png",
+      "tiles": null
+    },
+    "GlassCeilingLight": {
+      "name": "玻璃水母吸顶灯",
+      "image": "GlassCeilingLight.png",
+      "tiles": null
+    },
+    "GlassExteriorWall": {
+      "name": "玻璃背景墙",
+      "image": "GlassExteriorWall.png",
+      "tiles": null
+    },
+    "GlassForge": {
+      "name": "玻璃熔炉",
+      "image": "GlassForge.png",
+      "tiles": null
+    },
+    "GlassTile": {
+      "name": "窗户砖",
+      "image": "GlassTile.png",
+      "tiles": [
+        "GlassTile/0.png",
+        "GlassTile/1.png",
+        "GlassTile/2.png",
+        "GlassTile/3.png",
+        "GlassTile/4.png",
+        "GlassTile/5.png",
+        "GlassTile/6.png",
+        "GlassTile/7.png",
+        "GlassTile/8.png",
+        "GlassTile/9.png",
+        "GlassTile/10.png",
+        "GlassTile/11.png",
+        "GlassTile/12.png",
+        "GlassTile/13.png",
+        "GlassTile/14.png",
+        "GlassTile/15.png"
+      ]
+    },
+    "GourmetCookingStation": {
+      "name": "燃气灶",
+      "image": "GourmetCookingStation.png",
+      "tiles": null
+    },
+    "Grave": {
+      "name": "雅致的纪念碑",
+      "image": "Grave.png",
+      "tiles": null
+    },
+    "GravitasBathroomStall": {
+      "name": "马桶",
+      "image": "GravitasBathroomStall.png",
+      "tiles": null
+    },
+    "GravitasContainer": {
+      "name": "睡衣储柜",
+      "image": "GravitasContainer.png",
+      "tiles": null
+    },
+    "GravitasCreatureManipulator": {
+      "name": "小动物衍变器",
+      "image": "GravitasCreatureManipulator.png",
+      "tiles": null
+    },
+    "GravitasDoor": {
+      "name": "庄严科技门",
+      "image": "GravitasDoor.png",
+      "tiles": null
+    },
+    "GravitasLabLight": {
+      "name": "LED灯",
+      "image": "GravitasLabLight.png",
+      "tiles": null
+    },
+    "GravitasPedestal": {
+      "name": "庄严科技基座",
+      "image": "GravitasPedestal.png",
+      "tiles": null
+    },
+    "GunkEmptier": {
+      "name": "粘渣油提取器",
+      "image": "GunkEmptier.png",
+      "tiles": null
+    },
+    "HEPBattery": {
+      "name": "辐射粒子蓄存器",
+      "image": "HEPBattery.png",
+      "tiles": null
+    },
+    "HEPBridgeTile": {
+      "name": "辐射粒子接合板",
+      "image": "HEPBridgeTile.png",
+      "tiles": null
+    },
+    "HEPEngine": {
+      "name": "辐射粒子引擎",
+      "image": "HEPEngine.png",
+      "tiles": null
+    },
+    "HabitatModuleMedium": {
+      "name": "太空员舱",
+      "image": "HabitatModuleMedium.png",
+      "tiles": null
+    },
+    "HabitatModuleSmall": {
+      "name": "单太空员前锥",
+      "image": "HabitatModuleSmall.png",
+      "tiles": null
+    },
+    "HandSanitizer": {
+      "name": "手部消毒站",
+      "image": "HandSanitizer.png",
+      "tiles": null
+    },
+    "Headquarters": {
+      "name": "打印舱",
+      "image": "Headquarters.png",
+      "tiles": null
+    },
+    "HighEnergyParticleRedirector": {
+      "name": "辐射粒子变向器",
+      "image": "HighEnergyParticleRedirector.png",
+      "tiles": null
+    },
+    "HighEnergyParticleSpawner": {
+      "name": "辐射粒子发生器",
+      "image": "HighEnergyParticleSpawner.png",
+      "tiles": null
+    },
+    "HijackedHeadquarters": {
+      "name": "打印截能仪",
+      "image": "HijackedHeadquarters.png",
+      "tiles": null
+    },
+    "HotTub": {
+      "name": "热水浴缸",
+      "image": "HotTub.png",
+      "tiles": null
+    },
+    "HydrogenEngineCluster": {
+      "name": "液氢引擎",
+      "image": "HydrogenEngineCluster.png",
+      "tiles": null
+    },
+    "HydrogenGenerator": {
+      "name": "氢气发电机",
+      "image": "HydrogenGenerator.png",
+      "tiles": null
+    },
+    "HydroponicFarm": {
+      "name": "液培砖",
+      "image": "HydroponicFarm.png",
+      "tiles": null
+    },
+    "IceCooledFan": {
+      "name": "冰冷风扇",
+      "image": "IceCooledFan.png",
+      "tiles": null
+    },
+    "IceKettle": {
+      "name": "融冰壶",
+      "image": "IceKettle.png",
+      "tiles": null
+    },
+    "IceMachine": {
+      "name": "制冰机",
+      "image": "IceMachine.png",
+      "tiles": null
+    },
+    "IceSculpture": {
+      "name": "冰雕塑块",
+      "image": "IceSculpture.png",
+      "tiles": null
+    },
+    "InsulatedGasConduit": {
+      "name": "隔热气体管道",
+      "image": "InsulatedGasConduit.png",
+      "tiles": null
+    },
+    "InsulatedLiquidConduit": {
+      "name": "隔热液体管道",
+      "image": "InsulatedLiquidConduit.png",
+      "tiles": null
+    },
+    "InsulationTile": {
+      "name": "隔热砖",
+      "image": "InsulationTile.png",
+      "tiles": [
+        "InsulationTile/0.png",
+        "InsulationTile/1.png",
+        "InsulationTile/2.png",
+        "InsulationTile/3.png",
+        "InsulationTile/4.png",
+        "InsulationTile/5.png",
+        "InsulationTile/6.png",
+        "InsulationTile/7.png",
+        "InsulationTile/8.png",
+        "InsulationTile/9.png",
+        "InsulationTile/10.png",
+        "InsulationTile/11.png",
+        "InsulationTile/12.png",
+        "InsulationTile/13.png",
+        "InsulationTile/14.png",
+        "InsulationTile/15.png"
+      ]
+    },
+    "ItemPedestal": {
+      "name": "基座",
+      "image": "ItemPedestal.png",
+      "tiles": null
+    },
+    "JetSuitLocker": {
+      "name": "喷气服存放柜",
+      "image": "JetSuitLocker.png",
+      "tiles": null
+    },
+    "JetSuitMarker": {
+      "name": "喷气服检查站",
+      "image": "JetSuitMarker.png",
+      "tiles": null
+    },
+    "Juicer": {
+      "name": "榨汁机",
+      "image": "Juicer.png",
+      "tiles": null
+    },
+    "KeroseneEngineCluster": {
+      "name": "石油引擎",
+      "image": "KeroseneEngineCluster.png",
+      "tiles": null
+    },
+    "KeroseneEngineClusterSmall": {
+      "name": "小型石油引擎",
+      "image": "KeroseneEngineClusterSmall.png",
+      "tiles": null
+    },
+    "Kiln": {
+      "name": "窑炉",
+      "image": "Kiln.png",
+      "tiles": null
+    },
+    "KitchenTools": {
+      "name": "烹饪工具",
+      "image": "KitchenTools.png",
+      "tiles": null
+    },
+    "LadderBed": {
+      "name": "梯床",
+      "image": "LadderBed.png",
+      "tiles": null
+    },
+    "Ladder": {
+      "name": "梯子",
+      "image": "Ladder.png",
+      "tiles": null
+    },
+    "LadderFast": {
+      "name": "塑料梯子",
+      "image": "LadderFast.png",
+      "tiles": null
+    },
+    "LandingBeacon": {
+      "name": "定位信标",
+      "image": "LandingBeacon.png",
+      "tiles": null
+    },
+    "LargeBackwallFarm": {
+      "name": "墙壁种植箱",
+      "image": "LargeBackwallFarm.png",
+      "tiles": null
+    },
+    "LargeElectrobankDischarger": {
+      "name": "大型放电器",
+      "image": "LargeElectrobankDischarger.png",
+      "tiles": null
+    },
+    "LaunchPad": {
+      "name": "火箭平台",
+      "image": "LaunchPad.png",
+      "tiles": null
+    },
+    "LeadSuitLocker": {
+      "name": "铅服存放柜",
+      "image": "LeadSuitLocker.png",
+      "tiles": null
+    },
+    "LeadSuitMarker": {
+      "name": "铅服检查站",
+      "image": "LeadSuitMarker.png",
+      "tiles": null
+    },
+    "LiquidBottler": {
+      "name": "液体装桶器",
+      "image": "LiquidBottler.png",
+      "tiles": null
+    },
+    "LiquidCargoBayCluster": {
+      "name": "大型液缸货舱",
+      "image": "LiquidCargoBayCluster.png",
+      "tiles": null
+    },
+    "LiquidCargoBaySmall": {
+      "name": "液缸货舱",
+      "image": "LiquidCargoBaySmall.png",
+      "tiles": null
+    },
+    "LiquidConditioner": {
+      "name": "液温调节器",
+      "image": "LiquidConditioner.png",
+      "tiles": null
+    },
+    "LiquidConduitBridge": {
+      "name": "液体管桥",
+      "image": "LiquidConduitBridge.png",
+      "tiles": null
+    },
+    "LiquidConduit": {
+      "name": "液体管道",
+      "image": "LiquidConduit.png",
+      "tiles": null
+    },
+    "LiquidConduitRadiant": {
+      "name": "导热液体管道",
+      "image": "LiquidConduitRadiant.png",
+      "tiles": null
+    },
+    "LiquidFilter": {
+      "name": "液体筛选器",
+      "image": "LiquidFilter.png",
+      "tiles": null
+    },
+    "LiquidFuelTankCluster": {
+      "name": "大型液缸燃料舱",
+      "image": "LiquidFuelTankCluster.png",
+      "tiles": null
+    },
+    "LiquidHeater": {
+      "name": "液体加热器",
+      "image": "LiquidHeater.png",
+      "tiles": null
+    },
+    "LiquidLimitValve": {
+      "name": "液体计量阀",
+      "image": "LiquidLimitValve.png",
+      "tiles": null
+    },
+    "LiquidLogicValve": {
+      "name": "液体截断阀",
+      "image": "LiquidLogicValve.png",
+      "tiles": null
+    },
+    "LiquidMiniPump": {
+      "name": "小型液泵",
+      "image": "LiquidMiniPump.png",
+      "tiles": null
+    },
+    "LiquidPump": {
+      "name": "液泵",
+      "image": "LiquidPump.png",
+      "tiles": null
+    },
+    "LiquidPumpingStation": {
+      "name": "手压泵",
+      "image": "LiquidPumpingStation.png",
+      "tiles": null
+    },
+    "LiquidReservoir": {
+      "name": "储液库",
+      "image": "LiquidReservoir.png",
+      "tiles": null
+    },
+    "LiquidValve": {
+      "name": "液体调节阀",
+      "image": "LiquidValve.png",
+      "tiles": null
+    },
+    "LiquidVent": {
+      "name": "排液口",
+      "image": "LiquidVent.png",
+      "tiles": null
+    },
+    "LogicAlarm": {
+      "name": "自动化通知器",
+      "image": "LogicAlarm.png",
+      "tiles": null
+    },
+    "LogicClusterLocationSensor": {
+      "name": "星图位置传感器",
+      "image": "LogicClusterLocationSensor.png",
+      "tiles": null
+    },
+    "LogicCounter": {
+      "name": "信号计数器",
+      "image": "LogicCounter.png",
+      "tiles": null
+    },
+    "LogicCritterCountSensor": {
+      "name": "小动物传感器",
+      "image": "LogicCritterCountSensor.png",
+      "tiles": null
+    },
+    "LogicDiseaseSensor": {
+      "name": "病菌传感器",
+      "image": "LogicDiseaseSensor.png",
+      "tiles": null
+    },
+    "LogicDuplicantSensor": {
+      "name": "复制人运动传感器",
+      "image": "LogicDuplicantSensor.png",
+      "tiles": null
+    },
+    "LogicElementSensorGas": {
+      "name": "气体元素传感器",
+      "image": "LogicElementSensorGas.png",
+      "tiles": null
+    },
+    "LogicElementSensorLiquid": {
+      "name": "液体元素传感器",
+      "image": "LogicElementSensorLiquid.png",
+      "tiles": null
+    },
+    "LogicGateAND": {
+      "name": "与门",
+      "image": "LogicGateAND.png",
+      "tiles": null
+    },
+    "LogicGateOR": {
+      "name": "或门",
+      "image": "LogicGateOR.png",
+      "tiles": null
+    },
+    "LogicGateXOR": {
+      "name": "异或门",
+      "image": "LogicGateXOR.png",
+      "tiles": null
+    },
+    "LogicGateNOT": {
+      "name": "非门",
+      "image": "LogicGateNOT.png",
+      "tiles": null
+    },
+    "LogicGateBUFFER": {
+      "name": "缓冲门",
+      "image": "LogicGateBUFFER.png",
+      "tiles": null
+    },
+    "LogicGateFILTER": {
+      "name": "过滤门",
+      "image": "LogicGateFILTER.png",
+      "tiles": null
+    },
+    "LogicGateMultiplexer": {
+      "name": "信号选择器",
+      "image": "LogicGateMultiplexer.png",
+      "tiles": null
+    },
+    "LogicGateDemultiplexer": {
+      "name": "信号分配器",
+      "image": "LogicGateDemultiplexer.png",
+      "tiles": null
+    },
+    "LogicHEPSensor": {
+      "name": "辐射粒子传感器",
+      "image": "LogicHEPSensor.png",
+      "tiles": null
+    },
+    "LogicHammer": {
+      "name": "音槌",
+      "image": "LogicHammer.png",
+      "tiles": null
+    },
+    "LogicInterasteroidReceiver": {
+      "name": "信号接收器",
+      "image": "LogicInterasteroidReceiver.png",
+      "tiles": null
+    },
+    "LogicInterasteroidSender": {
+      "name": "信号播报器",
+      "image": "LogicInterasteroidSender.png",
+      "tiles": null
+    },
+    "LogicLightSensor": {
+      "name": "光线传感器",
+      "image": "LogicLightSensor.png",
+      "tiles": null
+    },
+    "LogicMemory": {
+      "name": "锁存器",
+      "image": "LogicMemory.png",
+      "tiles": null
+    },
+    "LogicPowerRelay": {
+      "name": "电力截断器",
+      "image": "LogicPowerRelay.png",
+      "tiles": null
+    },
+    "LogicPressureSensorGas": {
+      "name": "气压传感器",
+      "image": "LogicPressureSensorGas.png",
+      "tiles": null
+    },
+    "LogicPressureSensorLiquid": {
+      "name": "液压传感器",
+      "image": "LogicPressureSensorLiquid.png",
+      "tiles": null
+    },
+    "LogicRadiationSensor": {
+      "name": "辐射传感器",
+      "image": "LogicRadiationSensor.png",
+      "tiles": null
+    },
+    "LogicRibbonBridge": {
+      "name": "信号线组桥",
+      "image": "LogicRibbonBridge.png",
+      "tiles": null
+    },
+    "LogicRibbon": {
+      "name": "信号线组",
+      "image": "LogicRibbon.png",
+      "tiles": null
+    },
+    "LogicRibbonReader": {
+      "name": "线组读取器",
+      "image": "LogicRibbonReader.png",
+      "tiles": null
+    },
+    "LogicRibbonWriter": {
+      "name": "线组写入器",
+      "image": "LogicRibbonWriter.png",
+      "tiles": null
+    },
+    "LogicSwitch": {
+      "name": "信号开关",
+      "image": "LogicSwitch.png",
+      "tiles": null
+    },
+    "LogicTemperatureSensor": {
+      "name": "温度传感器",
+      "image": "LogicTemperatureSensor.png",
+      "tiles": null
+    },
+    "LogicTimeOfDaySensor": {
+      "name": "周期传感器",
+      "image": "LogicTimeOfDaySensor.png",
+      "tiles": null
+    },
+    "LogicTimerSensor": {
+      "name": "时间传感器",
+      "image": "LogicTimerSensor.png",
+      "tiles": null
+    },
+    "LogicWattageSensor": {
+      "name": "功率传感器",
+      "image": "LogicWattageSensor.png",
+      "tiles": null
+    },
+    "LogicWireBridge": {
+      "name": "信号线桥",
+      "image": "LogicWireBridge.png",
+      "tiles": null
+    },
+    "LogicWire": {
+      "name": "信号线",
+      "image": "LogicWire.png",
+      "tiles": null
+    },
+    "LonelyMinionHouse": {
+      "name": "庄严科技运输集装箱",
+      "image": "LonelyMinionHouse.png",
+      "tiles": null
+    },
+    "LonelyMailBox": {
+      "name": "邮箱",
+      "image": "LonelyMailBox.png",
+      "tiles": null
+    },
+    "LuxuryBed": {
+      "name": "舒适的床",
+      "image": "LuxuryBed.png",
+      "tiles": null
+    },
+    "ManualGenerator": {
+      "name": "人力发电机",
+      "image": "ManualGenerator.png",
+      "tiles": null
+    },
+    "ManualHighEnergyParticleSpawner": {
+      "name": "人力辐射粒子发生器",
+      "image": "ManualHighEnergyParticleSpawner.png",
+      "tiles": null
+    },
+    "ManualPressureDoor": {
+      "name": "手动气闸",
+      "image": "ManualPressureDoor.png",
+      "tiles": null
+    },
+    "MarbleSculpture": {
+      "name": "大理石雕塑块",
+      "image": "MarbleSculpture.png",
+      "tiles": null
+    },
+    "MassageTable": {
+      "name": "按摩床",
+      "image": "MassageTable.png",
+      "tiles": null
+    },
+    "MassiveHeatSink": {
+      "name": "反熵热量中和器",
+      "image": "MassiveHeatSink.png",
+      "tiles": null
+    },
+    "MechanicalSurfboard": {
+      "name": "机械冲浪板",
+      "image": "MechanicalSurfboard.png",
+      "tiles": null
+    },
+    "MedicalCot": {
+      "name": "分诊床",
+      "image": "MedicalCot.png",
+      "tiles": null
+    },
+    "MegaBrainTank": {
+      "name": "梦境合成仪",
+      "image": "MegaBrainTank.png",
+      "tiles": null
+    },
+    "MercuryCeilingLight": {
+      "name": "汞吸顶灯",
+      "image": "MercuryCeilingLight.png",
+      "tiles": null
+    },
+    "MeshTile": {
+      "name": "网孔砖",
+      "image": "MeshTile.png",
+      "tiles": [
+        "MeshTile/0.png",
+        "MeshTile/1.png",
+        "MeshTile/2.png",
+        "MeshTile/3.png",
+        "MeshTile/4.png",
+        "MeshTile/5.png",
+        "MeshTile/6.png",
+        "MeshTile/7.png",
+        "MeshTile/8.png",
+        "MeshTile/9.png",
+        "MeshTile/10.png",
+        "MeshTile/11.png",
+        "MeshTile/12.png",
+        "MeshTile/13.png",
+        "MeshTile/14.png",
+        "MeshTile/15.png"
+      ]
+    },
+    "MetalRefinery": {
+      "name": "金属精炼器",
+      "image": "MetalRefinery.png",
+      "tiles": null
+    },
+    "MetalSculpture": {
+      "name": "金属雕塑块",
+      "image": "MetalSculpture.png",
+      "tiles": null
+    },
+    "MetalTile": {
+      "name": "金属砖",
+      "image": "MetalTile.png",
+      "tiles": [
+        "MetalTile/0.png",
+        "MetalTile/1.png",
+        "MetalTile/2.png",
+        "MetalTile/3.png",
+        "MetalTile/4.png",
+        "MetalTile/5.png",
+        "MetalTile/6.png",
+        "MetalTile/7.png",
+        "MetalTile/8.png",
+        "MetalTile/9.png",
+        "MetalTile/10.png",
+        "MetalTile/11.png",
+        "MetalTile/12.png",
+        "MetalTile/13.png",
+        "MetalTile/14.png",
+        "MetalTile/15.png"
+      ]
+    },
+    "MethaneGenerator": {
+      "name": "天然气发电机",
+      "image": "MethaneGenerator.png",
+      "tiles": null
+    },
+    "MicrobeMusher": {
+      "name": "食物压制器",
+      "image": "MicrobeMusher.png",
+      "tiles": null
+    },
+    "MilkFatSeparator": {
+      "name": "提炼器",
+      "image": "MilkFatSeparator.png",
+      "tiles": null
+    },
+    "MilkFeeder": {
+      "name": "小动物直饮器",
+      "image": "MilkFeeder.png",
+      "tiles": null
+    },
+    "MilkPress": {
+      "name": "植物粉碎机",
+      "image": "MilkPress.png",
+      "tiles": null
+    },
+    "MilkingStation": {
+      "name": "挤奶站",
+      "image": "MilkingStation.png",
+      "tiles": null
+    },
+    "MineralDeoxidizer": {
+      "name": "氧气扩散器",
+      "image": "MineralDeoxidizer.png",
+      "tiles": null
+    },
+    "MiniFridge": {
+      "name": "小型冰箱",
+      "image": "MiniFridge.png",
+      "tiles": null
+    },
+    "MissileLauncher": {
+      "name": "流星爆破炮",
+      "image": "MissileLauncher.png",
+      "tiles": null
+    },
+    "MissileFabricator": {
+      "name": "爆破弹组装机",
+      "image": "MissileFabricator.png",
+      "tiles": null
+    },
+    "MissionControlCluster": {
+      "name": "航天指挥站",
+      "image": "MissionControlCluster.png",
+      "tiles": null
+    },
+    "ModularLaunchpadPortBridge": {
+      "name": "火箭端口延伸桥",
+      "image": "ModularLaunchpadPortBridge.png",
+      "tiles": null
+    },
+    "ModularLaunchpadPortGas": {
+      "name": "火箭端口气体装载器",
+      "image": "ModularLaunchpadPortGas.png",
+      "tiles": null
+    },
+    "ModularLaunchpadPortGasUnloader": {
+      "name": "火箭端口气体卸载器",
+      "image": "ModularLaunchpadPortGasUnloader.png",
+      "tiles": null
+    },
+    "ModularLaunchpadPortLiquid": {
+      "name": "火箭端口液体装载器",
+      "image": "ModularLaunchpadPortLiquid.png",
+      "tiles": null
+    },
+    "ModularLaunchpadPortLiquidUnloader": {
+      "name": "火箭端口液体卸载器",
+      "image": "ModularLaunchpadPortLiquidUnloader.png",
+      "tiles": null
+    },
+    "ModularLaunchpadPortSolid": {
+      "name": "火箭端口固体装载器",
+      "image": "ModularLaunchpadPortSolid.png",
+      "tiles": null
+    },
+    "ModularLaunchpadPortSolidUnloader": {
+      "name": "火箭端口固体卸载器",
+      "image": "ModularLaunchpadPortSolidUnloader.png",
+      "tiles": null
+    },
+    "MonumentBottom": {
+      "name": "丰碑底基",
+      "image": "MonumentBottom.png",
+      "tiles": null
+    },
+    "MonumentMiddle": {
+      "name": "丰碑中段",
+      "image": "MonumentMiddle.png",
+      "tiles": null
+    },
+    "MonumentTop": {
+      "name": "丰碑顶部",
+      "image": "MonumentTop.png",
+      "tiles": null
+    },
+    "MorbRoverMaker": {
+      "name": "生机组构仪",
+      "image": "MorbRoverMaker.png",
+      "tiles": null
+    },
+    "MultiMinionDiningTable": {
+      "name": "公用餐桌",
+      "image": "MultiMinionDiningTable.png",
+      "tiles": null
+    },
+    "NoseconeBasic": {
+      "name": "基础前锥",
+      "image": "NoseconeBasic.png",
+      "tiles": null
+    },
+    "NoseconeHarvest": {
+      "name": "钻头前锥",
+      "image": "NoseconeHarvest.png",
+      "tiles": null
+    },
+    "NuclearReactor": {
+      "name": "研究性反应堆",
+      "image": "NuclearReactor.png",
+      "tiles": null
+    },
+    "NuclearResearchCenter": {
+      "name": "材料研究终端",
+      "image": "NuclearResearchCenter.png",
+      "tiles": null
+    },
+    "ObjectDispenser": {
+      "name": "自动卸物箱",
+      "image": "ObjectDispenser.png",
+      "tiles": null
+    },
+    "OilChanger": {
+      "name": "润滑站",
+      "image": "OilChanger.png",
+      "tiles": null
+    },
+    "OilRefinery": {
+      "name": "原油精炼器",
+      "image": "OilRefinery.png",
+      "tiles": null
+    },
+    "OilWellCap": {
+      "name": "油井",
+      "image": "OilWellCap.png",
+      "tiles": null
+    },
+    "OrbitalCargoModule": {
+      "name": "环轨货舱",
+      "image": "OrbitalCargoModule.png",
+      "tiles": null
+    },
+    "OrbitalResearchCenter": {
+      "name": "轨道数据收集实验仪",
+      "image": "OrbitalResearchCenter.png",
+      "tiles": null
+    },
+    "OreScrubber": {
+      "name": "矿石洗涤器",
+      "image": "OreScrubber.png",
+      "tiles": null
+    },
+    "Outhouse": {
+      "name": "户外厕所",
+      "image": "Outhouse.png",
+      "tiles": null
+    },
+    "OxidizerTankCluster": {
+      "name": "大型固体氧化剂舱",
+      "image": "OxidizerTankCluster.png",
+      "tiles": null
+    },
+    "OxidizerTankLiquidCluster": {
+      "name": "液体氧化剂舱",
+      "image": "OxidizerTankLiquidCluster.png",
+      "tiles": null
+    },
+    "OxygenMaskLocker": {
+      "name": "氧气面罩存放柜",
+      "image": "OxygenMaskLocker.png",
+      "tiles": null
+    },
+    "OxygenMaskMarker": {
+      "name": "氧气面罩检查站",
+      "image": "OxygenMaskMarker.png",
+      "tiles": null
+    },
+    "OxyliteRefinery": {
+      "name": "氧石精炼炉",
+      "image": "OxyliteRefinery.png",
+      "tiles": null
+    },
+    "Oxysconce": {
+      "name": "氧石烛台",
+      "image": "Oxysconce.png",
+      "tiles": null
+    },
+    "POIBunkerExteriorDoor": {
+      "name": "安全门",
+      "image": "POIBunkerExteriorDoor.png",
+      "tiles": null
+    },
+    "POIDlc2ShowroomDoor": {
+      "name": "展厅门",
+      "image": "POIDlc2ShowroomDoor.png",
+      "tiles": null
+    },
+    "POIDoorInternal": {
+      "name": "安全门",
+      "image": "POIDoorInternal.png",
+      "tiles": null
+    },
+    "POIFacilityDoor": {
+      "name": "大厅门",
+      "image": "POIFacilityDoor.png",
+      "tiles": null
+    },
+    "ParkSign": {
+      "name": "公园标识",
+      "image": "ParkSign.png",
+      "tiles": null
+    },
+    "PeatGenerator": {
+      "name": "泥炭燃烧器",
+      "image": "PeatGenerator.png",
+      "tiles": null
+    },
+    "PetroleumGenerator": {
+      "name": "石油发电机",
+      "image": "PetroleumGenerator.png",
+      "tiles": null
+    },
+    "Phonobox": {
+      "name": "点唱机器人",
+      "image": "Phonobox.png",
+      "tiles": null
+    },
+    "PioneerModule": {
+      "name": "先锋舱",
+      "image": "PioneerModule.png",
+      "tiles": null
+    },
+    "PixelPack": {
+      "name": "像素屏",
+      "image": "PixelPack.png",
+      "tiles": null
+    },
+    "PlanterBox": {
+      "name": "种植箱",
+      "image": "PlanterBox.png",
+      "tiles": null
+    },
+    "PlasticTile": {
+      "name": "塑料砖",
+      "image": "PlasticTile.png",
+      "tiles": [
+        "PlasticTile/0.png",
+        "PlasticTile/1.png",
+        "PlasticTile/2.png",
+        "PlasticTile/3.png",
+        "PlasticTile/4.png",
+        "PlasticTile/5.png",
+        "PlasticTile/6.png",
+        "PlasticTile/7.png",
+        "PlasticTile/8.png",
+        "PlasticTile/9.png",
+        "PlasticTile/10.png",
+        "PlasticTile/11.png",
+        "PlasticTile/12.png",
+        "PlasticTile/13.png",
+        "PlasticTile/14.png",
+        "PlasticTile/15.png"
+      ]
+    },
+    "Polymerizer": {
+      "name": "聚合物压塑器",
+      "image": "Polymerizer.png",
+      "tiles": null
+    },
+    "PowerControlStation": {
+      "name": "电控站",
+      "image": "PowerControlStation.png",
+      "tiles": null
+    },
+    "PowerTransformer": {
+      "name": "大型变压器",
+      "image": "PowerTransformer.png",
+      "tiles": null
+    },
+    "PowerTransformerSmall": {
+      "name": "变压器",
+      "image": "PowerTransformerSmall.png",
+      "tiles": null
+    },
+    "PressureDoor": {
+      "name": "机械气闸",
+      "image": "PressureDoor.png",
+      "tiles": null
+    },
+    "PropBeachChair": {
+      "name": "破旧的沙滩椅",
+      "image": "PropBeachChair.png",
+      "tiles": null
+    },
+    "PropGravitasLabWall": {
+      "name": "实验室墙面",
+      "image": "PropGravitasLabWall.png",
+      "tiles": null
+    },
+    "PropGravitasLabWindow": {
+      "name": "实验室窗户",
+      "image": "PropGravitasLabWindow.png",
+      "tiles": null
+    },
+    "PropGravitasLabWindowHorizontal": {
+      "name": "实验室窗户",
+      "image": "PropGravitasLabWindowHorizontal.png",
+      "tiles": null
+    },
+    "PropGravitasWall": {
+      "name": "墙面",
+      "image": "PropGravitasWall.png",
+      "tiles": null
+    },
+    "PropGravitasWallPurple": {
+      "name": "墙面",
+      "image": "PropGravitasWallPurple.png",
+      "tiles": null
+    },
+    "PropGravitasWallPurpleWhiteDiagonal": {
+      "name": "墙面",
+      "image": "PropGravitasWallPurpleWhiteDiagonal.png",
+      "tiles": null
+    },
+    "RadiationLight": {
+      "name": "辐射灯",
+      "image": "RadiationLight.png",
+      "tiles": null
+    },
+    "RailGun": {
+      "name": "星际发射器",
+      "image": "RailGun.png",
+      "tiles": null
+    },
+    "RailGunPayloadOpener": {
+      "name": "载货拆包器",
+      "image": "RailGunPayloadOpener.png",
+      "tiles": null
+    },
+    "RanchStation": {
+      "name": "梳理站",
+      "image": "RanchStation.png",
+      "tiles": null
+    },
+    "RationBox": {
+      "name": "口粮箱",
+      "image": "RationBox.png",
+      "tiles": null
+    },
+    "ReefGenerator": {
+      "name": "潮汐涡轮机",
+      "image": "ReefGenerator.png",
+      "tiles": null
+    },
+    "Refrigerator": {
+      "name": "冰箱",
+      "image": "Refrigerator.png",
+      "tiles": null
+    },
+    "RemoteWorkTerminal": {
+      "name": "远程控制器",
+      "image": "RemoteWorkTerminal.png",
+      "tiles": null
+    },
+    "RemoteWorkerDock": {
+      "name": "远程作业坞",
+      "image": "RemoteWorkerDock.png",
+      "tiles": null
+    },
+    "ResearchArchives": {
+      "name": "研究工具",
+      "image": "ResearchArchives.png",
+      "tiles": null
+    },
+    "ResearchCenter": {
+      "name": "研究站",
+      "image": "ResearchCenter.png",
+      "tiles": null
+    },
+    "ResearchClusterModule": {
+      "name": "研究舱",
+      "image": "ResearchClusterModule.png",
+      "tiles": null
+    },
+    "ResetSkillsStation": {
+      "name": "技能涤除器",
+      "image": "ResetSkillsStation.png",
+      "tiles": null
+    },
+    "RoboPilotModule": {
+      "name": "机器驾驶舱",
+      "image": "RoboPilotModule.png",
+      "tiles": null
+    },
+    "RockCrusher": {
+      "name": "碎石机",
+      "image": "RockCrusher.png",
+      "tiles": null
+    },
+    "RocketControlStation": {
+      "name": "火箭控制台",
+      "image": "RocketControlStation.png",
+      "tiles": null
+    },
+    "RocketEnvelopeWindowTile": {
+      "name": "火箭窗户",
+      "image": "RocketEnvelopeWindowTile.png",
+      "tiles": [
+        "RocketEnvelopeWindowTile/0.png",
+        "RocketEnvelopeWindowTile/1.png",
+        "RocketEnvelopeWindowTile/2.png",
+        "RocketEnvelopeWindowTile/3.png",
+        "RocketEnvelopeWindowTile/4.png",
+        "RocketEnvelopeWindowTile/5.png",
+        "RocketEnvelopeWindowTile/6.png",
+        "RocketEnvelopeWindowTile/7.png",
+        "RocketEnvelopeWindowTile/8.png",
+        "RocketEnvelopeWindowTile/9.png",
+        "RocketEnvelopeWindowTile/10.png",
+        "RocketEnvelopeWindowTile/11.png",
+        "RocketEnvelopeWindowTile/12.png",
+        "RocketEnvelopeWindowTile/13.png",
+        "RocketEnvelopeWindowTile/14.png",
+        "RocketEnvelopeWindowTile/15.png"
+      ]
+    },
+    "RocketInteriorGasInput": {
+      "name": "气体输入配件",
+      "image": "RocketInteriorGasInput.png",
+      "tiles": null
+    },
+    "RocketInteriorGasInputPort": {
+      "name": "太空员舱气体输入端口",
+      "image": "RocketInteriorGasInputPort.png",
+      "tiles": null
+    },
+    "RocketInteriorGasOutput": {
+      "name": "气体输出配件",
+      "image": "RocketInteriorGasOutput.png",
+      "tiles": null
+    },
+    "RocketInteriorGasOutputPort": {
+      "name": "太空员舱气体输出端口",
+      "image": "RocketInteriorGasOutputPort.png",
+      "tiles": null
+    },
+    "RocketInteriorLiquidInput": {
+      "name": "液体输入配件",
+      "image": "RocketInteriorLiquidInput.png",
+      "tiles": null
+    },
+    "RocketInteriorLiquidInputPort": {
+      "name": "太空员舱液体输入端口",
+      "image": "RocketInteriorLiquidInputPort.png",
+      "tiles": null
+    },
+    "RocketInteriorLiquidOutput": {
+      "name": "液体输出配件",
+      "image": "RocketInteriorLiquidOutput.png",
+      "tiles": null
+    },
+    "RocketInteriorLiquidOutputPort": {
+      "name": "太空员舱液体输出端口",
+      "image": "RocketInteriorLiquidOutputPort.png",
+      "tiles": null
+    },
+    "RocketInteriorPowerPlug": {
+      "name": "电源插座配件",
+      "image": "RocketInteriorPowerPlug.png",
+      "tiles": null
+    },
+    "RocketInteriorSolidInput": {
+      "name": "运输存放配件",
+      "image": "RocketInteriorSolidInput.png",
+      "tiles": null
+    },
+    "RocketInteriorSolidOutput": {
+      "name": "运输装载配件",
+      "image": "RocketInteriorSolidOutput.png",
+      "tiles": null
+    },
+    "RocketWallTile": {
+      "name": "火箭墙体",
+      "image": "RocketWallTile.png",
+      "tiles": [
+        "RocketWallTile/0.png",
+        "RocketWallTile/1.png",
+        "RocketWallTile/2.png",
+        "RocketWallTile/3.png",
+        "RocketWallTile/4.png",
+        "RocketWallTile/5.png",
+        "RocketWallTile/6.png",
+        "RocketWallTile/7.png",
+        "RocketWallTile/8.png",
+        "RocketWallTile/9.png",
+        "RocketWallTile/10.png",
+        "RocketWallTile/11.png",
+        "RocketWallTile/12.png",
+        "RocketWallTile/13.png",
+        "RocketWallTile/14.png",
+        "RocketWallTile/15.png"
+      ]
+    },
+    "RubberMaker": {
+      "name": "硫化器",
+      "image": "RubberMaker.png",
+      "tiles": null
+    },
+    "RubberTile": {
+      "name": "橡胶砖",
+      "image": "RubberTile.png",
+      "tiles": [
+        "RubberTile/0.png",
+        "RubberTile/1.png",
+        "RubberTile/2.png",
+        "RubberTile/3.png",
+        "RubberTile/4.png",
+        "RubberTile/5.png",
+        "RubberTile/6.png",
+        "RubberTile/7.png",
+        "RubberTile/8.png",
+        "RubberTile/9.png",
+        "RubberTile/10.png",
+        "RubberTile/11.png",
+        "RubberTile/12.png",
+        "RubberTile/13.png",
+        "RubberTile/14.png",
+        "RubberTile/15.png"
+      ]
+    },
+    "RustDeoxidizer": {
+      "name": "铁锈脱氧机",
+      "image": "RustDeoxidizer.png",
+      "tiles": null
+    },
+    "SandboxBuilding": {
+      "name": "沙坑",
+      "image": "SandboxBuilding.png",
+      "tiles": null
+    },
+    "Sauna": {
+      "name": "桑拿房",
+      "image": "Sauna.png",
+      "tiles": null
+    },
+    "ScannerModule": {
+      "name": "制图舱",
+      "image": "ScannerModule.png",
+      "tiles": null
+    },
+    "ScoutModule": {
+      "name": "侦察舱",
+      "image": "ScoutModule.png",
+      "tiles": null
+    },
+    "Sculpture": {
+      "name": "大型雕塑块",
+      "image": "Sculpture.png",
+      "tiles": null
+    },
+    "ShearingStation": {
+      "name": "修剪站",
+      "image": "ShearingStation.png",
+      "tiles": null
+    },
+    "Shelf": {
+      "name": "陈列架",
+      "image": "Shelf.png",
+      "tiles": null
+    },
+    "Shower": {
+      "name": "淋浴隔间",
+      "image": "Shower.png",
+      "tiles": null
+    },
+    "SludgePress": {
+      "name": "泥浆分离器",
+      "image": "SludgePress.png",
+      "tiles": null
+    },
+    "SmallElectrobankDischarger": {
+      "name": "袖珍放电器",
+      "image": "SmallElectrobankDischarger.png",
+      "tiles": null
+    },
+    "SmallOxidizerTank": {
+      "name": "小型固体氧化剂舱",
+      "image": "SmallOxidizerTank.png",
+      "tiles": null
+    },
+    "SmallSculpture": {
+      "name": "雕塑块",
+      "image": "SmallSculpture.png",
+      "tiles": null
+    },
+    "Smoker": {
+      "name": "熏炉",
+      "image": "Smoker.png",
+      "tiles": null
+    },
+    "SnowTile": {
+      "name": "雪砖",
+      "image": "SnowTile.png",
+      "tiles": [
+        "SnowTile/0.png",
+        "SnowTile/1.png",
+        "SnowTile/2.png",
+        "SnowTile/3.png",
+        "SnowTile/4.png",
+        "SnowTile/5.png",
+        "SnowTile/6.png",
+        "SnowTile/7.png",
+        "SnowTile/8.png",
+        "SnowTile/9.png",
+        "SnowTile/10.png",
+        "SnowTile/11.png",
+        "SnowTile/12.png",
+        "SnowTile/13.png",
+        "SnowTile/14.png",
+        "SnowTile/15.png"
+      ]
+    },
+    "SodaFountain": {
+      "name": "汽水机",
+      "image": "SodaFountain.png",
+      "tiles": null
+    },
+    "SolarPanel": {
+      "name": "太阳能板",
+      "image": "SolarPanel.png",
+      "tiles": null
+    },
+    "SolarPanelModule": {
+      "name": "太阳能舱",
+      "image": "SolarPanelModule.png",
+      "tiles": null
+    },
+    "CargoBayCluster": {
+      "name": "大型货舱",
+      "image": "CargoBayCluster.png",
+      "tiles": null
+    },
+    "SolidCargoBaySmall": {
+      "name": "货舱",
+      "image": "SolidCargoBaySmall.png",
+      "tiles": null
+    },
+    "SolidConduitBridge": {
+      "name": "运输轨桥",
+      "image": "SolidConduitBridge.png",
+      "tiles": null
+    },
+    "SolidConduit": {
+      "name": "运输轨道",
+      "image": "SolidConduit.png",
+      "tiles": null
+    },
+    "SolidConduitInbox": {
+      "name": "运输装载器",
+      "image": "SolidConduitInbox.png",
+      "tiles": null
+    },
+    "SolidConduitOutbox": {
+      "name": "运输存放器",
+      "image": "SolidConduitOutbox.png",
+      "tiles": null
+    },
+    "SolidConduitDiseaseSensor": {
+      "name": "运输轨道病菌传感器",
+      "image": "SolidConduitDiseaseSensor.png",
+      "tiles": null
+    },
+    "SolidConduitElementSensor": {
+      "name": "运输轨道元素传感器",
+      "image": "SolidConduitElementSensor.png",
+      "tiles": null
+    },
+    "SolidConduitTemperatureSensor": {
+      "name": "运输轨道温度传感器",
+      "image": "SolidConduitTemperatureSensor.png",
+      "tiles": null
+    },
+    "SolidFilter": {
+      "name": "固体筛选器",
+      "image": "SolidFilter.png",
+      "tiles": null
+    },
+    "SolidLimitValve": {
+      "name": "轨道计量器",
+      "image": "SolidLimitValve.png",
+      "tiles": null
+    },
+    "SolidLogicValve": {
+      "name": "轨道截断器",
+      "image": "SolidLogicValve.png",
+      "tiles": null
+    },
+    "SolidTransferArm": {
+      "name": "自动清扫器",
+      "image": "SolidTransferArm.png",
+      "tiles": null
+    },
+    "SolidVent": {
+      "name": "轨道滑槽",
+      "image": "SolidVent.png",
+      "tiles": null
+    },
+    "SpaceHeater": {
+      "name": "空间加热器",
+      "image": "SpaceHeater.png",
+      "tiles": null
+    },
+    "SpecialCargoBayCluster": {
+      "name": "小动物货舱",
+      "image": "SpecialCargoBayCluster.png",
+      "tiles": null
+    },
+    "SpiceGrinder": {
+      "name": "香料研磨器",
+      "image": "SpiceGrinder.png",
+      "tiles": null
+    },
+    "StaterpillarGenerator": {
+      "name": "电弧蛞蝓",
+      "image": "StaterpillarGenerator.png",
+      "tiles": null
+    },
+    "StaterpillarGasConnector": {
+      "name": "MISSING.STRINGS.BUILDINGS.PREFABS.STATERPILLARGASCONNECTOR.NAME",
+      "image": "StaterpillarGasConnector.png",
+      "tiles": null
+    },
+    "StaterpillarLiquidConnector": {
+      "name": "MISSING.STRINGS.BUILDINGS.PREFABS.STATERPILLARLIQUIDCONNECTOR.NAME",
+      "image": "StaterpillarLiquidConnector.png",
+      "tiles": null
+    },
+    "SteamEngineCluster": {
+      "name": "蒸汽引擎",
+      "image": "SteamEngineCluster.png",
+      "tiles": null
+    },
+    "SteamTurbine2": {
+      "name": "蒸汽涡轮机",
+      "image": "SteamTurbine2.png",
+      "tiles": null
+    },
+    "StorageLocker": {
+      "name": "存储箱",
+      "image": "StorageLocker.png",
+      "tiles": null
+    },
+    "StorageLockerSmart": {
+      "name": "智能存储箱",
+      "image": "StorageLockerSmart.png",
+      "tiles": null
+    },
+    "StorageTile": {
+      "name": "存储砖",
+      "image": "StorageTile.png",
+      "tiles": null
+    },
+    "SublimationStation": {
+      "name": "升华站",
+      "image": "SublimationStation.png",
+      "tiles": null
+    },
+    "SugarEngine": {
+      "name": "糖素引擎",
+      "image": "SugarEngine.png",
+      "tiles": null
+    },
+    "SuitFabricator": {
+      "name": "太空服锻造台",
+      "image": "SuitFabricator.png",
+      "tiles": null
+    },
+    "SuitLocker": {
+      "name": "气压服存放柜",
+      "image": "SuitLocker.png",
+      "tiles": null
+    },
+    "SuitMarker": {
+      "name": "气压服检查站",
+      "image": "SuitMarker.png",
+      "tiles": null
+    },
+    "SunLamp": {
+      "name": "日光灯",
+      "image": "SunLamp.png",
+      "tiles": null
+    },
+    "SupermaterialRefinery": {
+      "name": "分子熔炉",
+      "image": "SupermaterialRefinery.png",
+      "tiles": null
+    },
+    "SushiBar": {
+      "name": "寿司台",
+      "image": "SushiBar.png",
+      "tiles": null
+    },
+    "SweepBotStation": {
+      "name": "扫扫基站",
+      "image": "SweepBotStation.png",
+      "tiles": null
+    },
+    "Switch": {
+      "name": "电闸",
+      "image": "Switch.png",
+      "tiles": null
+    },
+    "Telephone": {
+      "name": "共线电话",
+      "image": "Telephone.png",
+      "tiles": null
+    },
+    "TeleportalPad": {
+      "name": "传送台",
+      "image": "TeleportalPad.png",
+      "tiles": null
+    },
+    "TemporalTearOpener": {
+      "name": "时间裂口开放器",
+      "image": "TemporalTearOpener.png",
+      "tiles": null
+    },
+    "ThermalBlock": {
+      "name": "变温板",
+      "image": "ThermalBlock.png",
+      "tiles": null
+    },
+    "Tile": {
+      "name": "砖块",
+      "image": "Tile.png",
+      "tiles": [
+        "Tile/0.png",
+        "Tile/1.png",
+        "Tile/2.png",
+        "Tile/3.png",
+        "Tile/4.png",
+        "Tile/5.png",
+        "Tile/6.png",
+        "Tile/7.png",
+        "Tile/8.png",
+        "Tile/9.png",
+        "Tile/10.png",
+        "Tile/11.png",
+        "Tile/12.png",
+        "Tile/13.png",
+        "Tile/14.png",
+        "Tile/15.png"
+      ]
+    },
+    "TilePOI": {
+      "name": "砖块",
+      "image": "TilePOI.png",
+      "tiles": [
+        "TilePOI/0.png",
+        "TilePOI/1.png",
+        "TilePOI/2.png",
+        "TilePOI/3.png",
+        "TilePOI/4.png",
+        "TilePOI/5.png",
+        "TilePOI/6.png",
+        "TilePOI/7.png",
+        "TilePOI/8.png",
+        "TilePOI/9.png",
+        "TilePOI/10.png",
+        "TilePOI/11.png",
+        "TilePOI/12.png",
+        "TilePOI/13.png",
+        "TilePOI/14.png",
+        "TilePOI/15.png"
+      ]
+    },
+    "Trampoline": {
+      "name": "蹦床",
+      "image": "Trampoline.png",
+      "tiles": null
+    },
+    "TravelTube": {
+      "name": "运载管道",
+      "image": "TravelTube.png",
+      "tiles": null
+    },
+    "TravelTubeEntrance": {
+      "name": "运载管道入口",
+      "image": "TravelTubeEntrance.png",
+      "tiles": null
+    },
+    "TravelTubeWallBridge": {
+      "name": "运载管道渡口",
+      "image": "TravelTubeWallBridge.png",
+      "tiles": null
+    },
+    "UnderwaterCritterCondo": {
+      "name": "水生小动物公寓",
+      "image": "UnderwaterCritterCondo.png",
+      "tiles": null
+    },
+    "UnderwaterBreathingStation": {
+      "name": "呼吸站",
+      "image": "UnderwaterBreathingStation.png",
+      "tiles": null
+    },
+    "UnderwaterMilkFeeder": {
+      "name": "水生小动物直饮器",
+      "image": "UnderwaterMilkFeeder.png",
+      "tiles": null
+    },
+    "UnderwaterMilkingStation": {
+      "name": "水生挤奶站",
+      "image": "UnderwaterMilkingStation.png",
+      "tiles": null
+    },
+    "UnderwaterRanchStation": {
+      "name": "水生梳理站",
+      "image": "UnderwaterRanchStation.png",
+      "tiles": null
+    },
+    "UnderwaterShearingStation": {
+      "name": "水生修剪站",
+      "image": "UnderwaterShearingStation.png",
+      "tiles": null
+    },
+    "UnderwaterVentDrill": {
+      "name": "海洋钻机",
+      "image": "UnderwaterVentDrill.png",
+      "tiles": null
+    },
+    "UraniumCentrifuge": {
+      "name": "铀素离心机",
+      "image": "UraniumCentrifuge.png",
+      "tiles": null
+    },
+    "VerticalWindTunnel": {
+      "name": "垂直风洞",
+      "image": "VerticalWindTunnel.png",
+      "tiles": null
+    },
+    "WallToilet": {
+      "name": "墙排马桶",
+      "image": "WallToilet.png",
+      "tiles": null
+    },
+    "WarpConduitReceiver": {
+      "name": "供给传送器输出端",
+      "image": "WarpConduitReceiver.png",
+      "tiles": null
+    },
+    "WarpConduitSender": {
+      "name": "供给传送器输入端",
+      "image": "WarpConduitSender.png",
+      "tiles": null
+    },
+    "WashBasin": {
+      "name": "洗手盆",
+      "image": "WashBasin.png",
+      "tiles": null
+    },
+    "WashSink": {
+      "name": "洗手池",
+      "image": "WashSink.png",
+      "tiles": null
+    },
+    "WaterCooler": {
+      "name": "饮水机",
+      "image": "WaterCooler.png",
+      "tiles": null
+    },
+    "WaterPurifier": {
+      "name": "净水器",
+      "image": "WaterPurifier.png",
+      "tiles": null
+    },
+    "WideFarmTile": {
+      "name": "宽液培砖",
+      "image": "WideFarmTile.png",
+      "tiles": null
+    },
+    "WireBridge": {
+      "name": "电线桥",
+      "image": "WireBridge.png",
+      "tiles": null
+    },
+    "WireBridgeHighWattage": {
+      "name": "高负荷电线接合板",
+      "image": "WireBridgeHighWattage.png",
+      "tiles": null
+    },
+    "Wire": {
+      "name": "电线",
+      "image": "Wire.png",
+      "tiles": null
+    },
+    "HighWattageWire": {
+      "name": "高负荷电线",
+      "image": "HighWattageWire.png",
+      "tiles": null
+    },
+    "WireRefinedBridge": {
+      "name": "导线桥",
+      "image": "WireRefinedBridge.png",
+      "tiles": null
+    },
+    "WireRefinedBridgeHighWattage": {
+      "name": "高负荷导线接合板",
+      "image": "WireRefinedBridgeHighWattage.png",
+      "tiles": null
+    },
+    "WireRefined": {
+      "name": "导线",
+      "image": "WireRefined.png",
+      "tiles": null
+    },
+    "WireRefinedHighWattage": {
+      "name": "高负荷导线",
+      "image": "WireRefinedHighWattage.png",
+      "tiles": null
+    },
+    "WireRubberBridge": {
+      "name": "绝缘导线桥",
+      "image": "WireRubberBridge.png",
+      "tiles": null
+    },
+    "WireRubber": {
+      "name": "绝缘导线",
+      "image": "WireRubber.png",
+      "tiles": null
+    },
+    "WoodGasGenerator": {
+      "name": "木材燃烧器",
+      "image": "WoodGasGenerator.png",
+      "tiles": null
+    },
+    "WoodSculpture": {
+      "name": "木雕塑块",
+      "image": "WoodSculpture.png",
+      "tiles": null
+    },
+    "WoodStorage": {
+      "name": "柴堆",
+      "image": "WoodStorage.png",
+      "tiles": null
+    },
+    "WoodTile": {
+      "name": "木砖",
+      "image": "WoodTile.png",
+      "tiles": [
+        "WoodTile/0.png",
+        "WoodTile/1.png",
+        "WoodTile/2.png",
+        "WoodTile/3.png",
+        "WoodTile/4.png",
+        "WoodTile/5.png",
+        "WoodTile/6.png",
+        "WoodTile/7.png",
+        "WoodTile/8.png",
+        "WoodTile/9.png",
+        "WoodTile/10.png",
+        "WoodTile/11.png",
+        "WoodTile/12.png",
+        "WoodTile/13.png",
+        "WoodTile/14.png",
+        "WoodTile/15.png"
+      ]
+    },
+    "WoodenDoor": {
+      "name": "柳条门",
+      "image": "WoodenDoor.png",
+      "tiles": null
+    },
+    "WorkshopTools": {
+      "name": "工坊工具",
+      "image": "WorkshopTools.png",
+      "tiles": null
+    },
+    "CreatureAirTrap": {
+      "name": "飞行小动物陷阱",
+      "image": "CreatureAirTrap.png",
+      "tiles": null
+    },
+    "Desalinator": {
+      "name": "脱盐器",
+      "image": "Desalinator.png",
+      "tiles": null
+    },
+    "InsulatedDoor": {
+      "name": "隔热门",
+      "image": "InsulatedDoor.png",
+      "tiles": null
+    },
+    "CreatureGroundTrap": {
+      "name": "小动物陷阱",
+      "image": "CreatureGroundTrap.png",
+      "tiles": null
+    },
+    "WaterTrap": {
+      "name": "捕鱼陷阱",
+      "image": "WaterTrap.png",
+      "tiles": null
+    }
+  },
+  "elements": {
+    "CrushedIce": {
+      "name": "碎冰",
+      "color": "#D7FAFF",
+      "state": "Solid"
+    },
+    "Diamond": {
+      "name": "钻石",
+      "color": "#CBC5E9",
+      "state": "Solid"
+    },
+    "Isoresin": {
+      "name": "异构树液",
+      "color": "#FFA300",
+      "state": "Solid"
+    },
+    "Sucrose": {
+      "name": "蔗糖",
+      "color": "#E5FFDA",
+      "state": "Solid"
+    },
+    "Peat": {
+      "name": "泥炭",
+      "color": "#544739",
+      "state": "Solid"
+    },
+    "ZincOre": {
+      "name": "锌矿",
+      "color": "#1EAAAA",
+      "state": "Solid"
+    },
+    "Algae": {
+      "name": "藻类",
+      "color": "#358C36",
+      "state": "Solid"
+    },
+    "MilkFat": {
+      "name": "咸乳蜡",
+      "color": "#8AC8AF",
+      "state": "Solid"
+    },
+    "Niobium": {
+      "name": "铌",
+      "color": "#34825B",
+      "state": "Solid"
+    },
+    "Nickel": {
+      "name": "镍",
+      "color": "#BFD9CC",
+      "state": "Solid"
+    },
+    "MilkIce": {
+      "name": "凝冻咸乳",
+      "color": "#86FFA4",
+      "state": "Solid"
+    },
+    "Cuprite": {
+      "name": "铜矿",
+      "color": "#A95E63",
+      "state": "Solid"
+    },
+    "Copper": {
+      "name": "铜",
+      "color": "#DB5428",
+      "state": "Solid"
+    },
+    "CrushedRock": {
+      "name": "碎岩",
+      "color": "#B2B2B2",
+      "state": "Solid"
+    },
+    "SuperInsulator": {
+      "name": "隔热质",
+      "color": "#FF00CF",
+      "state": "Solid"
+    },
+    "Shale": {
+      "name": "页岩",
+      "color": "#8C6D88",
+      "state": "Solid"
+    },
+    "Corallium": {
+      "name": "珊瑚质",
+      "color": "#A01B49",
+      "state": "Solid"
+    },
+    "PalmWood": {
+      "name": "粘胶木材",
+      "color": "#BC8172",
+      "state": "Solid"
+    },
+    "Tallow": {
+      "name": "动物油脂",
+      "color": "#FFE300",
+      "state": "Solid"
+    },
+    "BrineIce": {
+      "name": "浓盐冰",
+      "color": "#FFFFFF",
+      "state": "Solid"
+    },
+    "SolidViscoGel": {
+      "name": "固态粘性凝胶",
+      "color": "#4F10B7",
+      "state": "Solid"
+    },
+    "Ceramic": {
+      "name": "陶瓷",
+      "color": "#ECD6AE",
+      "state": "Solid"
+    },
+    "Cobaltite": {
+      "name": "钴矿",
+      "color": "#0021EC",
+      "state": "Solid"
+    },
+    "Fertilizer": {
+      "name": "肥料",
+      "color": "#3D687A",
+      "state": "Solid"
+    },
+    "SolidCrudeOil": {
+      "name": "固态原油",
+      "color": "#131313",
+      "state": "Solid"
+    },
+    "Wolframite": {
+      "name": "黑钨矿",
+      "color": "#A4B6BA",
+      "state": "Solid"
+    },
+    "SlimeMold": {
+      "name": "菌泥",
+      "color": "#567128",
+      "state": "Solid"
+    },
+    "Polypropylene": {
+      "name": "塑料",
+      "color": "#96DAE2",
+      "state": "Solid"
+    },
+    "Amber": {
+      "name": "琥珀",
+      "color": "#D0581B",
+      "state": "Solid"
+    },
+    "SolidNaphtha": {
+      "name": "固态石脑油",
+      "color": "#CCCCCC",
+      "state": "Solid"
+    },
+    "Tungsten": {
+      "name": "钨",
+      "color": "#7B7E84",
+      "state": "Solid"
+    },
+    "RefinedCarbon": {
+      "name": "精炼碳",
+      "color": "#595959",
+      "state": "Solid"
+    },
+    "Steel": {
+      "name": "钢",
+      "color": "#5B798F",
+      "state": "Solid"
+    },
+    "Phosphorite": {
+      "name": "磷矿",
+      "color": "#A64F79",
+      "state": "Solid"
+    },
+    "SolidHydrogen": {
+      "name": "固态氢",
+      "color": "#A13884",
+      "state": "Solid"
+    },
+    "BleachStone": {
+      "name": "漂白石",
+      "color": "#DFF5FF",
+      "state": "Solid"
+    },
+    "Lead": {
+      "name": "铅",
+      "color": "#FAB214",
+      "state": "Solid"
+    },
+    "Sulfur": {
+      "name": "硫",
+      "color": "#FFFF00",
+      "state": "Solid"
+    },
+    "Lime": {
+      "name": "石灰",
+      "color": "#C3C6C1",
+      "state": "Solid"
+    },
+    "SolidChlorine": {
+      "name": "固态氯",
+      "color": "#C5E947",
+      "state": "Solid"
+    },
+    "SolidMucus": {
+      "name": "凝冻粘蛋白",
+      "color": "#AACDAA",
+      "state": "Solid"
+    },
+    "SolidMercury": {
+      "name": "固态汞",
+      "color": "#576599",
+      "state": "Solid"
+    },
+    "SolidNuclearWaste": {
+      "name": "固态核废料",
+      "color": "#91DD5B",
+      "state": "7"
+    },
+    "Coquina": {
+      "name": "壳灰岩",
+      "color": "#333652",
+      "state": "Solid"
+    },
+    "Obsidian": {
+      "name": "黑曜石",
+      "color": "#2F353C",
+      "state": "Solid"
+    },
+    "SolidPetroleum": {
+      "name": "固态石油",
+      "color": "#9C8D0B",
+      "state": "Solid"
+    },
+    "SolidSuperCoolant": {
+      "name": "固态超级冷却剂",
+      "color": "#37AD93",
+      "state": "Solid"
+    },
+    "IgneousRock": {
+      "name": "火成岩",
+      "color": "#6B7180",
+      "state": "Solid"
+    },
+    "Rubber": {
+      "name": "橡胶",
+      "color": "#434343",
+      "state": "Solid"
+    },
+    "EnrichedUranium": {
+      "name": "浓缩铀",
+      "color": "#91DD5B",
+      "state": "Solid"
+    },
+    "SiltStone": {
+      "name": "粉砂岩",
+      "color": "#AD986E",
+      "state": "Solid"
+    },
+    "Gold": {
+      "name": "金",
+      "color": "#FAB214",
+      "state": "Solid"
+    },
+    "Rust": {
+      "name": "铁锈",
+      "color": "#7A493E",
+      "state": "Solid"
+    },
+    "Gunk": {
+      "name": "固态粘渣油",
+      "color": "#512360",
+      "state": "Solid"
+    },
+    "FrozenPhytoOil": {
+      "name": "凝冻植物润滑油",
+      "color": "#98A82F",
+      "state": "Solid"
+    },
+    "Corium": {
+      "name": "堆芯熔融物",
+      "color": "#076016",
+      "state": "Solid"
+    },
+    "Phosphorus": {
+      "name": "精炼磷",
+      "color": "#A64F79",
+      "state": "Solid"
+    },
+    "Iridium": {
+      "name": "铱",
+      "color": "#B0A0BA",
+      "state": "Solid"
+    },
+    "Granite": {
+      "name": "花岗岩",
+      "color": "#939A9F",
+      "state": "Solid"
+    },
+    "Radium": {
+      "name": "镭",
+      "color": "#91DD5B",
+      "state": "Solid"
+    },
+    "WoodLog": {
+      "name": "木材",
+      "color": "#8C6B4A",
+      "state": "Solid"
+    },
+    "SolidCarbonDioxide": {
+      "name": "固态二氧化碳",
+      "color": "#555A60",
+      "state": "Solid"
+    },
+    "Cobalt": {
+      "name": "钴",
+      "color": "#0021EC",
+      "state": "Solid"
+    },
+    "UraniumOre": {
+      "name": "铀矿",
+      "color": "#91DD5B",
+      "state": "Solid"
+    },
+    "SolidPropane": {
+      "name": "固态丙烷",
+      "color": "#275EFF",
+      "state": "Solid"
+    },
+    "AluminumOre": {
+      "name": "铝矿",
+      "color": "#7A493E",
+      "state": "Solid"
+    },
+    "SedimentaryRock": {
+      "name": "沉积岩",
+      "color": "#6D778C",
+      "state": "Solid"
+    },
+    "Fullerene": {
+      "name": "富勒烯",
+      "color": "#706671",
+      "state": "Solid"
+    },
+    "GoldAmalgam": {
+      "name": "金汞齐",
+      "color": "#FAB214",
+      "state": "Solid"
+    },
+    "Salt": {
+      "name": "盐",
+      "color": "#FFF1DA",
+      "state": "Solid"
+    },
+    "Sand": {
+      "name": "沙子",
+      "color": "#D6B594",
+      "state": "Solid"
+    },
+    "Snow": {
+      "name": "雪",
+      "color": "#DAF5FA",
+      "state": "Solid"
+    },
+    "SandStone": {
+      "name": "砂岩",
+      "color": "#997C64",
+      "state": "Solid"
+    },
+    "Glass": {
+      "name": "玻璃",
+      "color": "#DFFFFE",
+      "state": "Solid"
+    },
+    "FrozenInk": {
+      "name": "凝冻鱿鱼墨汁",
+      "color": "#332E52",
+      "state": "Solid"
+    },
+    "FabricatedWood": {
+      "name": "胶合板",
+      "color": "#8C7D4A",
+      "state": "Solid"
+    },
+    "Clay": {
+      "name": "粘土",
+      "color": "#9FA853",
+      "state": "Solid"
+    },
+    "ToxicSand": {
+      "name": "污染土",
+      "color": "#FFFFFF",
+      "state": "Solid"
+    },
+    "Ice": {
+      "name": "冰",
+      "color": "#FFFFFF",
+      "state": "Solid"
+    },
+    "Graphite": {
+      "name": "石墨",
+      "color": "#000000",
+      "state": "Solid"
+    },
+    "ToxicMud": {
+      "name": "污染泥",
+      "color": "#205202",
+      "state": "Solid"
+    },
+    "Mud": {
+      "name": "泥巴",
+      "color": "#632A18",
+      "state": "Solid"
+    },
+    "Carbon": {
+      "name": "煤炭",
+      "color": "#807382",
+      "state": "Solid"
+    },
+    "SolidOxygen": {
+      "name": "固态氧",
+      "color": "#78C8C3",
+      "state": "Solid"
+    },
+    "Creature": {
+      "name": "遗传生物软泥",
+      "color": "#BFBC49",
+      "state": "Solid"
+    },
+    "DepletedUranium": {
+      "name": "贫铀",
+      "color": "#91DD5B",
+      "state": "Solid"
+    },
+    "Katairite": {
+      "name": "深渊晶石",
+      "color": "#5E496E",
+      "state": "Solid"
+    },
+    "Pearl": {
+      "name": "珍珠",
+      "color": "#F4C8FF",
+      "state": "Solid"
+    },
+    "SolidMethane": {
+      "name": "固态甲烷",
+      "color": "#E39A44",
+      "state": "Solid"
+    },
+    "FishMilkIce": {
+      "name": "凝冻卵浆",
+      "color": "#DD90CD",
+      "state": "Solid"
+    },
+    "HardPolypropylene": {
+      "name": "塑料质",
+      "color": "#62CBFF",
+      "state": "Solid"
+    },
+    "NaturalSolidResin": {
+      "name": "固态树脂",
+      "color": "#9C5F12",
+      "state": "Solid"
+    },
+    "OxyRock": {
+      "name": "氧石",
+      "color": "#048486",
+      "state": "Solid"
+    },
+    "MaficRock": {
+      "name": "镁铁质岩",
+      "color": "#504C54",
+      "state": "Solid"
+    },
+    "MurkyBrineIce": {
+      "name": "污染浓盐冰",
+      "color": "#57635F",
+      "state": "Solid"
+    },
+    "Iron": {
+      "name": "铁",
+      "color": "#892D0B",
+      "state": "Solid"
+    },
+    "Basalt": {
+      "name": "玄武岩",
+      "color": "#1E1E26",
+      "state": "Solid"
+    },
+    "Regolith": {
+      "name": "浮土",
+      "color": "#9C96A7",
+      "state": "Solid"
+    },
+    "SolidResin": {
+      "name": "固态树液",
+      "color": "#9C5F12",
+      "state": "Solid"
+    },
+    "NickelOre": {
+      "name": "镍矿",
+      "color": "#BFD9CC",
+      "state": "Solid"
+    },
+    "Bitumen": {
+      "name": "沥青",
+      "color": "#3C3737",
+      "state": "Solid"
+    },
+    "StableSnow": {
+      "name": "紧压雪",
+      "color": "#DAF5FA",
+      "state": "Solid"
+    },
+    "TempConductorSolid": {
+      "name": "导热质",
+      "color": "#D29DA8",
+      "state": "Solid"
+    },
+    "IronOre": {
+      "name": "铁矿",
+      "color": "#7A493E",
+      "state": "Solid"
+    },
+    "Zinc": {
+      "name": "锌",
+      "color": "#1EAAAA",
+      "state": "Solid"
+    },
+    "Dirt": {
+      "name": "泥土",
+      "color": "#605243",
+      "state": "Solid"
+    },
+    "DirtyIce": {
+      "name": "污染冰",
+      "color": "#9BC3C8",
+      "state": "Solid"
+    },
+    "Fossil": {
+      "name": "化石",
+      "color": "#7A6748",
+      "state": "Solid"
+    },
+    "Unobtanium": {
+      "name": "中子质",
+      "color": "#FFFFFF",
+      "state": "23"
+    },
+    "Cinnabar": {
+      "name": "朱砂矿",
+      "color": "#FF4E1F",
+      "state": "Solid"
+    },
+    "SolidEthanol": {
+      "name": "固态乙醇",
+      "color": "#00FFCA",
+      "state": "Solid"
+    },
+    "FoolsGold": {
+      "name": "黄铁矿",
+      "color": "#A78E34",
+      "state": "Solid"
+    },
+    "Galena": {
+      "name": "方铅矿",
+      "color": "#BEB49B",
+      "state": "Solid"
+    },
+    "Aluminum": {
+      "name": "铝",
+      "color": "#95A3AB",
+      "state": "Solid"
+    },
+    "Latex": {
+      "name": "胶乳",
+      "color": "#B1E1E4",
+      "state": "6"
+    },
+    "MurkyBrine": {
+      "name": "污染浓盐水",
+      "color": "#36433E",
+      "state": "6"
+    },
+    "LiquidOxygen": {
+      "name": "液态氧",
+      "color": "#92DEFF",
+      "state": "6"
+    },
+    "ViscoGel": {
+      "name": "粘性凝胶流体",
+      "color": "#4F10B7",
+      "state": "6"
+    },
+    "MoltenAluminum": {
+      "name": "熔融铝",
+      "color": "#BCBCBC",
+      "state": "6"
+    },
+    "MoltenLead": {
+      "name": "熔融铅",
+      "color": "#FAB214",
+      "state": "6"
+    },
+    "LiquidCarbonDioxide": {
+      "name": "液态二氧化碳",
+      "color": "#0D0D0D",
+      "state": "6"
+    },
+    "CrudeOil": {
+      "name": "原油",
+      "color": "#000000",
+      "state": "6"
+    },
+    "MoltenGlass": {
+      "name": "熔融玻璃",
+      "color": "#B6FFFA",
+      "state": "6"
+    },
+    "MoltenIridium": {
+      "name": "熔融铱",
+      "color": "#CC788E",
+      "state": "6"
+    },
+    "RefinedLipid": {
+      "name": "生物柴油",
+      "color": "#E1CB69",
+      "state": "6"
+    },
+    "LiquidSulfur": {
+      "name": "液态硫",
+      "color": "#FFFF00",
+      "state": "6"
+    },
+    "MoltenGold": {
+      "name": "熔融金",
+      "color": "#FF6500",
+      "state": "6"
+    },
+    "Magma": {
+      "name": "岩浆",
+      "color": "#FF1A00",
+      "state": "6"
+    },
+    "Chlorine": {
+      "name": "液态氯",
+      "color": "#91E542",
+      "state": "6"
+    },
+    "LiquidHydrogen": {
+      "name": "液态氢",
+      "color": "#D8548D",
+      "state": "6"
+    },
+    "Resin": {
+      "name": "树液",
+      "color": "#CC8B18",
+      "state": "6"
+    },
+    "LiquidGunk": {
+      "name": "粘渣油",
+      "color": "#512360",
+      "state": "6"
+    },
+    "LiquidPropane": {
+      "name": "液态丙烷",
+      "color": "#293CFF",
+      "state": "6"
+    },
+    "MoltenTungsten": {
+      "name": "熔融钨",
+      "color": "#C02C29",
+      "state": "6"
+    },
+    "Petroleum": {
+      "name": "石油",
+      "color": "#FFC325",
+      "state": "6"
+    },
+    "MoltenSalt": {
+      "name": "熔融盐",
+      "color": "#FF0021",
+      "state": "6"
+    },
+    "MoltenCobalt": {
+      "name": "熔融钴",
+      "color": "#001DCE",
+      "state": "6"
+    },
+    "Brine": {
+      "name": "浓盐水",
+      "color": "#FFFFFF",
+      "state": "6"
+    },
+    "NuclearWaste": {
+      "name": "液态核废料",
+      "color": "#91DD5B",
+      "state": "6"
+    },
+    "SuperCoolant": {
+      "name": "超级冷却剂",
+      "color": "#37AD93",
+      "state": "6"
+    },
+    "Ethanol": {
+      "name": "乙醇",
+      "color": "#00FFCA",
+      "state": "6"
+    },
+    "PhytoOil": {
+      "name": "植物润滑油",
+      "color": "#98A82F",
+      "state": "6"
+    },
+    "Milk": {
+      "name": "咸乳",
+      "color": "#86FFA4",
+      "state": "6"
+    },
+    "LiquidMethane": {
+      "name": "液态甲烷",
+      "color": "#FF6E0F",
+      "state": "6"
+    },
+    "MoltenIron": {
+      "name": "熔融铁",
+      "color": "#541D09",
+      "state": "6"
+    },
+    "MoltenCarbon": {
+      "name": "熔融碳",
+      "color": "#372228",
+      "state": "6"
+    },
+    "MoltenZinc": {
+      "name": "熔融锌",
+      "color": "#1EAAAA",
+      "state": "6"
+    },
+    "Ink": {
+      "name": "鱿鱼墨汁",
+      "color": "#1B182D",
+      "state": "6"
+    },
+    "SugarWater": {
+      "name": "花蜜",
+      "color": "#E5E2B3",
+      "state": "6"
+    },
+    "Naphtha": {
+      "name": "液态石脑油",
+      "color": "#000000",
+      "state": "6"
+    },
+    "NaturalResin": {
+      "name": "树脂",
+      "color": "#CC8B18",
+      "state": "6"
+    },
+    "MoltenSucrose": {
+      "name": "熔融蔗糖",
+      "color": "#876824",
+      "state": "6"
+    },
+    "LiquidPhosphorus": {
+      "name": "液态磷",
+      "color": "#3E1425",
+      "state": "6"
+    },
+    "MoltenSteel": {
+      "name": "熔融钢",
+      "color": "#A11048",
+      "state": "6"
+    },
+    "MoltenNiobium": {
+      "name": "熔融铌",
+      "color": "#34825B",
+      "state": "6"
+    },
+    "Mucus": {
+      "name": "粘蛋白",
+      "color": "#AACDAA",
+      "state": "6"
+    },
+    "FishMilk": {
+      "name": "卵浆",
+      "color": "#602454",
+      "state": "6"
+    },
+    "Mercury": {
+      "name": "汞",
+      "color": "#698BB4",
+      "state": "6"
+    },
+    "DirtyWater": {
+      "name": "污染水",
+      "color": "#BFBC49",
+      "state": "6"
+    },
+    "Water": {
+      "name": "水",
+      "color": "#55BED2",
+      "state": "6"
+    },
+    "SaltWater": {
+      "name": "盐水",
+      "color": "#CED2EC",
+      "state": "6"
+    },
+    "MoltenUranium": {
+      "name": "熔融铀",
+      "color": "#CCE947",
+      "state": "6"
+    },
+    "MoltenNickel": {
+      "name": "熔融镍",
+      "color": "#BFD9CC",
+      "state": "6"
+    },
+    "MoltenCopper": {
+      "name": "熔融铜",
+      "color": "#E0390E",
+      "state": "6"
+    },
+    "SulfurGas": {
+      "name": "硫蒸气",
+      "color": "#FFFF00",
+      "state": "5"
+    },
+    "ZincGas": {
+      "name": "气态锌",
+      "color": "#1EAAAA",
+      "state": "5"
+    },
+    "SaltGas": {
+      "name": "气态盐",
+      "color": "#FFC49B",
+      "state": "5"
+    },
+    "NiobiumGas": {
+      "name": "气态铌",
+      "color": "#34825B",
+      "state": "5"
+    },
+    "Oxygen": {
+      "name": "氧气",
+      "color": "#2EC0E7",
+      "state": "5"
+    },
+    "CobaltGas": {
+      "name": "气态钴",
+      "color": "#0021EC",
+      "state": "5"
+    },
+    "SteelGas": {
+      "name": "气态钢",
+      "color": "#382119",
+      "state": "5"
+    },
+    "ChlorineGas": {
+      "name": "氯气",
+      "color": "#95DB5C",
+      "state": "5"
+    },
+    "Hydrogen": {
+      "name": "氢气",
+      "color": "#E9638D",
+      "state": "5"
+    },
+    "SourGas": {
+      "name": "高硫天然气",
+      "color": "#76245D",
+      "state": "5"
+    },
+    "Steam": {
+      "name": "蒸汽",
+      "color": "#85C8E2",
+      "state": "5"
+    },
+    "Methane": {
+      "name": "天然气",
+      "color": "#FF6E0F",
+      "state": "5"
+    },
+    "MercuryGas": {
+      "name": "汞蒸气",
+      "color": "#517FB4",
+      "state": "5"
+    },
+    "GoldGas": {
+      "name": "气态金",
+      "color": "#D9A711",
+      "state": "5"
+    },
+    "EthanolGas": {
+      "name": "气态乙醇",
+      "color": "#00FFCA",
+      "state": "5"
+    },
+    "RockGas": {
+      "name": "气态岩",
+      "color": "#8C7F7E",
+      "state": "5"
+    },
+    "CarbonGas": {
+      "name": "气态碳",
+      "color": "#130C27",
+      "state": "5"
+    },
+    "SuperCoolantGas": {
+      "name": "气态超级冷却剂",
+      "color": "#37AD93",
+      "state": "5"
+    },
+    "AluminumGas": {
+      "name": "气态铝",
+      "color": "#FFFFFF",
+      "state": "5"
+    },
+    "TungstenGas": {
+      "name": "气态钨",
+      "color": "#382119",
+      "state": "5"
+    },
+    "ContaminatedOxygen": {
+      "name": "污染氧",
+      "color": "#74712B",
+      "state": "5"
+    },
+    "LeadGas": {
+      "name": "气态铅",
+      "color": "#D9A711",
+      "state": "5"
+    },
+    "Fallout": {
+      "name": "核尘埃",
+      "color": "#00FF2C",
+      "state": "5"
+    },
+    "NickelGas": {
+      "name": "气态镍",
+      "color": "#BFD9CC",
+      "state": "5"
+    },
+    "IronGas": {
+      "name": "气态铁",
+      "color": "#7A493E",
+      "state": "5"
+    },
+    "IridiumGas": {
+      "name": "气态铱",
+      "color": "#B0A0BA",
+      "state": "5"
+    },
+    "PhosphorusGas": {
+      "name": "气态磷",
+      "color": "#C83D80",
+      "state": "5"
+    },
+    "CarbonDioxide": {
+      "name": "二氧化碳",
+      "color": "#1E1E1E",
+      "state": "5"
+    },
+    "CopperGas": {
+      "name": "气态铜",
+      "color": "#DB5428",
+      "state": "5"
+    },
+    "Void": {
+      "name": "虚空",
+      "color": "#E1DC8B",
+      "state": "20"
+    },
+    "COMPOSITION": {
+      "name": "复合物",
+      "color": "#000000",
+      "state": "20"
+    },
+    "Vacuum": {
+      "name": "真空",
+      "color": "#FFFFFF",
+      "state": "20"
+    }
+  }
+}

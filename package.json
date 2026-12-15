@@ -1,0 +1,41 @@
+{
+  "name": "aigameassistant-oni",
+  "version": "1.0.0",
+  "description": "AI Game Assistant Plugin for Oxygen Not Included",
+  "engines": {
+    "node": ">=26"
+  },
+  "main": "server/scripts/ai_game_helper/lila_oni_mcp/plugin.cjs",
+  "aigameassistant": {
+    "source": "server/scripts/ai_game_helper/lila_oni_mcp/plugin.ts"
+  },
+  "files": [
+    "server/scripts/ai_game_helper/lila_oni_mcp/plugin.cjs",
+    "server/config/agents/game_helper/oni_verification.json",
+    "server/config/agents/game_helper/oni_library/guide.md",
+    "server/config/agents/game_helper/oni_library/blueprints",
+    "server/resources",
+    "doc/README.md",
+    "mod/README.md",
+    "server/config/agents/game_helper/oni_library/README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build_plugin.cjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@aigameassistant/sdk": "^1.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "typescript": "6.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@aigameassistant/sdk": "file:../aigameassistant/server/scripts/sdk",
+    "esbuild": "0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

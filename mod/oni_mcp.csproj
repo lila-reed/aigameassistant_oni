@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Lila.OniMcp</AssemblyName>
+    <Version>0.34.0</Version>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <Reference Include="lib/Assembly-CSharp.dll;lib/Assembly-CSharp-firstpass.dll;lib/UnityEngine.CoreModule.dll;lib/UnityEngine.UI.dll;lib/Unity.TextMeshPro.dll;lib/UnityEngine.UIModule.dll;lib/UnityEngine.IMGUIModule.dll;lib/UnityEngine.TextRenderingModule.dll;lib/UnityEngine.InputLegacyModule.dll;lib/UnityEngine.ImageConversionModule.dll;lib/UnityEngine.dll;lib/0Harmony.dll;lib/Newtonsoft.Json.dll" Private="false" />
+    <None Include="mod.yaml;mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "beds",
+    "title": "通铺床位",
+    "terms": ["营房","宿舍","床位","通铺"],
+    "count": 3, "stride": 2,
+    "slots": [{"prefab":"Bed","x":0,"y":0,"width":2}],
+    "requires": "现成地板与封闭空间。预留门、梯井，勿与工业建筑混放。",
+    "verify": "逐床核对 facility.complete，再读 room 实际类型。通铺床位并不保证已经形成营房。"
+  },
+  {
+    "name": "latrine",
+    "title": "旱厕与洗手盆",
+    "terms": ["厕所","卫生间","洗手","旱厕"],
+    "count": 1, "stride": 4,
+    "slots": [{"prefab":"Outhouse","x":0,"y":0,"width":2},{"prefab":"WashBasin","x":2,"y":0,"width":2}],
+    "requires": "默认向右离开。按出口选择镜像，先确认干净水和泥土供应，避免绕行。",
+    "verify": "检查水、运行状态及 room。镜像仅改变布局，不改变洗手方向，另核对实际人流。"
+  },
+  {
+    "name": "planters",
+    "title": "种植箱排",
+    "terms": ["种植箱","米虱","农业","农场"],
+    "count": 3,"stride":1,
+    "slots": [{"prefab":"PlanterBox","x":0,"y":0,"width":1}],
+    "requires": "保留作物生长空间，核对种子、泥土、温度与气压。",
+    "verify": "箱体建成后另行安排播种，再用 farm 复核作物状态。"
+  },
+  {
+    "name": "manual_power",
+    "title": "人力发电与储能",
+    "terms": ["供电","电池","人力发电","用电"],
+    "count": 1,"stride":3,
+    "slots": [{"prefab":"ManualGenerator","x":0,"y":0,"width":2},{"prefab":"Battery","x":2,"y":0,"width":1}],
+    "requires": "现成地板和可用劳力。先确认负载、温度及电线可走的路径。",
+    "verify": "设备建好后分别确定电口，用 route 规划电线，核对 power 和 machine。设备落位不能证明已通电。"
+  }
+]

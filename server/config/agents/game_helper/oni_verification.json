@@ -1,0 +1,15 @@
+{
+  "pollMs": 5000,
+  "events": {
+    "cycle": true,
+    "probe": true,
+    "relatedKnowledge": true,
+    "relatedProblem": true
+  },
+  "problemKeywords": ["失败", "无效", "不工作", "停机", "断开", "堵塞", "萎蔫", "未恢复"],
+  "maxPerPoll": 8,
+  "fields": {
+    "cell": ["element", "massKg"],
+    "machine": ["operational", "working", "details.powered", "details.wattsUsed"]
+  }
+}

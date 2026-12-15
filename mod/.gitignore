@@ -1,0 +1,9 @@
+/lib/
+*.dll
+*.pdb
+*.exe
+*.zip
+/.tools/
+/bin/
+/obj/
+/node_modules/

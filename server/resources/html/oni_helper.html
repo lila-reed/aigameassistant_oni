@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>缺氧 · AI 游戏助手</title>
+  <link rel="stylesheet" href="/css/oni_helper.css">
+  <link rel="stylesheet" href="/css/oni_blueprint.css">
+  <script type="module" src="/scripts/browser/oni_helper/oni_helper.js"></script>
+</head>
+<body>
+  <header class="assistant-nav"><a href="/">← 游戏助手</a><strong>缺氧</strong><a href="/html/settings.html" style="margin-left:auto">系统设置</a></header>
+  <main>
+    <section class="sky" aria-label="游戏状态">
+      <svg viewBox="0 0 560 200" aria-hidden="true" class="planet">
+        <defs>
+          <linearGradient id="rock" x2=".2" y2="1"><stop stop-color="#84e1c4"/><stop offset=".3" stop-color="#43918f"/><stop offset="1" stop-color="#22435d"/></linearGradient>
+          <pattern id="stars" width="153" height="93" patternUnits="userSpaceOnUse">
+            <circle cx="31" cy="56" r="1.8"/><circle cx="114" cy="15" r="1"/><circle cx="97" cy="86" r="1.2"/>
+            <path d="M63 8l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+          </pattern>
+        </defs>
+        <path fill="url(#stars)" color="#fff" d="M0 0h560v200H0z"/>
+        <g transform="rotate(-16 319 158)" stroke-linecap="round">
+          <ellipse cx="326" cy="146" rx="233" ry="35" fill="none" stroke="#6fbbad" stroke-width="1"/>
+          <circle cx="326" cy="179" r="127" fill="url(#rock)" stroke="#a7f9d4" stroke-width="3"/>
+          <path d="M201 175q47-23 99-15t141-17m-218-36q50-23 102-14t93 0" fill="none" stroke="#2d636c" stroke-width="13" opacity=".55"/>
+          <path d="M93 146a233 35 0 0 0 466 0" stroke="#ffd18a" stroke-width="4" fill="none"/>
+          <circle cx="135" cy="126" r="7" fill="#ffd18a"/>
+          <ellipse cx="257" cy="116" rx="19" ry="12" fill="#29556a" opacity=".7"/>
+          <ellipse cx="369" cy="124" rx="10" ry="6" fill="#275467"/>
+        </g>
+        <g stroke="#cff6e6" stroke-width="3" stroke-linejoin="round">
+          <path d="M306 60V34h14v23m-7-24V16m19 41V43h15v15" fill="#296572"/>
+          <path d="M267 69q0-46 35-37v28z" fill="#59bcb4"/>
+          <path d="M280 53l10-4" stroke="#fff"/>
+          <path d="M299 63l16-3 20-2 25 3" stroke-width="5"/>
+        </g>
+        <circle cx="313" cy="16" r="4" fill="#ffb575"/>
+        <circle cx="478" cy="39" r="14" fill="#f4ab74"/>
+        <path d="M465 38q12 6 25 1" fill="none" stroke="#ec875f" stroke-width="4"/>
+      </svg>
+      <div class="heading">
+        <h1>缺氧 AI 辅助</h1>
+        <span id="link" data-state="pending">连接中</span>
+      </div>
+      <dl>
+        <div><dt>周期</dt><dd id="cycle">—</dd></div>
+        <div><dt>复制人</dt><dd id="dupes">—</dd></div>
+        <div><dt>模拟</dt><dd id="simulation">—</dd></div>
+        <div><dt>窗口</dt><dd id="focus">—</dd></div>
+      </dl>
+    </section>
+    <p id="notice" role="status" hidden></p>
+    <nav class="workspace-switch" aria-label="工作区">
+      <button id="show-assistant" aria-pressed="true">助手工作台</button>
+      <button id="show-documents" aria-pressed="false" aria-controls="documents">文档库</button>
+      <button id="show-library" aria-pressed="false">知识库 <span id="pending-reviews" hidden></span></button>
+      <button id="show-blueprint" aria-haspopup="dialog">蓝图查看器</button>
+      <small>任务提交后可关闭页面，服务器会继续执行。</small>
+    </nav>
+    <p id="knowledge-warning" role="status" hidden></p>
+    <p id="atlas-alert" role="alert" hidden></p>
+    <section id="documents" aria-labelledby="show-documents" hidden>
+      <section class="panel document-guide" aria-labelledby="guide-heading">
+        <div class="row">
+          <h2 id="guide-heading">指引文档 <small>所有缺氧 Agent 必读</small></h2>
+          <button type="button" class="text" id="toggle-guide" aria-expanded="false" aria-controls="guide-text">查看指引</button>
+        </div>
+        <p class="document-path"><span>文件位置</span><code id="guide-path"></code></p>
+        <pre id="guide-text" class="document-body" hidden></pre>
+      </section>
+      <div class="panel document-index">
+        <div class="row">
+          <h2>文档索引 <small id="document-count"></small></h2>
+          <button type="button" id="reload-documents" class="text">刷新</button>
+          <button type="button" id="new-document" class="primary">新增文档</button>
+        </div>
+        <p class="document-path"><span>索引位置</span><code id="index-path"></code></p>
+        <small>助手按需检索标题、关键字和摘要，再选择要阅读的正文。图书馆管理员只能查阅。</small>
+      </div>
+      <p id="document-message" role="status" aria-live="polite"></p>
+      <div class="shelves">
+        <section class="panel document-browser" aria-label="文档目录">
+          <input id="document-query" type="search" placeholder="搜索标题、关键字或摘要" aria-label="搜索文档索引">
+          <nav id="document-list" aria-label="索引记录"></nav>
+        </section>
+        <article class="panel" id="document-detail" tabindex="-1">
+          <p id="document-placeholder">请选择一篇文档。</p>
+          <div id="document-preview" hidden>
+            <div class="row">
+              <h2 id="document-title"></h2>
+              <button type="button" class="text" id="edit-document">编辑</button>
+              <button type="button" class="text warning" id="delete-document">删除</button>
+            </div>
+            <div id="document-keywords" class="suggestions"></div>
+            <p id="document-summary"></p>
+            <p class="document-path"><span>文件位置</span><code id="document-path"></code></p>
+            <pre class="document-body" id="document-text"></pre>
+          </div>
+          <form id="document-editor" hidden>
+            <div class="row">
+              <h2 id="document-editor-title">新增文档</h2>
+              <button type="button" class="text" id="import-document">从本机导入正文</button>
+              <input id="document-file" type="file" accept=".md,.txt,text/plain,text/markdown" hidden>
+            </div>
+            <label for="doc-title">标题</label>
+            <input id="doc-title" required maxlength="100" autocomplete="off">
+            <label for="doc-keywords">关键字 <small>用逗号分隔，最多 24 个</small></label>
+            <input id="doc-keywords" required autocomplete="off" placeholder="例如 氧气、供氧、气压">
+            <label for="doc-summary">摘要 <small>说明适用场景和文档能回答的问题</small></label>
+            <textarea id="doc-summary" required maxlength="800" rows="3"></textarea>
+            <div class="row"><label for="doc-text">正文 · Markdown</label><small id="doc-length"></small></div>
+            <textarea id="doc-text" required maxlength="24000" rows="13" spellcheck="false"></textarea>
+            <p class="document-path"><span>文件位置</span><code id="doc-path"></code></p>
+            <p role="alert" id="doc-error" class="warning"></p>
+            <div class="actions">
+              <button type="button" class="text" id="cancel-document">取消</button>
+              <button type="submit" class="primary" id="save-document">保存文档</button>
+            </div>
+          </form>
+        </article>
+      </div>
+    </section>
+    <section id="library" hidden>
+      <div class="panel library-head">
+        <div class="row"><h2>知识库 <small id="book-count"></small></h2><button id="reload-library" class="text">重新加载</button><button class="primary" id="new-entry">新增条目</button></div>
+        <div class="filters">
+          <input id="book-query" type="search" aria-label="搜索知识" placeholder="搜索知识、工程参数或编号">
+          <select id="book-layer" aria-label="记忆范围"><option value="">全部范围</option><option value="foundation">基础知识</option><option value="practice">实践经验</option><option value="save">当前存档</option></select>
+          <select id="book-status" aria-label="条目状态"><option value="">所有状态</option><option value="review">优先复核</option><option value="disputed">存在反例分歧</option><option value="hits">本档命中过</option><option value="pending">待验收</option><option value="active">使用中</option><option value="archived">已停用</option><option value="deleted">已删除</option></select>
+        </div>
+        <small id="book-context"></small>
+      </div>
+      <details id="rejected-reviews" class="panel library-records">
+        <summary>图书馆管理员驳回记录</summary>
+        <small>驳回的内容不参与检索，也不计入知识总数。</small>
+        <div id="rejected-list"></div>
+        <button type="button" class="text" id="rejected-more" hidden>更早的记录</button>
+      </details>
+      <section id="manual-reviews" class="panel" hidden aria-labelledby="manual-title">
+        <div class="row"><h2 id="manual-title">人工审核 <small id="manual-count"></small></h2><small>待审内容尚未入库，批准后直接生效。</small></div>
+        <div id="manual-list"></div>
+      </section>
+      <p role="status" id="book-message"></p>
+      <div class="shelves">
+        <nav id="book-list" class="panel" aria-label="知识条目"></nav>
+        <article class="panel" id="book-detail"></article>
+      </div>
+    </section>
+    <div class="columns" id="assistant-view">
+      <div class="stack">
+        <form id="composer" class="panel">
+          <div class="row"><h2>委托任务</h2><button class="text" type="button" id="refresh">刷新连接</button></div>
+          <label for="model">游戏助手模型</label>
+          <select id="model" disabled><option value="">正在获取模型…</option></select>
+          <div id="codex-settings" hidden>
+            <label for="compact-limit">Codex 自动压缩阈值（Token）</label>
+            <small id="limit-range"></small>
+            <div class="row">
+              <input id="compact-limit" aria-describedby="limit-range limit-note" inputmode="numeric" placeholder="模型默认" autocomplete="off">
+              <button type="button" id="save-limit">保存</button>
+            </div>
+            <small id="limit-note" role="status"></small>
+          </div>
+          <label for="screener">搜索结果筛选模型</label>
+          <select id="screener" disabled><option value="">未配置 · 直接阅读结果</option></select>
+          <label for="librarian">图书馆管理员模型</label>
+          <select id="librarian" disabled><option value="">与游戏助手相同</option></select>
+          <p id="setup" hidden>暂无可用模型。请在<a href="/html/settings.html">系统设置</a>中配置模型后刷新。</p>
+          <div class="platform-tools">
+            <label for="platform-mode">工作模式</label>
+            <select id="platform-mode" disabled>
+              <option value="standby">待机</option><option value="assist">辅助</option>
+              <option value="takeover" disabled>接管模式（建设中）</option><option value="training">训练模式</option>
+            </select>
+            <button type="button" id="connect-channel" class="text" disabled>连接助手</button>
+          </div>
+          <label id="search-limit-field" class="opening-count" hidden>每轮搜索上限
+            <input id="search-limit" type="number" min="0" step="1" value="2">
+            <small id="search-cap"></small>
+          </label>
+          <label class="permission"><input type="checkbox" id="prefer-search">知识库内容较少，优先考虑联网搜索</label>
+          <section id="new-game-panel" hidden aria-label="新游戏准备">
+            <button id="new-game-connect" type="button" class="primary">连接新建游戏助手</button>
+            <small id="new-game-note">在主菜单连接，先讨论世界设置和初始人选。新档建立后自动延续私聊。</small>
+            <div id="new-game-actions" hidden>
+              <label for="new-difficulty">经典类地 · 默认种子</label>
+              <select id="new-difficulty"><option value="survival">生存</option><option value="no_sweat">轻松</option></select>
+              <button class="text" id="new-start" type="button">进入选人</button>
+            </div>
+            <label class="opening-count" id="timeout-row" hidden>每次自动筛选限时
+              <input type="number" id="filter-seconds" min="1" max="600" value="60" required> 秒（1–600），不限重抽轮数
+            </label>
+            <div id="auto-roll" hidden><span id="roll-status" role="status"></span>
+              <button type="button" class="text" id="stop-roll">停止重抽</button>
+            </div>
+            <div id="new-crew" hidden>
+              <strong id="new-names"></strong>
+              <button class="text" type="button" id="new-accept">确认当前人选并启程</button>
+            </div>
+          </section>
+          <label class="permission"><input type="checkbox" id="developer-participation" checked disabled>开发者参与训练</label>
+          <small>只和助手训练时，取消勾选后连接助手。选择开发者参与时，还需开发者在线。</small>
+          <small id="presence" role="status">等待平台与 MOD 同步</small>
+          <small id="listener-note">连接后，训练私聊可按玩家要求操作游戏，群聊只读。关闭网页后继续收件。</small>
+          <dialog id="platform-error" aria-labelledby="platform-reason"><p id="platform-reason"></p><button type="button" id="close-error" class="primary">知道了</button></dialog>
+          <div id="dispatch-options">
+          <label class="permission"><input type="checkbox" id="assign">通过任务信道派发</label>
+          <small id="dispatch-note"></small><small id="solo-count" hidden></small>
+          <div id="lesson-options" hidden>
+            <label for="lesson-type">训练形式</label>
+            <select id="lesson-type"><option value="practice">工程实践</option><option value="theory">理论问答 · 游戏只读</option></select>
+            <label class="permission"><input type="checkbox" id="lesson-wait">先等我讲解，稍后开始</label>
+          </div>
+          </div>
+          <small id="dispatch-lock" class="warning" hidden></small>
+          <label for="prompt" id="assistant-role">想让助手做什么？</label>
+          <textarea id="prompt" rows="4" required placeholder="例如，检查复制人的状态，列出需要优先处理的问题。"></textarea>
+          <div id="developer-role" hidden>
+            <label for="developer-task">开发者 · Codex</label>
+            <textarea id="developer-task" rows="2" maxlength="400">玩家验收通过后，独立核对结果并给出评价建议。</textarea>
+            <small id="role-count"></small>
+            <small>训练中可先讲解，再让助手实践。验收通过后整理文档，确认全文才会入库。</small>
+          </div>
+          <div class="suggestions">
+            <button type="button" data-prompt="查看当前周期、复制人状态和现有警报，给出三条简短建议。">殖民地概况</button>
+            <button type="button" data-prompt="查询当前可用水资源、食物和电池储能。请标明数量、单位和数据局限。">检查资源</button>
+            <button type="button" data-prompt="检查当前的监测规则和最近触发的事件，说明哪些会自动暂停。">监测规则</button>
+          </div>
+          <label class="permission"><input type="checkbox" id="scripts" disabled>允许本次编写和复用沙盒计算脚本</label>
+          <details id="rollback-help"><summary>申请读档回退</summary><small>暂停游戏，单独发送“申请回档”或“请读档回退到第3周期”，勾选本次操作权限。助手先复盘，只有你在游戏内同意具体目标后才会另存当前进度并回退。未同意、超时或取消均不读档。</small></details>
+          <small id="memory-note">进入存档后确认可用记忆范围。</small>
+          <div class="row actions">
+            <label class="permission"><input type="checkbox" id="control"><span id="control-text">允许本次操作游戏</span></label>
+            <label class="opening-count" id="task-count" hidden>调用上限 <input id="task-rolls" type="number" min="1" max="100" value="3" step="1"> 次</label>
+            <button class="primary" id="submit" disabled>发送任务 <span aria-hidden="true">↗</span></button>
+          </div>
+          <label id="replace-row" class="permission" hidden><input type="checkbox" id="replace-task">停止当前任务并替换为这条委托</label>
+          <small id="permission-hint">默认禁止操作游戏。每项任务独立执行。</small>
+        </form>
+        <section id="duty" class="panel" aria-labelledby="duty-title">
+          <div class="row"><h2 id="duty-title">本档值守</h2><button id="toggle-duty" class="primary" disabled>启动值守</button></div>
+          <p id="duty-status" role="status">正在读取值守状态…</p>
+          <small id="duty-hint">使用上方选择的模型。启动后在游戏的 Lila → 事件设置中选择模式。</small>
+          <div id="duty-commands" hidden>
+            <small>游戏内指令</small>
+            <code>/改目标 目标文字</code>
+            <code>/停止任务</code>
+            <code>/停止值守</code>
+          </div>
+          <p id="duty-error" role="alert" hidden></p>
+          <div id="duty-events" aria-label="当前游戏事件"></div>
+          <details id="goals">
+            <summary>长期目标 <span id="goal-count">0</span></summary>
+            <small>接管模式建设中，长期目标暂不自动推进。</small>
+            <form id="goal-editor">
+              <label for="goal-text">目标和约束</label>
+              <textarea id="goal-text" required maxlength="500" rows="2" placeholder="例如，检查研究站的供电，保留已有线路。"></textarea>
+              <div class="row">
+                <label for="goal-priority">优先级</label>
+                <select id="goal-priority" aria-label="目标优先级"></select>
+                <button type="button" id="goal-cancel" class="text" hidden>取消编辑</button>
+                <button id="goal-save" class="primary">添加目标</button>
+              </div>
+            </form>
+            <div id="goal-list"></div>
+          </details>
+          <details id="duty-history"><summary>调度记录</summary><ol id="duty-log"></ol></details>
+        </section>
+        <section class="panel recent">
+          <div class="row"><h2>最近任务</h2><small>仅本次服务器运行期间</small></div>
+          <details id="training-archive">
+            <summary>训练任务历史与日志</summary>
+            <small>按存档保留。日志含教学对话、游戏数据与操作回执，分享前请检查内容。</small>
+            <div id="training-files"></div>
+            <button type="button" class="text" id="training-more" hidden>更早的任务</button>
+          </details>
+          <nav id="history" aria-label="任务记录"></nav>
+        </section>
+      </div>
+      <div class="stack">
+      <section class="panel" id="assessment" hidden aria-labelledby="lesson-title">
+        <div class="row"><h2 id="lesson-title">训练与评价</h2><strong id="lesson-status"></strong></div>
+        <select id="lesson-id" aria-label="选择训练任务"></select>
+        <a id="lesson-download" hidden>下载完整训练日志</a>
+        <details><summary>查看任务和最近一轮结果</summary><p id="lesson-result"></p></details>
+        <small id="lesson-hint"></small>
+        <label for="lesson-text">玩家评价或补充要求</label>
+        <textarea id="lesson-text" rows="2" maxlength="900" placeholder="可单独发送评价，或附在下方任一操作中"></textarea>
+        <select id="lesson-action" aria-label="开发者后续安排">
+          <option value="">开发者 · 仅接收评价</option>
+          <option value="followup">请开发者执行评价中的后续任务</option>
+          <option value="exit">请开发者总结并退出训练会话</option>
+        </select>
+        <div class="row" id="lesson-permissions">
+          <label class="permission"><input id="lesson-control" type="checkbox"><span id="retry-label">本轮允许操作游戏</span></label>
+          <label class="opening-count" id="retry-count" hidden>调用上限 <input id="retry-rolls" type="number" min="1" max="100" value="3" step="1"> 次</label>
+          <label class="permission"><input id="lesson-scripts" type="checkbox">本轮允许沙盒计算脚本</label>
+        </div>
+        <div class="row" id="lesson-actions">
+          <button class="text warning" data-op="abort">中止任务</button>
+          <button class="text" data-op="comment">发送评价</button>
+          <button class="text" data-op="retry">退回续做</button>
+          <button class="primary" data-op="approve">验收通过，整理文档</button>
+        </div>
+        <div id="learning" hidden>
+          <div class="row"><strong id="learning-phase"></strong><button class="text" id="learning-chat">前往玩家私聊</button></div>
+          <p id="learning-summary"></p>
+          <section id="lesson-document" hidden aria-label="待确认的训练文档">
+            <small id="lesson-doc-kind"></small>
+            <h3 id="lesson-doc-title"></h3>
+            <small id="lesson-doc-keywords"></small>
+            <p id="lesson-doc-summary"></p>
+            <pre id="lesson-doc-text" tabindex="0" aria-label="文档全文"></pre>
+            <label for="lesson-revision">修订意见</label>
+            <textarea id="lesson-revision" rows="2" maxlength="900" placeholder="如需修改，请指出遗漏或错误，助手会提交完整新稿"></textarea>
+            <div class="row">
+              <button type="button" class="text" id="revise-document">退回修改</button>
+              <button type="button" class="primary" id="publish-document">确认内容完善并入库</button>
+            </div>
+            <small id="lesson-doc-hint"></small>
+          </section>
+          <div class="row">
+            <button class="text" id="learning-resume">继续学习</button>
+            <button class="text warning" id="learning-stop">停止整理</button>
+          </div>
+        </div>
+        <small id="lesson-note" role="status"></small>
+      </section>
+      <section class="panel inbox" aria-labelledby="inbox-title">
+        <div class="row"><h2 id="inbox-title">殖民地通讯</h2><small id="message-count">等待连接</small></div>
+        <div class="row" id="channel-status"><strong id="channel-mode">读取工作模式…</strong><a class="text" href="#execution">查看执行记录 ↓</a><button type="button" id="new-dispatch" class="text">填写派发任务 ↗</button></div>
+        <nav id="channels" aria-label="交流信道">
+          <button data-channel="player-ai" aria-pressed="true">玩家 · 助手</button>
+          <button data-channel="player-dev">玩家 · 开发者</button>
+          <button data-channel="ai-dev">助手 · 开发者</button>
+          <button data-channel="group">三方群聊</button>
+          <button data-channel="dispatch">任务派发</button>
+          <button data-channel="all">全部</button>
+        </nav>
+        <small id="channel-hint"></small>
+        <button type="button" class="text" id="older-messages" hidden>加载更早消息</button>
+        <div id="chat-history" role="log" aria-label="当前信道消息"></div>
+        <form id="chat-form">
+          <div id="pending-blueprint" hidden><button type="button" id="pending-title"></button><button type="button" id="remove-attachment" aria-label="移除蓝图">移除</button></div>
+          <textarea id="chat-text" rows="2" required aria-label="消息内容" placeholder="输入消息"></textarea>
+          <div id="reroll-option" hidden>
+            <label class="permission"><input type="checkbox" id="allow-reroll">仅本条消息允许重抽</label>
+            <label class="opening-count">调用上限 <input id="chat-rolls" type="number" min="1" max="100" step="1" value="3"> 次</label>
+          </div>
+          <div class="chat-actions">
+            <button type="button" id="chat-attach" class="text">＋ 添加蓝图</button>
+            <button id="chat-send" type="button" disabled>仅发送</button>
+            <button id="chat-ai" type="submit" class="primary" disabled>发送并请助手回复</button>
+          </div>
+        </form>
+        <small id="chat-note" role="status">历史由平台按存档保存，游戏每条信道保留最近 100 条。要求入库时，助手会先整理草稿。按回复中的编号确认、修正或取消。</small>
+        <details class="chat-preferences"><summary>自动回信、审核反馈与规划文件</summary>
+        <label class="permission"><input type="checkbox" id="training" disabled>训练反馈 · 在游戏内显示审核结果</label>
+        <small>与 MOD 开关同步。关闭后仍会审核并记录到任务日志。</small>
+        <div><button type="button" id="draft-usage">统计临时规划占用</button> <output id="draft-size" aria-live="polite"></output></div>
+        <label class="permission"><input type="checkbox" id="range-auto" disabled>用所选模型接收新区域提问并回信</label>
+        <small>仅本页、本次读档。每个新框选提问调用一次模型，连接助手后由平台统一收件。</small>
+        </details>
+      </section>
+      <section id="execution" class="panel trace">
+        <div class="row"><h2>执行记录</h2><span id="phase" role="status">等待任务</span></div>
+        <div id="empty">
+          <svg width="92" height="84" viewBox="0 0 92 84" fill="none" stroke="#29816e" stroke-width="2.5" aria-hidden="true">
+            <circle cx="46" cy="43" r="39" fill="#e9f6ef" stroke="none"/>
+            <path d="M46 27V15m-25 23h-6v11h6m50-11h6v11h-6"/>
+            <circle cx="46" cy="13" r="4" fill="#fbc377"/>
+            <rect x="21" y="26" width="50" height="36" rx="13" fill="white"/>
+            <path d="M34 38v5m24-5v5m-18 7q6 6 12 0" stroke-linecap="round" stroke-width="3.5"/>
+          </svg>
+          <strong>助手已就位</strong>
+          <p>发送任务后，在这里查看每次工具调用、<br>游戏回执和助手答复。</p>
+        </div>
+        <article id="task" hidden>
+          <div id="codex-context" hidden>
+            <div class="row">
+              <strong id="context-usage"></strong>
+              <button type="button" id="compact-now">手动压缩</button>
+            </div>
+            <progress id="context-progress" aria-label="上下文相对压缩阈值的占比" hidden></progress>
+            <small id="compact-note" role="status"></small>
+          </div>
+          <div class="row"><small id="task-meta"></small><small id="usage"></small><a class="text" id="download-log" hidden download>下载完整记录</a></div>
+          <p id="question"></p>
+          <ol id="timeline"></ol>
+          <div class="row" id="working"><span>助手正在执行…</span><button id="cancel" type="button">停止任务</button></div>
+          <section id="answer" hidden><h3>助手输出 · 执行记录</h3><small>对外发信请以通讯信道为准。</small><p id="reply"></p>
+            <details id="correct-answer"><summary>纠正这条建议</summary>
+              <p>本次纠正会填入下一次委托，只用于这次任务。也可将纠正内容保存到当前存档。</p>
+              <div class="row"><button type="button" class="text" id="correct-once">只用于本次</button><button type="button" class="text" id="correct-save">当前存档</button></div>
+            </details></section>
+          <section id="reviews"><div class="row"><h3>图书馆管理员</h3><small id="review-phase" role="status"></small></div>
+            <small id="review-model"></small><div id="review-output" aria-live="polite"></div>
+          </section>
+        </article>
+      </section>
+      </div>
+    </div>
+    <dialog id="blueprint-viewer" aria-labelledby="bp-title">
+      <header class="bp-top">
+        <div><h2 id="bp-title">蓝图查看器</h2><small id="bp-info">导入 oni.blueprint.v1 文本</small></div>
+        <button id="bp-import" class="text" hidden>导入文本</button>
+        <button id="bp-copy" class="text" hidden>复制 JSON</button>
+        <button id="bp-discuss" class="primary" hidden>带图讨论</button>
+        <button id="bp-close" aria-label="关闭蓝图查看器">×</button>
+      </header>
+      <p id="bp-alert" role="alert" hidden></p>
+      <section id="bp-input">
+        <label for="bp-json">蓝图文本</label>
+        <textarea id="bp-json" spellcheck="false" placeholder="粘贴从游戏或脚本导出的完整 JSON"></textarea>
+        <small>预览在浏览器内完成，不会读取本地蓝图库或更改游戏。</small>
+        <div><button id="bp-example" class="text">查看电解制氧示例</button><button id="bp-back" hidden>返回预览</button><button id="bp-render" class="primary">生成预览</button></div>
+      </section>
+      <section id="bp-preview" hidden>
+        <nav id="bp-layers" aria-label="蓝图图层"></nav>
+        <div id="bp-main">
+          <div id="bp-map">
+            <canvas id="bp-canvas" tabindex="0" aria-label="蓝图，点击或用方向键选择格子，拖动平移，滚轮缩放"></canvas>
+            <div class="bp-zoom">
+              <button id="bp-minus" aria-label="缩小">−</button><button id="bp-fit">适应窗口</button><button id="bp-plus" aria-label="放大">＋</button>
+            </div>
+            <output id="bp-pos">点击查看格子 · 拖动平移</output>
+          </div>
+          <aside id="bp-side">
+            <div id="bp-inspect" aria-live="polite"></div>
+            <div id="bp-notes"></div>
+          </aside>
+        </div>
+      </section>
+      <p id="bp-status" role="status" hidden></p>
+    </dialog>
+  </main>
+</body>
+</html>
