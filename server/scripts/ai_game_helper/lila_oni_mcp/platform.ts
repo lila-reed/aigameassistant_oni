@@ -11,6 +11,7 @@ const SEARCH_LIMIT=z.int().min(0).max(16);
 export const PLATFORM_CHANGE=z.union([
   z.strictObject({saveId:ID,mode:MODE}),
   z.strictObject({saveId:ID,developerParticipation:z.boolean()}),
+  z.strictObject({saveId:ID,dispatchEnabled:z.boolean()}),
   z.strictObject({saveId:ID,preferSearch:z.boolean()}),
   z.strictObject({saveId:ID,searchLimit:SEARCH_LIMIT.nullable()}),
   z.strictObject({saveId:ID,session:ID,model:z.string().min(1).max(512),librarian:z.string().min(1).max(512),screener:z.string().min(1).max(512).optional()}),
@@ -101,11 +102,11 @@ export class ChannelPlatform {
       return {saveId:id,session:id,online:this.online,ai:this.online,connected:true,
         developer:false,developerParticipation:false,mode:this.lobby.mode,issue:this.issue,
         model:listener.model,screener:listener.screener,librarian:listener.librarian,
-        newGame:true,searchLimit:this.lobby.searchLimit,preferSearch:this.lobby.preferSearch,phase,draft,replying:!!running};
+        newGame:true,dispatchEnabled:this.lobby.dispatchEnabled,searchLimit:this.lobby.searchLimit,preferSearch:this.lobby.preferSearch,phase,draft,replying:!!running};
     }
     const current=this.current;
     return current && {newGame:false,librarian:current.listener?.librarian,saveId:current.saveId,session:this.online?this.session:undefined,online:this.online,
-      mode:current.mode,developerParticipation:current.developerParticipation!==false,
+      mode:current.mode,dispatchEnabled:current.dispatchEnabled!==false,developerParticipation:current.developerParticipation!==false,
       searchLimit:current.searchLimit,preferSearch:current.preferSearch===true,ai:this.online&&this.ai,developer:this.online&&this.developer,
       connected:!!current.listener,model:current.listener?.model,screener:current.listener?.screener,issue:this.issue};
   }
@@ -255,7 +256,7 @@ export class ChannelPlatform {
       const confirm=await this.origin();
       if(confirm.phase!=='playing'||!confirm.newColony||confirm.bootId!==lobby.bootId||
         confirm.saveId!==box.saveId||confirm.session!==box.session)return false;
-      this.store.adoptNewGame(lobby.id,box.saveId,lobby.listener,lobby.mode,lobby.searchLimit,lobby.preferSearch);
+      this.store.adoptNewGame(lobby.id,box.saveId,lobby.listener,lobby.mode,lobby.searchLimit,lobby.preferSearch,lobby.dispatchEnabled);
     } else {
       this.abortLesson(lobby.id);
       this.notice={id:lobby.id,text:same?
@@ -333,6 +334,19 @@ export class ChannelPlatform {
   /** 网页变更对旧页面做档位保护。离线期间不允许新开训练。 */
   change(owner:number,change:z.infer<typeof PLATFORM_CHANGE>) {
     return this.serial(async()=>{
+      if('dispatchEnabled' in change) {
+        const state=this.state();
+        if((this.lobby && owner!==this.lobby.listener.owner) || !state || change.saveId!==state.saveId || !soloTraining(state))
+          throw Error('仅双人训练可以切换任务发布。');
+        if(this.busy()||this.lobby?.running||this.store.hasOpenLesson(state.saveId)||this.store.learningActive(state.saveId))
+          throw Error('请先结束当前任务和课后问答。');
+        if(this.lobby)this.lobby.dispatchEnabled=change.dispatchEnabled;
+        else {
+          this.current!.dispatchEnabled=change.dispatchEnabled;
+          this.store.put(this.current!);
+        }
+        return;
+      }
       if(this.lobby){
         const lobby=this.lobby;
         if(owner!==lobby.listener.owner || change.saveId!==lobby.id || !('mode' in change))

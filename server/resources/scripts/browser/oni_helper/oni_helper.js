@@ -1,5 +1,6 @@
 import { findMapRanges, mapQuestion } from '../../common/oni_helper/oni_range.js';
 import { setupBlueprint } from './oni_blueprint_viewer.js';
+import { setupSpeech } from './oni_speech.js';
 import { setupLessons, lessonStatus, warnKnowledge } from './oni_lessons.js';
 import { setupDuty } from './oni_duty.js';
 import { setupDocuments } from './oni_documents.js';
@@ -7,6 +8,7 @@ import { setupLibrary } from './oni_library.js';
 import { ONI_API, ONI_PHASE } from '../../common/oni_helper/oni_helper_protocol.js';
 
 const get = (id) => document.getElementById(id);
+const speech=setupSpeech(api);
 const clock = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const POLL_MS = { busy: 1200, idle: 6000 };
 let selectedPlayer;
@@ -102,7 +104,7 @@ function updateChat() {
   get('allow-reroll').disabled=!opening||state.dispatchLocked||state.waitingForAnswer||state.platform.replying;
   if(get('reroll-option').hidden)get('allow-reroll').checked=false;
   get('chat-rolls').disabled=!opening||!get('allow-reroll').checked;
-  get('chat-send').hidden=!!opening;
+  get('chat-send').hidden=!!opening||directChat();
   const canAsk=['player-ai','group'].includes(chat.channel);
   const canWrite=canAsk || chat.channel==='player-dev';
   get('chat-form').hidden=!canWrite;
@@ -113,7 +115,7 @@ function updateChat() {
     state.game?.state!=='menu'||!get('chat-text').value.trim()) : !state.game?.memorySession || !canWrite || chat.sending || state.game?.state !== 'playing' || !get('chat-text').value.trim();
   get('chat-send').disabled = disabled || !!chat.attachment;
   get('chat-ai').disabled = !canAsk || disabled || state.busy || state.sending || get('refresh').disabled || changing || !get('model').value;
-  get('chat-ai').textContent=opening?(state.platform.replying?'助手回复中…':'发送给开局助手'):state.waitingForAnswer && chat.channel==='player-ai'?'回复学习问题':'发送并请助手回复';
+  get('chat-ai').textContent=directChat()?'发送给助手':opening?(state.platform.replying?'助手回复中…':'发送给开局助手'):state.waitingForAnswer && chat.channel==='player-ai'?'回复学习问题':'发送并请助手回复';
   get('chat-ai').title = !get('model').value ? '请先选择助手模型' : state.busy ? '请等待当前任务结束' : opening?(get('allow-reroll').checked?'仅本条消息授权重抽':'本条消息不授权重抽，可讨论和查阅知识'):trainingChat?'本轮可按玩家请求操作游戏':'发送游戏只读问题';
   get('pending-blueprint').hidden = !chat.attachment;
   get('pending-title').textContent = chat.attachment ? '▦  ' + (chat.attachment.notes.title || '未命名蓝图') : '';
@@ -160,6 +162,9 @@ function platformError(message) {
 }
 get('close-error').onclick=()=>get('platform-error').close();
 /** 离线设置仍绑定最后一次同步的存档，旧页面不能更改新档。 */
+function directChat(p=state.platform) {
+  return p?.mode==='training' && p.developerParticipation===false && p.dispatchEnabled===false;
+}
 function soloTraining(p=state.platform) {
   return !!p?.newGame||(p?.mode==='training' && p.developerParticipation===false);
 }
@@ -178,6 +183,23 @@ function rolls(key){
 }
 get('allow-reroll').onchange=updateChat;
 get('stop-roll').onclick=()=>setupAction('stop');
+const toolsField=get('assistant-tools');
+const toolBoxes=Array.from(toolsField.querySelectorAll('input'));
+let savingTools=false;
+toolsField.onchange=async()=>{
+  savingTools=true;
+  toolsField.disabled=true;
+  try {
+    const settings=Object.fromEntries(toolBoxes.map(box=>[box.name,box.checked]));
+    state.toolSettings=(await api(ONI_API.tools,settings)).toolSettings;
+  } catch(error) {
+    platformError('工具设置保存失败。'+error.message);
+  } finally {
+    savingTools=false;
+    renderPlatform(state.platform);
+    void refresh();
+  }
+};
 get('search-limit').onchange=()=>saveSearch();
 get('prefer-search').onchange=()=>{
   if(state.platform?.newGame)saveSearch();
@@ -232,13 +254,17 @@ function renderPlatform(p) {
     field.title=fixed?'请断开助手后切换模型':'';
   }
   showCodexSettings();
+  toolsField.disabled=savingTools||!state.toolSettings;
+  if(!toolsField.disabled)for(const box of toolBoxes)box.checked=state.toolSettings[box.name];
+  const searchOff=state.toolSettings?.search===false;
   const prefer=get('prefer-search');
+  prefer.parentElement.hidden=searchOff;
   prefer.disabled=changing||state.busy||!!p?.replying||(!opening&&!menu&&!matching);
   if(!changing&&(opening||!menu))prefer.checked=!!p?.preferSearch;
   const limit=get('search-limit');
   const cap=state.searchMaxCalls??2;
   const trainingSave=!opening&&!menu&&p?.mode==='training';
-  get('search-limit-field').hidden=!menu&&!opening&&!trainingSave;
+  get('search-limit-field').hidden=searchOff||(!menu&&!opening&&!trainingSave);
   get('search-cap').textContent='0 关闭 · 系统上限 '+cap+'，可在系统设置调整';
   limit.disabled=changing||state.busy||!!p?.replying||(!opening&&!menu&&(!trainingSave||!matching));
   if(!changing&&document.activeElement!==limit&&(trainingSave||opening||!limit.max||String(cap)!==limit.max))
@@ -251,6 +277,15 @@ function renderPlatform(p) {
   participation.parentElement.hidden=participation.parentElement.nextElementSibling.hidden=opening||menu;
   participation.disabled=opening||changing||!p||state.busy||state.dispatchLocked||state.waitingForAnswer;
   const solo=soloTraining(p);
+  const direct=directChat(p);
+  const dispatch=get('dispatch-enabled');
+  get('dispatch-setting').hidden=p?.mode!=='training'||!solo;
+  if(!changing)dispatch.checked=p?.dispatchEnabled!==false;
+  dispatch.disabled=changing||state.busy||state.sending||chat.sending||state.dispatchLocked||state.waitingForAnswer||!!p?.replying;
+  get('dispatch-options').hidden=direct;
+  get('channels').hidden=direct;
+  get('inbox-title').textContent=direct?'与助手对话':'殖民地通讯';
+  if(direct&&chat.channel!=='player-ai')selectChannel('player-ai');
   for(const tab of tabs)tab.hidden=solo&&!['player-ai','dispatch'].includes(tab.dataset.channel);
   if(solo&&!['player-ai','dispatch'].includes(chat.channel))selectChannel('player-ai');
   const select=get('platform-mode');
@@ -265,7 +300,7 @@ function renderPlatform(p) {
     '助手'+(p.ai?'在线':'离线'),solo?'双人训练':'开发者'+(p.developer?'在线':'离线')].join('　'):'等待平台与 MOD 同步';
   status.classList.toggle('warn',!!p?.issue);
   const model=[...get('model').options].find(option=>option.value===p?.model)?.textContent;
-  get('listener-note').textContent=opening?(p.issue||'开局支持私聊和双人派发。聊天、任务与评价随新档保留。'):p?.issue || (active?'收件模型 · '+(model??'请核对模型配置')+'。切换模型需重新连接。':
+  get('listener-note').textContent=direct?'直接对话已开启。助手只按本轮请求操作，历史对话不授予操作权限。':opening?(p.issue||'开局支持私聊和双人派发。聊天、任务与评价随新档保留。'):p?.issue || (active?'收件模型 · '+(model??'请核对模型配置')+'。切换模型需重新连接。':
     '连接后，训练私聊可按玩家要求操作游戏，群聊只读。关闭网页后继续收件。');
   const issue=!menu&&p?.mode==='training'&&p.online?p.issue:'';
   if(issue&&issue!==lastIssue)platformError(issue);
@@ -310,6 +345,7 @@ async function configure(change) {
   } catch(error) { platformError(error.message); }
   finally {changing=false;await refresh();}
 }
+get('dispatch-enabled').onchange=e=>configure({dispatchEnabled:e.target.checked});
 get('developer-participation').onchange=e=>configure({developerParticipation:e.target.checked});
 get('platform-mode').onchange=e=>{
   if(!['standby','assist','training'].includes(e.target.value)){ update(); return; }
@@ -371,7 +407,7 @@ function showMessages(messages, sent) {
   if(soloTraining())messages=messages.filter(row=>['player-ai','dispatch'].includes(row.channel??'player-ai'));
   chat.rows=messages;
   const list=get('chat-history');
-  const latest=JSON.stringify([chat.channel,messages.length,messages.at(-1)?.id,chat.conversation.map(t=>[t.id,t.phase,t.answerIds])]);
+  const latest=JSON.stringify([directChat(),chat.channel,messages.map(m=>m.speechId),messages.length,messages.at(-1)?.id,chat.conversation.map(t=>[t.id,t.phase,t.answerIds])]);
   if (latest===chat.last) return;
   chat.last=latest;
   const atEnd=list.scrollHeight-list.scrollTop-list.clientHeight<30;
@@ -383,12 +419,12 @@ function showMessages(messages, sent) {
     tab.setAttribute('aria-pressed',String(selected));
     tab.classList.toggle('unread',last!==chat.read.get(key));
   }
-  get('channel-hint').textContent=soloTraining()&&chat.channel==='dispatch'?'派发任务、助手报告与玩家验收。':channelHints[chat.channel];
+  get('channel-hint').textContent=directChat()?'对话随存档保留，重新读档后可以继续。':soloTraining()&&chat.channel==='dispatch'?'派发任务、助手报告与玩家验收。':channelHints[chat.channel];
   const feed=messages.filter(m=>chat.channel==='all' || (m.channel??'player-ai')===chat.channel);
   get('message-count').textContent=feed.length+' 条 · 已加载 '+messages.length;
   get('older-messages').hidden=!state.platform||chat.channel==='all'||ended.has(chat.channel)||feed.length<100;
   list.replaceChildren();
-  if (!feed.length) list.textContent='此信道还没有消息';
+  if (!feed.length) list.textContent=directChat()?'输入消息开始对话。':'此信道还没有消息';
   const labels={player:'玩家',assistant:'游戏助手',developer:'开发者'};
   for (const message of feed) {
     const turn=chat.conversation.find(t=>t.messageId===message.id || t.answerIds?.at(-1)===message.id);
@@ -399,7 +435,7 @@ function showMessages(messages, sent) {
     const meta=document.createElement('small');
     const author=message.source==='host'?'图书馆管理员':labels[sender];
     meta.textContent=author+' · '+channelTitles[message.channel??'player-ai']+' · '+clock.format(new Date(message.utc));
-    if (message.taskId) {
+    if (message.taskId && !directChat()) {
       const ref=document.createElement('button');
       ref.type='button';
       ref.className='task-ref';
@@ -414,6 +450,14 @@ function showMessages(messages, sent) {
     const text = document.createElement('p');
     text.textContent = message.text;
     row.append(meta, text);
+    if(message.speechId) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='text';
+      button.textContent='▶ 重播语音';
+      button.onclick=()=>speech.replay(message.speechId);
+      row.append(button);
+    }
     appendRangeLinks(row,message.text);
     for (const card of cards ?? []) {
       const open=document.createElement('button');
@@ -427,7 +471,7 @@ function showMessages(messages, sent) {
       open.onclick=()=>viewer.openCard({task:turn.id,index:card.index});
       row.append(open);
     }
-    if (!state.platform?.newGame && sender==='player' && !turn && !message.taskId && ['player-ai','group'].includes(message.channel??'player-ai')) {
+    if (!directChat() && !state.platform?.newGame && sender==='player' && !turn && !message.taskId && ['player-ai','group'].includes(message.channel??'player-ai')) {
       const delegate = document.createElement('button');
       delegate.type = 'button';
       delegate.className = 'text';
@@ -481,12 +525,12 @@ async function syncChat(text) {
     }
     if ((session&&response.session!==session)|| (state.platform&&response.saveId!==state.platform.saveId)) throw Error('读档已切换，正在等待重新核对。');
     if ((opening||state.game?.state==='playing') && !state.dispatchLocked && response.mode==='training' && chat.mode!=='training') {
-      get('assign').checked=true;
+      get('assign').checked=!directChat();
       stopRangeInbox();
     }
     chat.mode=response.mode;
     get('channel-mode').textContent='当前模式 · '+(modes[response.mode]??'未知')+
-      (chat.mode==='training'?(state.busy?'　执行中':state.dispatchLocked?'　训练待处理':'　等待派发'):'');
+      (chat.mode==='training'?(state.busy?'　执行中':state.dispatchLocked?'　训练待处理':directChat()?'　直接对话':'　等待派发'):'');
     update();
     if(archive.size)for(const m of chat.rows)archive.set(m.id,m);
     showMessages(merged(response.messages), !!text);
@@ -514,7 +558,7 @@ async function api(path, body) {
   const response = await fetch(ONI_API.root + path, {
     credentials: 'omit',
     cache: 'no-store',
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(path===ONI_API.speech?150000:20000),
     ...(body && { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }),
   });
   const result = await response.json().catch(() => ({}));
@@ -535,14 +579,14 @@ function update() {
   renderPlatform(p);
   updateChat();
   renderLessons();
-  const canAssign=!state.busy&&!state.waitingForAnswer&&!state.dispatchLocked&&ready&&!!p?.online&&p.session===currentSession()&&
+  const canAssign=!directChat(p)&&!state.busy&&!state.waitingForAnswer&&!state.dispatchLocked&&ready&&!!p?.online&&p.session===currentSession()&&
     (p.mode==='assist'||(p.mode==='training'&&p.ai&&(soloTraining(p)||p.developer)&&p.model===get('model').value));
-  get('new-dispatch').hidden=!['assist','training'].includes(p?.mode);
+  get('new-dispatch').hidden=directChat(p)||!['assist','training'].includes(p?.mode);
   get('dispatch-note').textContent=state.dispatchLocked?'当前任务尚未结束，请在「训练与评价」继续。':
     !['assist','training'].includes(p?.mode)?'请先连接辅助或训练模式。':state.waitingForAnswer?'请先回复学习问题。':
     state.busy?'请等待当前回复完成。':p.mode==='training'?'选择题型，可先讲解再开始。验收后到「训练与评价」确认文档全文。':'任务和结果会显示在任务派发信道。';
   get('new-dispatch').disabled=get('assign').disabled=!canAssign;
-  if(state.dispatchLocked||!['assist','training'].includes(p?.mode))get('assign').checked=false;
+  if(directChat(p)||state.dispatchLocked||!['assist','training'].includes(p?.mode))get('assign').checked=false;
   const assigning=get('assign').checked;
   get('developer-role').hidden=!assigning||soloTraining(p);
   const training=p?.mode==='training';
@@ -586,7 +630,7 @@ function update() {
     !get('model').value ||
     !get('prompt').value.trim();
   get('submit').title = state.busy && !get('replace-task').checked ? '游戏正在执行任务' : '';
-  get('submit').textContent = assigning ? '派发任务 ↗' : get('replace-task').checked ? '替换任务 ↗' : '发送任务 ↗';
+  get('submit').textContent = assigning ? '派发任务 ↗' : get('replace-task').checked ? '替换任务 ↗' : directChat(p)?'发送给助手':'发送任务 ↗';
   get('permission-hint').classList.toggle('warn', get('control').checked);
   get('permission-hint').textContent = opening?(readOnly?'当前只讨论开局和选人，不授权重抽。':'每次调用只筛一人，连续重抽计一次调用。限时在新游戏设置中调整。启程由你确认。'):get('control').checked
     ? '将允许修改当前存档和监测规则。停止任务不会撤销已下达的操作。'
@@ -761,6 +805,8 @@ function renderTask(task) {
   for (const item of task.events.slice(log.childElementCount)) log.append(eventNode(item));
   get('working').hidden = task.phase !== 'running';
   get('answer').hidden = !task.text;
+  get('speech-reply').hidden=!task.speechId;
+  get('speech-reply').onclick=()=>speech.replay(task.speechId);
   if (get('reply').dataset.rangeReply !== task.text) {
     get('reply').dataset.rangeReply = task.text;
     get('reply').textContent = task.text;
@@ -865,14 +911,16 @@ function renderHistory(history, selected) {
   }
 }
 
-/** 单次轮询仅应用最新请求的响应。后台标签页暂停轮询。 */
+/** 单次轮询仅应用最新请求的响应。后台标签页仅在自动收件或语音播放需要时继续轮询。 */
 async function refresh() {
   clearTimeout(state.timer);
   const version = ++state.revision;
   try {
-    const result = await api(ONI_API.state + '?task=' + encodeURIComponent(state.selected));
+    const result = await api(ONI_API.state + '?task=' + encodeURIComponent(state.selected) + speech.query());
     if (version !== state.revision) return;
     state.busy = result.busy;
+    speech.sync(result.platform?.saveId,result.speech);
+    if(!savingTools)state.toolSettings=result.toolSettings;
     state.searchMaxCalls=result.searchMaxCalls??2;
     if(result.setupNotice && sessionStorage.getItem('oni-setup-notice')!==result.setupNotice.id){
       platformError(result.setupNotice.text);
@@ -931,7 +979,7 @@ async function refresh() {
   } finally {
     if (version === state.revision) {
       update();
-      if (!document.hidden || rangeInbox) state.timer = setTimeout(refresh, state.busy || state.platform?.newGame ? POLL_MS.busy : POLL_MS.idle);
+      if (!document.hidden || rangeInbox || speech.enabled()) state.timer = setTimeout(refresh, state.busy || speech.pending() || state.platform?.newGame ? POLL_MS.busy : POLL_MS.idle);
     }
   }
 }
@@ -1152,7 +1200,7 @@ get('correct-once').onclick = () => {
 const syncDuty = setupDuty(api, refresh);
 get('replace-task').onchange = update;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !rangeInbox) clearTimeout(state.timer);
+  if (document.hidden && !rangeInbox && !speech.enabled()) clearTimeout(state.timer);
   else void refresh();
 });
 await connect();

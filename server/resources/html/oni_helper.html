@@ -176,6 +176,13 @@
             </select>
             <button type="button" id="connect-channel" class="text" disabled>连接助手</button>
           </div>
+          <fieldset id="assistant-tools" disabled>
+            <legend>AI 检索工具</legend>
+            <label class="permission"><input type="checkbox" name="knowledge">知识库检索</label>
+            <label class="permission"><input type="checkbox" name="documents">文档查阅</label>
+            <label class="permission"><input type="checkbox" name="search">联网搜索</label>
+            <small id="tools-note" role="status">本机共享，下轮生效。联网搜索还需系统和模型支持。</small>
+          </fieldset>
           <label id="search-limit-field" class="opening-count" hidden>每轮搜索上限
             <input id="search-limit" type="number" min="0" step="1" value="2">
             <small id="search-cap"></small>
@@ -202,6 +209,10 @@
           </section>
           <label class="permission"><input type="checkbox" id="developer-participation" checked disabled>开发者参与训练</label>
           <small>只和助手训练时，取消勾选后连接助手。选择开发者参与时，还需开发者在线。</small>
+          <div id="dispatch-setting" hidden>
+            <label class="permission"><input type="checkbox" id="dispatch-enabled" checked>启用任务发布</label>
+            <small>关闭后直接与助手对话，不派发任务或进入验收。此设置随存档保存。</small>
+          </div>
           <small id="presence" role="status">等待平台与 MOD 同步</small>
           <small id="listener-note">连接后，训练私聊可按玩家要求操作游戏，群聊只读。关闭网页后继续收件。</small>
           <dialog id="platform-error" aria-labelledby="platform-reason"><p id="platform-reason"></p><button type="button" id="close-error" class="primary">知道了</button></dialog>
@@ -330,6 +341,37 @@
       </section>
       <section class="panel inbox" aria-labelledby="inbox-title">
         <div class="row"><h2 id="inbox-title">殖民地通讯</h2><small id="message-count">等待连接</small></div>
+        <section id="speech" aria-label="语音合成">
+          <div class="row">
+            <label class="permission"><input type="checkbox" id="speech-enabled" disabled>语音合成</label>
+            <button type="button" class="text" id="speech-resume" hidden>允许播放</button>
+            <button type="button" class="text" id="speech-stop" hidden>停止播放</button>
+            <button type="button" class="text" id="speech-toggle" aria-controls="speech-options" aria-expanded="false">语音设置 ▾</button>
+          </div>
+          <small id="speech-status" role="status"></small>
+          <div id="speech-options" hidden>
+            <div class="row"><small>服务商来自<a href="/html/settings.html" target="_blank" rel="noopener">系统设置</a>，使用最新密钥。</small>
+              <button id="speech-refresh" class="text" type="button">刷新列表</button></div>
+            <fieldset id="speech-fields" disabled>
+              <label for="speech-provider">供应商</label>
+              <select id="speech-provider"></select>
+              <label for="speech-model">模型 ID</label>
+              <input id="speech-model" type="text" maxlength="160" list="speech-models" autocomplete="off">
+              <datalist id="speech-models"></datalist>
+              <label for="speech-voice">音色</label>
+              <select id="speech-voice"></select>
+              <input id="speech-custom" type="text" aria-label="自定义音色 ID" placeholder="输入音色 ID" maxlength="160" autocomplete="off" hidden>
+              <label for="speech-sample">试听文字</label>
+              <textarea id="speech-sample" maxlength="500" rows="2">你好，今天的供氧稳定。我们去看看复制人的新家吧！</textarea>
+              <small>试听和自动朗读会把文字发送给所选供应商，可能产生费用。历史重播使用本地录音。</small>
+              <div class="row">
+                <button id="speech-test" type="button" class="text">生成并试听</button>
+                <button id="speech-save" type="button" class="primary">保存设置</button>
+              </div>
+            </fieldset>
+            <small id="speech-note" role="status"></small>
+          </div>
+        </section>
         <div class="row" id="channel-status"><strong id="channel-mode">读取工作模式…</strong><a class="text" href="#execution">查看执行记录 ↓</a><button type="button" id="new-dispatch" class="text">填写派发任务 ↗</button></div>
         <nav id="channels" aria-label="交流信道">
           <button data-channel="player-ai" aria-pressed="true">玩家 · 助手</button>
@@ -390,7 +432,7 @@
           <p id="question"></p>
           <ol id="timeline"></ol>
           <div class="row" id="working"><span>助手正在执行…</span><button id="cancel" type="button">停止任务</button></div>
-          <section id="answer" hidden><h3>助手输出 · 执行记录</h3><small>对外发信请以通讯信道为准。</small><p id="reply"></p>
+          <section id="answer" hidden><h3>助手输出 · 执行记录</h3><small>对外发信请以通讯信道为准。</small><p id="reply"></p><button class="text" type="button" id="speech-reply" hidden>▶ 重播语音</button>
             <details id="correct-answer"><summary>纠正这条建议</summary>
               <p>本次纠正会填入下一次委托，只用于这次任务。也可将纠正内容保存到当前存档。</p>
               <div class="row"><button type="button" class="text" id="correct-once">只用于本次</button><button type="button" class="text" id="correct-save">当前存档</button></div>

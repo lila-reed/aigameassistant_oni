@@ -44,6 +44,11 @@ export function soloTraining(state?:{mode?:string;developerParticipation?:boolea
   return state?.mode==='training' && state.developerParticipation===false;
 }
 
+/** 只有未邀请开发者的训练会话可关闭任务发布。 */
+export function directTrainingChat(state?:{mode?:string;developerParticipation?:boolean;dispatchEnabled?:boolean}) {
+  return soloTraining(state) && state?.dispatchEnabled===false;
+}
+
 /** 双人训练只保留任务和玩家助手私聊。 */
 export function trainingChannel(channel?:string) {
   return !channel || channel==='dispatch'||channel==='player-ai';

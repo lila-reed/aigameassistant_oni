@@ -1,3 +1,4 @@
+import { DEFAULT_TOOLS, toolRestrictions, type ToolSettings } from './tool_settings.js';
 import { documentResult } from './document_tools.js';
 import { type DocumentLibrary, documentGuide } from './documents.js';
 import { knowledgeReply } from './knowledge_proposals.js';
@@ -190,12 +191,14 @@ interface OniTask {
   /** Host callback that attaches a validated blueprint to the outgoing chat message. */
   onBlueprint?: (blueprint: OniBlueprint) => void | Promise<void>;
   /** 宿主绑定信道和任务，模型不能自选发送者或改写任务编号。 */
-  communication?: { solo?:boolean; channel:string; session:string; taskId:string; training:boolean; teaching?:boolean; incoming?:boolean };
+  onSent?:(id:string,channel:string,text:string)=>void;
+  communication?: { direct?:boolean; solo?:boolean; channel:string; session:string; taskId:string; training:boolean; teaching?:boolean; incoming?:boolean };
   /** 训练期间只记录疑点，通过后才开始问答并提交总结。 */
   deferReport?:boolean;
   /** 仅宿主可开启主动学习轮次。 */
   onReflection?:(decision:ReflectionDecision)=>void;
   /** 课后文档草稿和每轮公开攻略检索额度由宿主注入。 */
+  toolSettings?:ToolSettings;
   studyLibrary?:DocumentLibrary;
   /** 可选的服务器历史库，只按存档读取对话消息。 */
   historyStore?:{store:Pick<OniChannelStore,'historyPage'>;saveId:string};
@@ -318,9 +321,10 @@ async function performTask({
   playerUpdates,
   discussionBlueprint,
   onBlueprint,
+  onSent,
   communication,
   deferReport,
-  onReflection, studyLibrary, searchLimit, preferSearch, historyStore,
+  onReflection, studyLibrary, toolSettings=DEFAULT_TOOLS, searchLimit, preferSearch, historyStore,
   recentChat,
   usage,
 }: OniTask) {
@@ -386,6 +390,9 @@ async function performTask({
 
   const training=!!(communication?.training||communication?.teaching);
   let decided=false;
+  const directChat=communication?.direct===true;
+  const allowed = (method:string) => (!directChat || !['oni_messages','oni_send_message'].includes(method)) && (method!=='oni_knowledge'||toolSettings.knowledge) &&
+    (method!=='oni_documents'||toolSettings.documents);
   const documentReads=new Map<string,string>();
   // 专用会话的帮助与它实际收到的工具说明一致。
   let sessionHelp = tools[TOOL].description;
@@ -403,6 +410,7 @@ async function performTask({
       emit({ time: Date.now(), kind: ok ? 'result' : 'error', title: method, detail: result });
       return { ok, result };
     }
+    if(!allowed(method))return receipt(false,'玩家已关闭此工具。');
     if(onReflection && (decided || !REFLECTION_METHODS.includes(method)))
       return receipt(false,decided?'已选择下一步，请结束本轮。':'问答期间只允许查阅、草稿和学习决策。');
     if((training || deferReport) && ['oni_report','oni_script_submit','oni_feedback'].includes(method))
@@ -455,6 +463,7 @@ async function performTask({
         return receipt(false,'收件会话只能回复当前信道。');
       messageChannel=parsed.data.channel;
       args = { ...parsed.data, sender:'assistant', kind:'chat',
+        ...(onSent?{id:randomUUID().replaceAll('-','')}:{}),
         ...(communication ? {session:communication.session,taskId:communication.taskId} : {}) };
     }
     if (method==='oni_messages') {
@@ -612,6 +621,12 @@ async function performTask({
                   })}
                   : await transport.call(method, args, active);
       active.throwIfAborted();
+      if(response.ok && method==='oni_send_message' && onSent && messageChannel) {
+        const rows=(response.data as {messages?:{id:string;sender:string;text:string;channel:string}[]})?.messages;
+        const row=rows?.find(item=>item.id===args.id && item.sender==='assistant' &&
+          item.channel===messageChannel && item.text===args.text);
+        if(row)onSent(row.id,messageChannel,row.text);
+      }
       if (response.ok && ['oni_send_message','oni_messages','oni_events'].includes(method))
         response.data=assistantView(method,response.data,communication?.incoming?communication.channel:messageChannel,communication?.solo,messageLimit);
       const inspected = method === 'oni_query' &&
@@ -800,7 +815,7 @@ async function performTask({
     /** 每个会话单独组装，包括快捷查询和训练反思。 */
     const createSession: AgentRuntime['createSession'] = (definition, bindings) => agent.createSession({
       ...definition,
-      instructions: [documentGuide(), identity, definition.instructions].filter(Boolean).join('\n'),
+      instructions: [toolSettings.documents && documentGuide(), identity, definition.instructions, toolRestrictions(toolSettings)].filter(Boolean).join('\n'),
       tools: Object.fromEntries(Object.entries(definition.tools ?? {}).map(([key, tool]) =>
         [key, { ...tool, description: render(tool.description) }])),
     }, bindings);
@@ -861,7 +876,7 @@ async function performTask({
     }
     // 只读且明确点名一条资料时，先由宿主取回指定内容，避免每个读数都重复发送完整工具说明。
     const namedKnowledge =
-      !communication && !wantsDocuments && !writing && !wantsSearch && !assigned && memory &&
+      toolSettings.knowledge && !communication && !wantsDocuments && !writing && !wantsSearch && !assigned && memory &&
       !control &&
       !duty &&
       !strategic &&
@@ -872,11 +887,11 @@ async function performTask({
       !/oni_(?:feedback|report|script)|记住|写入|入库审核|图书馆|反馈/.test(prompt)
         ? prompt.match(/oni_knowledge\s*(?:查找|检索|查询|搜索)?\s*[“「"]([^”」"]{1,100})[”」"]/i)?.[1]
         : undefined;
-    const cards = namedKnowledge || blueprintReader ? [] : (memory?.context(prompt) ?? (openMemory ? [] : lookup(prompt)));
+    const cards = !toolSettings.knowledge || namedKnowledge || blueprintReader ? [] : (memory?.context(prompt) ?? (openMemory ? [] : lookup(prompt)));
     if (memory?.requiresRecheck) general = true;
     const context = cards.map((card) => card.text).join('\n');
     const hits = cards.map(({ id, title }) => ({ id, title }));
-    if (!namedKnowledge && (memory || !openMemory)) await record?.({ kind: 'knowledge', hits, chars: context.length });
+    if (toolSettings.knowledge && !namedKnowledge && (memory || !openMemory)) await record?.({ kind: 'knowledge', hits, chars: context.length });
     if (cards.length) {
       emit({
         kind: 'step',
@@ -1104,7 +1119,7 @@ async function performTask({
       }
     }
     const solo=communication?.solo;
-    const originContext = communication
+    const originContext = directChat ? '直接与玩家对话。最终回答会自动展示给玩家，不需发信或派发任务。' : communication
       ? ['当前信道 '+communication.channel+'。玩家身份统一。',communication.incoming
           ? '收到新消息，本轮仅讨论。对需要答复的内容调用 oni_send_message 向当前信道发信。最终输出不会发送到信道，不能代替回复。无须回复时简述理由。不得在信道之间转述私聊。'
           : communication.channel==='dispatch' ? (solo?config.soloDispatch:config.dispatch) : '',
@@ -1155,7 +1170,7 @@ async function performTask({
     });
     const canReply = communication?.training || communication?.incoming;
     if (canReply) dispatchMethods.push('oni_send_message');
-    const dispatchHelp=(solo ? config.soloHelp : config.dispatchHelp) + (canReply
+    const dispatchHelp=directChat ? '通过 lila_oni_mcp 传 method 和 JSON 对象编码字符串 argumentsJson。按需使用 oni_catalog 查询动作参数。' : (solo ? config.soloHelp : config.dispatchHelp) + (canReply
           ? communication?.incoming ? ' 仅用 oni_send_message 传 {channel,text} 回复当前信道。'
             : solo ? ' oni_send_message 只允许 {channel:player-ai,text}。'
               : ' oni_send_message 传 {channel,text}，私聊开发者用 ai-dev，玩家用 player-ai，三方群聊用 group。每条至多1000字。'
@@ -1208,16 +1223,23 @@ async function performTask({
     const sessionTool = definition.tools?.[TOOL];
     if (sessionTool) {
       const compact = training || onReflection || (assigned && !control) || desk || blueprintReader;
-      if (compact || utilityHelp) {
+      if (toolSettings.documents && (compact || utilityHelp)) {
         definition.tools = {...definition.tools, [TOOL]: {...sessionTool,
           description: sessionTool.description + ' oni_documents 传 {op:search,query} 查索引，再传 {op:read,id} 阅读选定正文。'}};
         if (compact) sessionHelp = render(definition.tools[TOOL].description);
       }
     }
+    if (sessionTool && (directChat || !toolSettings.knowledge || !toolSettings.documents)) {
+      if(directChat)sessionHelp=render(definition.tools![TOOL].description);
+      const schema = sessionTool.inputSchema as typeof readerTool.inputSchema;
+      const method = schema.properties.method;
+      definition.tools = {...definition.tools, [TOOL]: {...definition.tools![TOOL],
+        inputSchema:{...schema, properties:{...schema.properties, method:{...method, enum:method.enum.filter(allowed)}}}}};
+    }
     // 只向普通助手和训练任务开放独立检索，不向 MOD 转发，也不改变游戏读写权限。
     const guide = guideTools({
       agent,screener,signal:active,usage,searchConfig,preferSearch,
-      enabled:config.webSearch.enabled && !localOnly, maxCalls:training ? searchLimit : undefined,
+      enabled:toolSettings.search && config.webSearch.enabled && !localOnly, maxCalls:training ? searchLimit : undefined,
       check:() => check(),
       progress:text => progress.set(text),
       emit,
@@ -1235,7 +1257,8 @@ async function performTask({
     if (!Object.keys(guide.tools).length && wantsSearch) definition.instructions += render('\n本轮不支持联网搜索，明确告知玩家，禁止虚构来源。');
     if(control)definition.instructions+='\n'+config.duplicantDefaults;
     definition.resumeConversation=true;
-    definition.instructions+='\n当前请求开始新一轮。仅遵守本轮的权限、工具说明和玩家请求。先前授权不延续，旧现场须重新核实。对话细节缺失时用 oni_messages 查原话。可传 channel、limit（1–100），有更早记录时将 nextBefore 作为 before 传入，保持信道不变，按需向前翻页。不要在信道复述内部工具调用记录。';
+    definition.instructions+='\n当前请求开始新一轮。仅遵守本轮的权限、工具说明和玩家请求。先前授权不延续，旧现场须重新核实。';
+    if(!directChat)definition.instructions+='对话细节缺失时用 oni_messages 查原话。可传 channel、limit（1–100），有更早记录时将 nextBefore 作为 before 传入，保持信道不变，按需向前翻页。不要在信道复述内部工具调用记录。';
     const session = await createSession(
       definition,
       {
@@ -1269,7 +1292,7 @@ async function performTask({
         prepareStep: () => {
           if (toolCallsStarted || onReflection) return;
           if (wantsSearch && searchEnabled) return {toolChoice:{type:'tool',toolName:'oni_search'}};
-          if (!communication?.incoming && !wantsSearch) return {toolChoice:{type:'tool',toolName:TOOL}};
+          if (!directChat && !communication?.incoming && !wantsSearch) return {toolChoice:{type:'tool',toolName:TOOL}};
         },
         onEvent,
       },

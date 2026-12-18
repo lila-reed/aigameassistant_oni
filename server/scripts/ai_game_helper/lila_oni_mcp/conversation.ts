@@ -23,7 +23,10 @@ export function conversationRuntime(
   const {model,saveId,channel,mode,solo}=identity;
   // 双人训练的派发、实践和课后问答都只有同一位玩家和助手。
   const audience=solo && channel==='dispatch'?'player-ai':channel;
-  const scope=createHash('sha256').update(JSON.stringify([SHARED_SCOPE,model,saveId,audience,mode,solo])).digest('hex');
+  const hash=(...parts:unknown[])=>createHash('sha256').update(JSON.stringify([SHARED_SCOPE,model,saveId,audience,...parts])).digest('hex');
+  const scope=audience==='player-ai'
+    ? store.playerScope(saveId,model,hash(),[hash('training',true),hash('training',false),hash('assist',false),hash('standby',false)])
+    : hash(mode,solo);
   const previous=context && store.conversation(scope);
   const delta=store.channelDelta(saveId,audience,previous?.seen??0);
   const messages=delta.messages.filter(row=>row.id!==messageId && assistantVisible(row,solo) && (!row.kind||['chat','report','feedback'].includes(row.kind)))
@@ -36,7 +39,7 @@ export function conversationRuntime(
     const continuity:NonNullable<AgentContext['continuity']>={
       scope,load:()=>previous?.thread,
       save:thread=>store.bindConversation(scope,thread,delta.seen),
-      fallback:()=>fallback()||'历史线程不可用。先查信道并核对现场，切勿重发先前的游戏操作。\n',
+      fallback:()=>fallback()||'历史线程不可用。请核对现场，切勿重发先前的游戏操作。\n',
     };
     // 上下文状态也用于管理页，不允许序列化线程存储和会话标识。
     Object.defineProperty(context,'continuity',{value:continuity,enumerable:false});
