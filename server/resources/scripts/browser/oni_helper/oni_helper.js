@@ -119,7 +119,7 @@ function updateChat() {
   get('chat-send').disabled = disabled || !!chat.attachment;
   get('chat-ai').disabled = !canAsk || disabled || state.busy || state.sending || get('refresh').disabled || changing || !get('model').value;
   get('chat-ai').textContent=directChat()?'发送给助手':opening?(state.platform.replying?'助手回复中…':'发送给开局助手'):state.waitingForAnswer && chat.channel==='player-ai'?'回复学习问题':'发送并请助手回复';
-  get('chat-ai').title = !get('model').value ? '请先选择助手模型' : state.busy ? '请等待当前任务结束' : opening?(get('allow-reroll').checked?'仅本条消息授权重抽':'本条消息不授权重抽，可讨论和查阅知识'):trainingChat?'本轮可按玩家请求操作游戏':'发送游戏只读问题';
+  get('chat-ai').title = !get('model').value ? '请先选择助手模型' : state.busy ? '请等待当前任务结束' : opening?(get('allow-reroll').checked?'仅本条消息授权重抽或定制人选':'本条消息不授权改动人选，可讨论和查阅知识'):trainingChat?'本轮可按玩家请求操作游戏':'发送游戏只读问题';
   get('pending-blueprint').hidden = !chat.attachment;
   get('pending-title').textContent = chat.attachment ? '▦  ' + (chat.attachment.notes.title || '未命名蓝图') : '';
   get('chat-send').title = chat.attachment ? '游戏只接收文字，请先移除附件' : '';
@@ -181,7 +181,7 @@ function currentSession(){
 /** 对单轮重抽授权执行浏览器和服务端双重范围校验。 */
 function rolls(key){
   const value=get(key).valueAsNumber;
-  if(!Number.isInteger(value)||value<1||value>100)throw Error('AI 重抽调用次数应为 1 至 100 的整数。');
+  if(!Number.isInteger(value)||value<1||value>100)throw Error('AI 重抽或定制调用次数应为 1 至 100 的整数。');
   return value;
 }
 get('allow-reroll').onchange=updateChat;
@@ -220,6 +220,24 @@ function saveSearch(){
   else if(state.platform?.mode==='training' && state.game?.state==='playing')void configure({searchLimit:field.valueAsNumber});
 }
 /** 设置按存档保存，双人训练也要拦住已展开的旧消息。 */
+function describeCluster(changes,names={}) {
+  const name=id=>Object.hasOwn(names,id)&&names[id]?names[id]+' ('+id+')':id;
+  const lines=[];
+  const list=values=>values.length?values.join('、'):'清空';
+  if(changes.starterPlanet)lines.push('起始星球　'+name(changes.starterPlanet));
+  if(changes.warpPlanet)lines.push('传送目标　'+name(changes.warpPlanet));
+  if(changes.outerPlanets)lines.push('外围星球全部改为　'+list(changes.outerPlanets.map(name)));
+  for(const planet of changes.planets??[]){
+    lines.push('【'+name(planet.id)+'】');
+    if(planet.size)lines.push('  大小　'+planet.size);
+    if(planet.ratio)lines.push('  宽高比　'+planet.ratio);
+    if(planet.minRing!=null)lines.push('  距离　第 '+planet.minRing+' 至 '+planet.maxRing+' 环');
+    if(planet.traits)lines.push('  特质全部改为　'+list(planet.traits));
+    if(planet.geysers)lines.push('  指定泉种全部改为　'+list(planet.geysers));
+  }
+  return lines.join('\n');
+}
+
 function renderPlatform(p) {
   const game=state.game;
   const matching=p?.online && p.session===game?.memorySession;
@@ -233,6 +251,25 @@ function renderPlatform(p) {
     menu&&!game.bootId?'开局连接需要 MOD 0.27.0 或以上。':'在主菜单或游戏设置期间连接，先讨论世界设置和初始人选。';
   get('new-game-actions').hidden=!opening||!['menu','blocked'].includes(p.phase)||!!p.draft?.ready;
   get('new-start').disabled=changing||!!p?.replying||!p?.online;
+  const mods=opening&&p.draft?.compatibility;
+  const star=mods?.cgm?.state==='ready'&&!p.draft.ready&&p.phase!=='draft';
+  get('opening-mods').hidden=!mods;
+  if(mods)get('opening-mods').textContent=[['dss','DSS'],['cgm','CGM'],['delivery','人工运送']].map(([key,label])=>{
+    const entry=mods[key];
+    return label+' '+({ready:'已启用',disabled:'已关闭',missing:'未安装',unavailable:'未加载'}[entry?.state]??'未知');
+  }).join(' · ');
+  get('cgm-start').hidden=!star;
+  get('cgm-open').hidden=!star||p.phase==='loading';
+  const offer=opening&&p.proposal;
+  get('cgm-plan').hidden=!offer;
+  if(offer){
+    get('cgm-reason').textContent=offer.reason;
+    const details=describeCluster(offer.changes,offer.names);
+    if(get('cgm-changes').textContent!==details)get('cgm-changes').textContent=details;
+  }
+  for(const id of ['cgm-start','cgm-open','cgm-apply','cgm-drop'])get(id).disabled=changing||!!p?.replying||!p?.online;
+  get('cgm-result').hidden=!opening||!p.configurationResult;
+  get('cgm-result').textContent=p?.configurationResult??'';
   get('new-crew').hidden=!opening||!p.draft?.ready;
   get('new-names').textContent=p?.draft?.screen?.candidates?.map(c=>c.name).join(' · ')??'';
   const auto=p?.draft?.auto;
@@ -331,6 +368,16 @@ get('new-game-connect').onclick=()=>{
 };
 get('new-start').onclick=()=>{
   if(confirm('使用所选难度和默认类地设置进入选人界面？'))void setupAction('start',{difficulty:get('new-difficulty').value});
+};
+get('cgm-start').onclick=()=>{
+  if(confirm('按所选难度进入世界选择页，等待星图配置？'))void setupAction('cgm_start',{difficulty:get('new-difficulty').value});
+};
+get('cgm-open').onclick=()=>setupAction('cgm_open');
+for(const op of ['apply','drop'])get('cgm-'+op).onclick=()=>{
+  const proposal=state.platform?.proposal;
+  if(!proposal)return;
+  if(op==='apply'&&!confirm('将所列配置应用到当前 CGM 编辑器？此操作不会生成地图。'))return;
+  void setupAction('cgm_'+op,{id:proposal.id});
 };
 get('new-accept').onclick=()=>{
   const revision=state.platform?.draft?.revision;
@@ -605,7 +652,7 @@ function update() {
   }
   get('control').parentElement.hidden=opening&&readOnly;
   get('control').disabled=readOnly||state.dispatchLocked;
-  get('control-text').textContent=opening?'允许本次重抽':'允许本次操作游戏';
+  get('control-text').textContent=opening?'允许本次重抽或定制人选':'允许本次操作游戏';
   get('task-count').hidden=!opening||readOnly||state.dispatchLocked;
   get('task-rolls').disabled=get('task-count').hidden||!get('control').checked;
   get('scripts').parentElement.hidden=get('rollback-help').hidden=get('memory-note').hidden=opening;
@@ -636,7 +683,7 @@ function update() {
   get('submit').title = state.busy && !get('replace-task').checked ? '游戏正在执行任务' : '';
   get('submit').textContent = assigning ? '派发任务 ↗' : get('replace-task').checked ? '替换任务 ↗' : directChat(p)?'发送给助手':'发送任务 ↗';
   get('permission-hint').classList.toggle('warn', get('control').checked);
-  get('permission-hint').textContent = opening?(readOnly?'当前只讨论开局和选人，不授权重抽。':'每次调用只筛一人，连续重抽计一次调用。限时在新游戏设置中调整。启程由你确认。'):get('control').checked
+  get('permission-hint').textContent = opening?(readOnly?'可讨论人选和星图方案，不授权改动人选。':'每次只调整一人，连续重抽计一次调用。限时在新游戏设置中调整。启程由你确认。'):get('control').checked
     ? '将允许修改当前存档和监测规则。停止任务不会撤销已下达的操作。'
     : practice?'本轮已取消操作权限，只读游戏。':'默认只读。每项任务独立执行。';
 }

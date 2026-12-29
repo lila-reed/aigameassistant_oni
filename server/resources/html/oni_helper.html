@@ -241,10 +241,22 @@
             <button id="new-game-connect" type="button" class="primary">连接新建游戏助手</button>
             <small id="new-game-note">在主菜单连接，先讨论世界设置和初始人选。新档建立后自动延续私聊。</small>
             <div id="new-game-actions" hidden>
-              <label for="new-difficulty">经典类地 · 默认种子</label>
+              <label for="new-difficulty">开局难度</label>
               <select id="new-difficulty"><option value="survival">生存</option><option value="no_sweat">轻松</option></select>
-              <button class="text" id="new-start" type="button">进入选人</button>
+              <button class="text" id="new-start" type="button">经典类地 · 进入选人</button>
+              <button class="text" id="cgm-start" type="button" hidden>进入星图设置</button>
             </div>
+            <small id="opening-mods" hidden></small>
+            <button id="cgm-open" type="button" class="text" hidden>打开 CGM 星图编辑器</button>
+            <small id="cgm-result" role="status" hidden></small>
+            <section id="cgm-plan" hidden aria-label="星图方案">
+              <strong>待确认的星图方案</strong>
+              <p id="cgm-reason"></p>
+              <pre id="cgm-changes"></pre>
+              <small>列表将整体替换。确认后只调整编辑器，生成地图仍由你决定。</small>
+              <div><button type="button" class="primary" id="cgm-apply">确认并应用</button>
+                <button type="button" class="text" id="cgm-drop">放弃方案</button></div>
+            </section>
             <label class="opening-count" id="timeout-row" hidden>每次自动筛选限时
               <input type="number" id="filter-seconds" min="1" max="600" value="60" required> 秒（1–600），不限重抽轮数
             </label>
@@ -437,7 +449,7 @@
           <div id="pending-blueprint" hidden><button type="button" id="pending-title"></button><button type="button" id="remove-attachment" aria-label="移除蓝图">移除</button></div>
           <textarea id="chat-text" rows="2" required aria-label="消息内容" placeholder="输入消息"></textarea>
           <div id="reroll-option" hidden>
-            <label class="permission"><input type="checkbox" id="allow-reroll">仅本条消息允许重抽</label>
+            <label class="permission"><input type="checkbox" id="allow-reroll">仅本条消息允许重抽或定制人选</label>
             <label class="opening-count">调用上限 <input id="chat-rolls" type="number" min="1" max="100" step="1" value="3"> 次</label>
           </div>
           <div class="chat-actions">
@@ -446,7 +458,7 @@
             <button id="chat-ai" type="submit" class="primary" disabled>发送并请助手回复</button>
           </div>
         </form>
-        <small id="chat-note" role="status">历史由平台按存档保存，游戏每条信道保留最近 100 条。要求入库时，助手会先整理草稿。按回复中的编号确认、修正或取消。</small>
+        <small id="chat-note" role="status">历史由平台按存档保存，游戏每条信道保留最近 100 条。本档偏好和长期规划由管理员自动核对后保存。公共投稿按草稿编号确认、修正或取消。</small>
         <details class="chat-preferences"><summary>自动回信、审核反馈与规划文件</summary>
         <label class="permission"><input type="checkbox" id="training" disabled>训练反馈 · 在游戏内显示审核结果</label>
         <small>与 MOD 开关同步。关闭后仍会审核并记录到任务日志。</small>

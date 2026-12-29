@@ -102,7 +102,7 @@ export class ChannelPlatform {
       return {saveId:id,session:id,online:this.online,ai:this.online,connected:true,
         developer:false,developerParticipation:false,mode:this.lobby.mode,issue:this.issue,
         model:listener.model,screener:listener.screener,librarian:listener.librarian,
-        newGame:true,dispatchEnabled:this.lobby.dispatchEnabled,searchLimit:this.lobby.searchLimit,preferSearch:this.lobby.preferSearch,phase,draft,replying:!!running};
+        newGame:true,proposal:this.lobby.proposal,configurationResult:this.lobby.configurationResult,dispatchEnabled:this.lobby.dispatchEnabled,searchLimit:this.lobby.searchLimit,preferSearch:this.lobby.preferSearch,phase,draft,replying:!!running};
     }
     const current=this.current;
     return current && {newGame:false,librarian:current.listener?.librarian,saveId:current.saveId,session:this.online?this.session:undefined,online:this.online,
@@ -207,6 +207,8 @@ export class ChannelPlatform {
         this.lobby.searchLimit=input.searchLimit;
         this.lobby.preferSearch=input.preferSearch??false;
         this.lobby.mode=input.mode??'standby';
+        // Make optional opening tools available even before the first heartbeat.
+        await this.lobby.read().catch(()=>undefined);
         this.notice=undefined;
         this.current=undefined;
         this.session=undefined;

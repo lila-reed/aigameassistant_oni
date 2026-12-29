@@ -33,6 +33,7 @@ namespace Lila.OniMcp
 
         /// <summary>动作名来自 GameApi 及 OrderActions。</summary>
         private static readonly Dictionary<string, string> names = new Dictionary<string, string> {
+            ["dss_edit"]="定制候选属性", ["manual_delivery"]="调整人工运送",
             ["sandbox_paint"]="沙盒绘制", ["sandbox_heat"]="沙盒调温", ["sandbox_flood"]="沙盒填充",
             ["sandbox_sprinkle"]="沙盒喷洒", ["sandbox_destroy"]="沙盒擦除", ["sandbox_clear"]="沙盒清理地面",
             ["sandbox_debris"]="沙盒投放资源", ["sandbox_reveal"]="沙盒揭示地图", ["sandbox_story"]="沙盒放置故事",

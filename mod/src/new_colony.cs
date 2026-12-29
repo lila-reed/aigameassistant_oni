@@ -19,7 +19,7 @@ namespace Lila.OniMcp
         /// <summary>显式等待本机宿主选择。未确认时绝不自动启程。</summary>
         private static McpDraft draft;
         /// <summary>明确要求经典类地世界。</summary>
-        private static bool terra;
+        private static bool terra, configure;
         private static string requestedDifficulty;
         private static int stage;
         private static float startedAt;
@@ -42,6 +42,8 @@ namespace Lila.OniMcp
 
             requestedDifficulty = normalized == "nosweat" ? NO_SWEAT : normalized;
             terra = parts.Contains("terra");
+            configure = parts.Contains("cgm");
+            if (configure) OptionalMods.Require("cgm");
             choices.Clear();
             draft = parts.Contains("draft") ? choices : null;
             nextRead = 0;
@@ -96,6 +98,12 @@ namespace Lila.OniMcp
                     }
                     ColonyDestinationSelectScreen destination = UnityEngine.Object.FindFirstObjectByType<ColonyDestinationSelectScreen>();
                     if (destination == null) return;
+                    // 仅导航到世界选择，等待玩家确认星图。不生成地图或确认选人。
+                    if (configure)
+                    {
+                        Reset();
+                        return;
+                    }
                     // 主菜单仅使用原生难度预设，不写沙盒标志。
                     if (CustomGameSettings.Instance.GetCurrentQualitySettingLevelId(Klei.CustomSettings.CustomGameSettingConfigs.SandboxMode) == "Enabled")
                         throw new InvalidOperationException("New-game preset unexpectedly requests sandbox");

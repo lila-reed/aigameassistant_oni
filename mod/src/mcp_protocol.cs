@@ -10,7 +10,7 @@ namespace Lila.OniMcp
     internal static class McpProtocol
     {
         /// <summary>保存退出或主菜单退出。</summary>
-        internal const string MOD_VERSION = "0.36.0";
+        internal const string MOD_VERSION = "0.37.0";
         /// <summary>仅本机开发宿主可调用原生开局选择。</summary>
         private const string DRAFT = "oni_starting_crew";
         internal const string NEW = "oni_new_game";
@@ -114,9 +114,9 @@ namespace Lila.OniMcp
                             Tool(TOOL, "Read colony state and lifecycle fields: phase, focused, bootId, modVersion, session, optional saveId; phase=draft means native starting-crew selection. While playing, newColony is always boolean."),
                             Tool(LOAD, "Resume latest compatible save from the main menu."),
                             Extended(NEW, "Local operator only. Start a new colony from the main menu.",
-                                "{difficulty:{enum:['survival','no_sweat']},world:{enum:['terra']},draft:{type:'boolean'}}", "difficulty"),
-                            Extended(DRAFT, "Inspect the native starting crew, reroll selected slots, or use until with one slot, revision, timeoutSeconds and recursive criteria (all/any/not, sibling fields AND). Manual selection permits rerolls only; the player must confirm.",
-                                "{op:{enum:['reroll','accept','until','stop']},revision:{type:'string'},slots:{type:'array',minItems:1,maxItems:3,uniqueItems:true,items:{type:'integer',minimum:0,maximum:2}},slot:{type:'integer',minimum:0,maximum:2},timeoutSeconds:{type:'integer',minimum:1,maximum:600},criteria:{type:'object',properties:{all:{type:'array',items:{type:'object'}},any:{type:'array',items:{type:'object'}},not:{type:'object'},interestCount:{type:'integer'},excludedInterests:{type:'array',items:{type:'string'}},minAttributes:{type:'object',additionalProperties:{type:'number'}},interests:{type:'array',items:{type:'string'}},requiredTraits:{type:'array',items:{type:'string'}},excludedTraits:{type:'array',items:{type:'string'}},excludedDisabled:{type:'array',items:{type:'string'}}}}}"),
+                                "{difficulty:{enum:['survival','no_sweat']},world:{enum:['terra','cgm']},draft:{type:'boolean'}}", "difficulty"),
+                            Extended(DRAFT, "Inspect the native starting crew, reroll selected slots, or use until with one slot, revision, timeoutSeconds and recursive criteria (all/any/not, sibling fields AND). Optional adapters require args. Read compatibility before use. Player confirms the exact CGM proposal and launches manually.",
+                                "{op:{enum:['reroll','accept','until','stop','dss_read','dss_edit','cgm_read','cgm_apply','cgm_open']},args:{type:'object'},revision:{type:'string'},slots:{type:'array',minItems:1,maxItems:3,uniqueItems:true,items:{type:'integer',minimum:0,maximum:2}},slot:{type:'integer',minimum:0,maximum:2},timeoutSeconds:{type:'integer',minimum:1,maximum:600},criteria:{type:'object',properties:{all:{type:'array',items:{type:'object'}},any:{type:'array',items:{type:'object'}},not:{type:'object'},interestCount:{type:'integer'},excludedInterests:{type:'array',items:{type:'string'}},minAttributes:{type:'object',additionalProperties:{type:'number'}},interests:{type:'array',items:{type:'string'}},requiredTraits:{type:'array',items:{type:'string'}},excludedTraits:{type:'array',items:{type:'string'}},excludedDisabled:{type:'array',items:{type:'string'}}}}}"),
                             Extended(NAMED, "Local operator only. Load an exact, unique compatible save basename from the menu.",
                                 "{name:{type:'string'}}", "name"),
                             Tool(PAUSE, "Pause the loaded game. Verify paused via oni_get_status."),
@@ -199,7 +199,8 @@ namespace Lila.OniMcp
                         if (options == null || options[field]?.Type != JTokenType.String ||
                             (name == NAMED ? options.Count != 1 :
                                 options.Properties().Any(p => p.Name != field && p.Name != "world" && p.Name != "draft") ||
-                                options["world"] != null && !JToken.DeepEquals(options["world"], new JValue("terra")) ||
+                                options["world"] != null && !JToken.DeepEquals(options["world"], new JValue("terra")) &&
+                                    !(JToken.DeepEquals(options["world"], new JValue("cgm")) && JToken.DeepEquals(options["draft"],new JValue(true))) ||
                                 options["draft"] != null && options["draft"].Type != JTokenType.Boolean))
                             return Error(id, -32602, "Expected valid " + field + " and options");
                         string value = (string)options[field];
@@ -209,7 +210,7 @@ namespace Lila.OniMcp
                             return Error(id, -32602, "Invalid " + field);
                         if (name == NEW)
                         {
-                            if (options["world"] != null) value += ":terra";
+                            if (options["world"] != null) value += ":" + (string)options["world"];
                             if ((bool?)options["draft"] == true) value += ":draft";
                         }
                         bool queued = load.Request(name + ":" + value);

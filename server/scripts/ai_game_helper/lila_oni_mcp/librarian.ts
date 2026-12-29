@@ -207,9 +207,9 @@ export async function review(shelf: MemoryShelf, report: Report, runtime: AgentR
   signal.throwIfAborted();
   const decision = REVIEW.parse(JSON.parse(result.text.trim().replace(/^```(?:json)?\s*|\s*```$/gi, '')));
   if (!decision.entries.length) return reject(decision.reason);
-  if (matched.size && ![...read].some(id => matched.has(id)))
+  if (decision.entries.some(item=>item.layer==='document') && matched.size && ![...read].some(id => matched.has(id)))
     return reject('命中相关文档，但未阅读原文核实覆盖范围。');
-  if (decision.entries.some(item => !item.remove) &&
+  if (decision.entries.some(item => item.layer==='document' && !item.remove) &&
       decision.uncovered !== true)
     return reject('未确认现有文档未覆盖本次增量。' + decision.reason);
   if (decision.entries.some(item => item.theory)) return reject('审核模型不得将普通提案改标为玩家传授。');

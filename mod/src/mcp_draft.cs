@@ -18,6 +18,18 @@ namespace Lila.OniMcp
         private const int STABLE_SAMPLE_COUNT = 2;
         /// <summary>候选快照与其版本号。</summary>
         private JObject snapshot;
+        internal readonly McpOptional optional = new McpOptional();
+
+        internal object EditCandidate(Func<object> edit)
+        {
+            lock (this)
+            {
+                if (pending != null || (bool?)auto?["running"] == true || waitingForChange)
+                    throw new InvalidOperationException("Wait for reroll to finish");
+                try { return edit(); }
+                finally { snapshot = null; stableSamples = 0; }
+            }
+        }
         /// <summary>待主线程验证快照后执行的一次显式操作。</summary>
         private JObject pending;
         /// <summary>手动选人时不允许工具替玩家确认。</summary>
@@ -128,6 +140,11 @@ namespace Lila.OniMcp
         /// <summary>空参数查询状态；支持 reroll、accept、until 和无 revision 的 stop。</summary>
         internal JObject Request(JObject input)
         {
+            switch ((string)input["op"])
+            {
+                case "dss_read": case "dss_edit": case "cgm_read": case "cgm_apply": case "cgm_open":
+                    return optional.Request(input);
+            }
             lock (this)
             {
                 if ((bool?)auto?["running"] == true && UtcNow() >= autoDeadline) FinishAuto("timeout");
@@ -217,6 +234,8 @@ namespace Lila.OniMcp
         {
             var result = new JObject { ["ready"] = snapshot != null && pending == null && stableSamples >= STABLE_SAMPLE_COUNT,
                 ["manual"] = manualSelection, ["auto"] = DescribeAuto() };
+            var integrations = optional.summary;
+            if (integrations != null) result["compatibility"] = integrations.DeepClone();
             if (snapshot != null)
             {
                 result["revision"] = snapshot["revision"];

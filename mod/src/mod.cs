@@ -183,6 +183,7 @@ namespace Lila.OniMcp
             private void Update()
             {
                 bool selecting = SelectionActive;
+                if (server != null) OptionalMods.Update(server.load.draft, selecting);
                 if (selecting)
                 {
                     wasSelecting = true;

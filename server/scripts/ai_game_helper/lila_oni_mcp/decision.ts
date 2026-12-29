@@ -159,6 +159,8 @@ export function readbackQueries(actions: GameAction[]) {
       if (dock.success) add({group:'machine', world, ...dock.data, layer:'Building'});
     }
     else if (action === 'recipe_order') add({group:'recipe_orders', world, x, y, layer:args?.layer});
+    else if (action === 'manual_delivery') add({group:'manual_delivery',world,x,y,layer:args?.layer,id});
+    else if (action === 'dss_edit') add({group:'dss_candidates'});
     else if (action === 'stock_setting') add({group:'stock_settings', world, x, y, layer:args?.layer, id});
     else if (action === 'compost_food') { add({group:'food_access',world,limit:200}); add({group:'layers',x,y}); }
     else if (action === 'mop' || action === 'cancel_mop') add({group:'mop_status',world,x,y});

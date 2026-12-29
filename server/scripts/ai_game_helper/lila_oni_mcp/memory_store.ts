@@ -333,6 +333,7 @@ export class MemoryShelf {
   addPendingReview(content: z.infer<typeof CONTENT>, reason: string, report: string, prior?: Card) {
     const id = randomUUID();
     content=CONTENT.parse(content);
+    if(content.layer!=='document'||(prior&&prior.layer!=='document'))throw Error('本档和工作记忆不提交人工审核');
     this.checkEngineering(content);
     const target = prior && { id: prior.id, version: prior.version };
     const fingerprint = createHash('sha256').update(JSON.stringify(target ? {content,target} : content)).digest('hex');

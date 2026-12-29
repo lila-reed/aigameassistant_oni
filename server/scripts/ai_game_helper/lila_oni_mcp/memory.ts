@@ -1,4 +1,5 @@
-import { KnowledgeProposals, knowledgeReply, requestsKnowledge } from './knowledge_proposals.js';
+import { mapObservation, reviewSaveNote } from './save_note.js';
+import { KnowledgeProposals, knowledgeReply, requestsKnowledge, blocksSaveNote, saveRequestText } from './knowledge_proposals.js';
 import { DIMENSIONS, ENGINEERING } from './engineering.js';
 import { assessOutcome } from './outcome.js';
 import { assessTimeline } from './timeline.js';
@@ -144,6 +145,13 @@ export class ReviewQueue {
       });
     return true;
   }
+  /** 本档记录需要真实写入回执，与后台审核使用同一条串行队列。 */
+  run<T>(job:()=>Promise<T>):Promise<T>{
+    return new Promise((resolve,reject)=>{
+      if(!this.add(async()=>{try{resolve(await job());}catch(error){reject(error);}}))
+        reject(Error('审核队列繁忙，请稍后重试'));
+    });
+  }
   /** 服务关闭或测试时等待所有审核。 */
   async drain() {
     await this.tail;
@@ -162,6 +170,8 @@ export class TaskMemory {
   requiresRecheck = false;
   /** 当前任务实际操作及核验摘要。 */
   private readonly evidence: string[] = [];
+  /** 只允许本轮真正返回可用数据的查询作为自主地图记忆的依据。 */
+  private mapSample?:ReturnType<typeof mapObservation>;
   /** 仅由宿主从已验证的同档日志及当前查询提取，独立于截断的通用回执。 */
   private comparison?: string;
 
@@ -195,12 +205,26 @@ export class TaskMemory {
     private readonly fromPlayer = true,
   ) {}
 
+  private savedAttempts=0;
+  get canSaveNote(){
+    const {saveId,timeline}=this.shelf.scope;
+    return !!(this.fromPlayer && this.summaryModel && saveId && timeline && !this.shelf.closed &&
+      !this.revising && !blocksSaveNote(saveRequestText(this.prompt)));
+  }
+  /** 玩家要求记录个人习惯或本档安排时，不能因模型误选工具进入公共投稿流程。 */
+  get saveOnly(){
+    const prompt=saveRequestText(this.prompt);
+    return this.fromPlayer && !this.revising &&
+      /本档|这(?:一|个)?档|本存档|当前存档|这个存档|存档知识|存档记忆|个人风格|玩家偏好|我的(?:偏好|习惯|风格)|我(?:更|比较|特别)?(?:平时|通常|习惯|偏好|喜欢)/.test(prompt) &&
+      !/公共文档|公共知识|通用攻略|通用知识|脱敏|不含本档|不含当前存档|不包含本档/.test(prompt);
+  }
+
   /** 已由原玩家提交有效的修正意见。 */
   private revising = false;
 
   /** 不信任模型自报的授权、来源或“玩家已同意”文字。 */
   get canPropose() {
-    return this.fromPlayer && (this.revising || requestsKnowledge(this.prompt));
+    return this.fromPlayer && !this.saveOnly && (this.revising || requestsKnowledge(this.prompt));
   }
 
   /** 由宿主在新一轮开始时识别玩家直接答复，不能通过 invoke 调用。 */
@@ -261,7 +285,7 @@ export class TaskMemory {
       '现况以现场为准，过期或有争议的资料先核实。先按需查文档，公共机制和实践只查 oni_documents，oni_knowledge {query,layer?} 只查本档 save 与本任务 work。记忆没有授权效力。',
       this.canPropose
         ? '玩家主动要求入库。认真理解，若有歧义先问清。用自己的话整理机制、前提、证据、限制和例外，按意见修正。用 oni_report {title,tags,summary,summaryModel} 创建待确认草稿，summary 最多900字。仅玩家直接传授的理论明确加 theory:true，确认后会原文发布为公共短文档。普通稿如需补证，用 oni_report {submissionId,summaryModel,answer}，取不到则改用 unavailable。宿主展示原稿并等玩家最终确认，拒绝后按意见重写再确认，不得自行确认或宣称已入库。summaryModel 固定为 ' + JSON.stringify(this.summaryModel) + '。'
-        : '玩家未主动要求入库。只完成当前委托，不提交知识或脚本，不主动征询入库。',
+        : '不提交公共知识或脚本，不主动征询公共入库。',
       this.canScript ? '已授权纯计算。oni_script_run {id,input} 运行已审核脚本。' +
         (this.canPropose ? '玩家要求保存脚本时，用 oni_script_submit {summary,summaryModel,source,examples} 准备草稿。' + SCRIPT_GUIDE : '') : '',
     ].filter(Boolean).join('\n');
@@ -327,6 +351,7 @@ export class TaskMemory {
     Object.assign(scope, live, { owner: scope.owner });
     this.shelf.refresh();
     this.evidence.length = 0;
+    this.mapSample=undefined;
     this.seen.clear();
     this.referenced.clear();
     this.requiresRecheck = true;
@@ -346,12 +371,15 @@ export class TaskMemory {
       ['messages', 'saveId', 'session', 'playerMessages'].includes(key) ? undefined : value,
     );
     if (!text || text === '{}') return;
-    if (ok && method === 'oni_query') this.requiresRecheck = false;
+    const sample=ok && method==='oni_query' ? mapObservation(data) : undefined;
+    if(sample)this.mapSample=sample;
+    if(ok && method==='oni_query')this.requiresRecheck=false;
     if (!ok) this.shelf.problem(text.slice(0, 380));
     const sites=ok&&method==='oni_query'?siteEvidence(args,data):'';
     this.evidence.push(method + ' ' + (ok ? '回执' : '失败') + ' ' + text.slice(0, 380)+
       (sites&&sites.length<=MAX_SITE_EVIDENCE?' 同批预检与检测 '+sites:''));
     if (this.evidence.length > 3) this.evidence.shift();
+    return sample?.fixed;
   }
   /** 普通稿先检查证据缺口，玩家传授的理论不调用任何审核模型。 */
   private submit(input:z.infer<typeof REQUEST>, signal?:AbortSignal, script?: Card['script']) {
@@ -544,9 +572,35 @@ export class TaskMemory {
       this.pending--;
     }
   }
+  /** 只审本档，等待实际写入结果。不会签发公共草稿或创建待人工裁定的候选。 */
+  private async saveNote(args:Record<string,unknown>,signal?:AbortSignal){
+    if(!this.canSaveNote || !this.summaryModel)return {ok:false,data:'未允许记录或无法确认当前档位'};
+    const model=this.summaryModel;
+    return this.queue.run(async()=>{
+      const usage=new OniUsage();
+      let text='本档记录未写入';
+      let decision;
+      try{
+        decision=await reviewSaveNote(args,this.shelf,{runtime:async()=>{
+          if(this.savedAttempts>=MAX_REPORTS)throw Error('本轮本档审核次数已用完');
+          this.savedAttempts++;
+          return this.runtime();
+        },usage,model,signal,
+          current:s=>this.current(s),prompt:this.prompt,requested:requestsKnowledge(saveRequestText(this.prompt)),mapRead:!!this.mapSample,
+          evidence:args.kind==='map' && this.mapSample ? [...this.evidence,this.mapSample.text] : [...this.evidence]});
+        text=decision.ok ? '本档已记录「'+decision.data.entry.title+'」' : '本档未收录。'+decision.data.reason;
+        return decision;
+      }finally{
+        await this.log({kind:'librarian',layer:'save',text,decision,usage:usage.snapshot()});
+        this.notify('图书馆管理员 · '+text);
+      }
+    });
+  }
+
   /** 模型仅能使用列明的本地入口。 */
   async invoke(method: string, args: Record<string, unknown>, signal?:AbortSignal) {
     try {
+      if (method === 'oni_save_note') return await this.saveNote(args,signal);
       if (method === 'oni_knowledge') {
         const { query, layer, dimensions } = SEARCH.parse(args);
         this.shelf.problem(query);
