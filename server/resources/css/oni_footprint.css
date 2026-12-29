@@ -1,0 +1,21 @@
+.sheet-fit label { display:grid; gap:4px; max-width:100%; }
+.sheet-fit summary { font-size:1rem; }
+.sheet-fit select { min-width:7em; max-width:100%; padding:6px; font:inherit; color:inherit; border:1px solid #b5c9c7; border-radius:6px; background:white; }
+.sheet-fit small { display:block; color:#516770; margin:.5em 0; }
+.sheet-fit .fit-results { max-height:min(54vh, 720px); overflow:auto; }
+.sheet-fit .fit-line {
+  display:grid; grid-template-columns:clamp(52px,15%,100px) minmax(0,1fr) auto;
+  gap:12px; align-items:center; padding:12px 4px; border-top:1px solid #ccdcda;
+  font-size:14px; font-variant-numeric:tabular-nums; line-height:1.5;
+}
+.sheet-fit .fit-line button { text-align:left; color:#116b59; background:transparent; text-decoration:underline; text-underline-offset:3px; padding:2px 0; border:none; min-height:0; font:inherit; font-weight:650; cursor:pointer; }
+.sheet-fit .fit-line svg { display:block; width:100%; height:72px; }
+.sheet-fit .fit-line strong { color:#196951; }
+.sheet-fit .fit-line .short { color:#9f4117; }
+.sheet-fit .fit-line small { margin:2px 0; }
+@media (max-width:540px) {
+  .sheet-fit .fit-line { grid-template-columns:54px minmax(0,1fr); gap:4px 12px; }
+  .sheet-fit .fit-line div { grid-row:span 2; }
+  .sheet-fit .fit-line svg { height:48px; }
+  .sheet-fit .fit-line strong { font-size:13px; text-align:center; }
+}

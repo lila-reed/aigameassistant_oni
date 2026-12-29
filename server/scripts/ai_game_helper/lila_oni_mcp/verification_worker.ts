@@ -1,5 +1,5 @@
 import type { OniMemoryStore, VerificationRow } from './sqlite/oni_memory_store.js';
-import { MemoryShelf, type Scope, type SharedLibrary } from './memory_store.js';
+import { MemoryShelf, type Scope, type PublishedDocuments } from './memory_store.js';
 import { fingerprint, readCheck, sameConditions, saveCheck } from './verification.js';
 import { evaluateProbe, probeQuery, settings, PLAN } from './verification_rules.js';
 import type { OniTransport } from './transport.js';
@@ -15,7 +15,7 @@ export class VerificationWorker {
   private active?: Promise<void>;
   constructor(
     private readonly db: OniMemoryStore,
-    private readonly library: SharedLibrary,
+    private readonly library: PublishedDocuments,
     private readonly game: Game,
   ) {}
   /** 同一时间只执行一批。 */

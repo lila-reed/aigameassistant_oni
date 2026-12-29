@@ -16,6 +16,8 @@ namespace Lila.OniMcp
         private static readonly Dictionary<string, Counter> Counters = new Dictionary<string, Counter>(StringComparer.Ordinal);
         private static readonly Dictionary<int, WeakReference<Vent>> KnownVents = new Dictionary<int, WeakReference<Vent>>();
         private static bool installed;
+        private const string ValveOutput = "meter_valve_transfer";
+        private static bool valveMeter, valveFault;
         private static string installError;
         private static string hookError;
         private static string generation = Guid.NewGuid().ToString("N");
@@ -76,6 +78,7 @@ namespace Lila.OniMcp
                 owner.Patch(oilRelease,
                     prefix: new HarmonyMethod(AccessTools.Method(typeof(ConduitMeter), nameof(OilReleasePrefix))),
                     postfix: new HarmonyMethod(AccessTools.Method(typeof(ConduitMeter), nameof(OilReleasePostfix))));
+                valveMeter = InstallValveMeter(owner);
                 installed = true;
                 installError = null;
                 hookError = null;
@@ -95,6 +98,7 @@ namespace Lila.OniMcp
         internal static void Reset(string reason = "manual-reset")
         {
             Counters.Clear();
+            valveFault = false;
             hookError = null;
             if (reason == "unload") KnownVents.Clear();
             foreach (KeyValuePair<int, WeakReference<Vent>> pair in KnownVents.ToArray())
@@ -138,6 +142,7 @@ namespace Lila.OniMcp
             var rows = new JArray();
             foreach (Counter meter in Counters.Values
                 .Where(item => (!world.HasValue || item.world == world.Value) && (!buildingId.HasValue || item.id == buildingId.Value))
+                .Where(item => item.output != ValveOutput || (valveMeter && !valveFault))
                 .Where(item => IsVisible(item.world, item.x, item.y))
                 .OrderBy(item => item.world).ThenBy(item => item.id).ThenBy(item => item.output, StringComparer.Ordinal).ThenBy(item => item.element, StringComparer.Ordinal))
             {
@@ -166,14 +171,56 @@ namespace Lila.OniMcp
             return new JObject
             {
                 ["installed"] = true,
+                ["meterValveTransferAvailable"] = valveMeter && !valveFault,
                 ["generation"] = generation,
                 ["generationReason"] = generationReason,
                 ["session"] = Mod.Bridge?.identity.Session,
                 ["timeSeconds"] = now,
                 ["scope"] = "RAM since ConduitMeter.Reset; visible source cells only; counters are not saved",
-                ["measurement"] = "Vent.UpdateVentedMass reports native emitted mass; ConduitFlow.AddElement result reports mass actually accepted by an output conduit; OilWellCap.ReleaseGasPressure reports native gas mass removed and emitted when at least 0.001 kg",
+                ["measurement"] = "Vent.UpdateVentedMass reports native emitted mass; ConduitFlow.AddElement result reports mass actually accepted by an output conduit; OilWellCap.ReleaseGasPressure reports native gas mass removed and emitted when at least 0.001 kg. Meter valve transfers (when available) are a separate cross-section. Never add them to upstream or downstream totals",
                 ["counters"] = rows
             };
+        }
+
+        // 计量阀是中途截面。若版本改变了可选回调，应保留已有排口和泵的读数。
+        private static bool InstallValveMeter(Harmony owner)
+        {
+            try
+            {
+                MethodInfo transfer = AccessTools.Method(typeof(LimitValve), "OnMassTransfer", new[] {
+                    typeof(SimHashes), typeof(float), typeof(float), typeof(byte), typeof(int), typeof(Pickupable)
+                });
+                if (transfer == null || transfer.ReturnType != typeof(void)) return false;
+                owner.Patch(transfer, postfix: new HarmonyMethod(AccessTools.Method(typeof(ConduitMeter), nameof(ValvePostfix))));
+                return true;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("[Lila.OniMcp] Meter valve observation unavailable: " + error.Message);
+                return false;
+            }
+        }
+
+        private static void ValvePostfix(LimitValve __instance, SimHashes __0, float __1)
+        {
+            if (!valveMeter || valveFault || !FinitePositive(__1)) return;
+            try
+            {
+                int id = BuildingId(__instance);
+                if (id <= 0) return;
+                var building = __instance.GetComponent<Building>();
+                if (building == null) return;
+                int cell = building.GetCell();
+                if (!Grid.IsValidCell(cell) || !Grid.IsWorldValidCell(cell) || !Grid.IsVisible(cell)) return;
+                Grid.CellToXY(cell, out int x, out int y);
+                Record(id, Grid.WorldIdx[cell], x, y, Prefab(__instance), ValveOutput,
+                    __instance.conduitType.ToString().ToLowerInvariant(), __0.ToString(), __1, null, null);
+            }
+            catch (Exception error)
+            {
+                valveFault = true;
+                Debug.LogWarning("[Lila.OniMcp] Incomplete meter valve observations: " + error.Message);
+            }
         }
 
         /// <summary>在 ConduitDispenser 原生派发期间标记来源，不遍历地图或容器。</summary>

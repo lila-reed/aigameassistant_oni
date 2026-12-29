@@ -140,7 +140,7 @@ namespace Lila.OniMcp
 
             KAnimGraphTileVisualizer visualizer = gameObject.GetComponent<KAnimGraphTileVisualizer>();
             if (visualizer != null) record["connections"] = (int)visualizer.Connections;
-            record["ports"] = Ports(building);
+            record["ports"] = Ports(building.Def, gameObject, building.Orientation);
             JObject settings = Settings(gameObject);
             if (settings.HasValues) record["settings"] = settings;
 
@@ -149,39 +149,38 @@ namespace Lila.OniMcp
             return record;
         }
 
-        /// <summary>列出建筑定义提供的电力、管线和逻辑端口相对偏移。</summary>
-        private static JArray Ports(Building building)
+        /// <summary>按建筑定义、原生完整态组件和指定朝向查询电力、管线与逻辑端口；不修改定义或实例。</summary>
+        internal static JArray Ports(BuildingDef def, GameObject portSource, Orientation orientation)
         {
+            if (def == null) throw new ArgumentNullException(nameof(def));
             var ports = new JArray();
-            GameObject gameObject = building.gameObject;
-            if (building.Def.RequiresPowerInput)
-                AddPort(ports, building.Def.PowerInputOffset, building.Orientation, "power", "input");
-            if (building.Def.RequiresPowerOutput)
-                AddPort(ports, building.Def.PowerOutputOffset, building.Orientation, "power", "output");
-            if (building.Def.InputConduitType != ConduitType.None)
-                AddPort(ports, building.Def.UtilityInputOffset, building.Orientation, building.Def.InputConduitType.ToString(), "input");
-            if (building.Def.OutputConduitType != ConduitType.None)
-                AddPort(ports, building.Def.UtilityOutputOffset, building.Orientation, building.Def.OutputConduitType.ToString(), "output");
+            if (def.RequiresPowerInput)
+                AddPort(ports, def.PowerInputOffset, orientation, "power", "input");
+            if (def.RequiresPowerOutput)
+                AddPort(ports, def.PowerOutputOffset, orientation, "power", "output");
+            if (def.InputConduitType != ConduitType.None)
+                AddPort(ports, def.UtilityInputOffset, orientation, def.InputConduitType.ToString(), "input");
+            if (def.OutputConduitType != ConduitType.None)
+                AddPort(ports, def.UtilityOutputOffset, orientation, def.OutputConduitType.ToString(), "output");
 
             // 过滤器等设备的第二个出口与常规出口不能合并。
-            var inputs=gameObject.GetComponents<ISecondaryInput>();
-            var outputs=gameObject.GetComponents<ISecondaryOutput>();
+            var inputs=portSource == null ? Array.Empty<ISecondaryInput>() : portSource.GetComponents<ISecondaryInput>();
+            var outputs=portSource == null ? Array.Empty<ISecondaryOutput>() : portSource.GetComponents<ISecondaryOutput>();
             for (var medium=ConduitType.Gas; medium<ConduitType.MAX; medium++)
             {
                 foreach (var input in inputs)
                     if (input.HasSecondaryConduitType(medium))
-                        AddPort(ports,input.GetSecondaryConduitOffset(medium),building.Orientation,medium.ToString(),"secondaryInput");
+                        AddPort(ports,input.GetSecondaryConduitOffset(medium),orientation,medium.ToString(),"secondaryInput");
                 foreach (var output in outputs)
                     if (output.HasSecondaryConduitType(medium))
-                        AddPort(ports,output.GetSecondaryConduitOffset(medium),building.Orientation,medium.ToString(),"secondaryOutput");
+                        AddPort(ports,output.GetSecondaryConduitOffset(medium),orientation,medium.ToString(),"secondaryOutput");
             }
 
-            bool reliable;
-            CellOffset[][] logic = BuildOrientation.LogicPortOffsets(building.Def, out reliable);
+            CellOffset[][] logic = BuildOrientation.LogicPortOffsets(def, out _);
             string[] directions = { "input", "output", "control" };
             for (int group = 0; group < logic.Length; group++)
                 foreach (CellOffset offset in logic[group])
-                    AddPort(ports, offset, building.Orientation, "logic", directions[group]);
+                    AddPort(ports, offset, orientation, "logic", directions[group]);
             return ports;
         }
 
@@ -196,6 +195,8 @@ namespace Lila.OniMcp
         private static JObject Settings(GameObject gameObject)
         {
             var settings = new JObject();
+            var ice = gameObject.GetComponent<IceMachine>();
+            if (ice != null) settings["iceProduct"] = ice.GetSelectedOption().Name;
             Filterable filter = gameObject.GetComponent<Filterable>();
             if (filter != null)
                 settings["filterElement"] = filter.SelectedTag == GameTags.Void ? (JToken)JValue.CreateNull() : new JValue(filter.SelectedTag.Name);
@@ -212,11 +213,11 @@ namespace Lila.OniMcp
                 settings["thresholdKelvin"] = temperature.Threshold;
                 settings["activateAboveThreshold"] = temperature.ActivateAboveThreshold;
             }
-            BatterySmart battery = gameObject.GetComponent<BatterySmart>();
-            if (battery != null)
+            var range = DeviceSettings.PercentTarget(gameObject);
+            if (range != null)
             {
-                settings["activateAtOrBelowPercent"] = battery.DeactivateValue;
-                settings["deactivateAtOrAbovePercent"] = battery.ActivateValue;
+                settings["activateAtOrBelowPercent"] = range.DeactivateValue;
+                settings["deactivateAtOrAbovePercent"] = range.ActivateValue;
             }
             Prioritizable priority = gameObject.GetComponent<Prioritizable>();
             if (priority != null && priority.IsPrioritizable()) settings["priority"] = priority.GetMasterPriority().priority_value;
@@ -237,9 +238,7 @@ namespace Lila.OniMcp
             {
                 SolidConduitFlow solidFlow = Game.Instance == null ? null : Game.Instance.solidConduitFlow;
                 if (solidFlow == null || !solidFlow.HasConduit(cell)) return;
-                var solidContents = solidFlow.GetContents(cell);
-                Pickupable item = solidFlow.GetPickupable(solidContents.pickupableHandle);
-                PrimaryElement primary = item == null ? null : item.GetComponent<PrimaryElement>();
+                PrimaryElement primary = ReplayGame.SolidCargo(solidFlow, cell);
                 if (primary != null && primary.Mass > 0f)
                     record["contents"] = new JArray(new JObject { ["element"] = primary.ElementID.ToString(), ["massKg"] = primary.Mass, ["temperatureK"] = primary.Temperature });
                 return;

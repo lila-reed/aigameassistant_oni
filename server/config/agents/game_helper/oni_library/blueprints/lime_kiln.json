@@ -1,0 +1,48 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [11,6],
+  "notes": {
+    "title": "石灰与精炼碳备料台",
+    "function": "把炼钢的两种辅料并列备好，便于以实际短板调整工单。",
+    "construction": "地板先建，窑炉放热，远离热敏农场。仓库过滤和配方分开设，先验证操作路线。",
+    "startup": "每炉钢预留 10 kg 石灰、20 kg 精炼碳。先做最短缺的一批，读到成品净增再扩大单量。",
+    "remarks": "没有可用外壳或化石时先解决来源。未投产前不要让不可用的长期订单阻塞其他精炼工作。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":1,"prefab":"StorageLocker","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[0,1]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":1,"prefab":"RockCrusher","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[2,2],[-1,3],[0,3],[1,3],[2,3]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":8,"y":1,"prefab":"Kiln","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[1,0],[0,1],[1,1]],"ports":[{"x":0,"y":1,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"wire","x":0,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":1,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":2,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":3,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":1,"y":1,"note":"按现场可用材料选择蛋壳、蟹壳或化石。别把繁育区的活蛋当蛋壳。"},
+    {"number":2,"x":4,"y":1,"note":"左下接电，碎石机排定量石灰配方，按源材料的实际产率换算次数。"},
+    {"number":3,"x":8,"y":1,"note":"窑炉检查煤炭等原料，设精炼碳有限订单。高温成品留在工业区。"}
+  ]
+}

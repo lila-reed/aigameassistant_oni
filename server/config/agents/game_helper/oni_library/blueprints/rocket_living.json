@@ -1,0 +1,51 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [9,7],
+  "notes": {
+    "title": "太空员舱单人短航生活层",
+    "function": "适用于眼冒金星的 10×8 太空员舱，留出单人驾驶、床位、存粮、就餐与短途如厕位置。",
+    "construction": "先对齐真实舱门、固定舱壁和原生管口。按舱位调整底排与梯子，先建下层再铺透气上层。不得用在 28 格单太空员前锥。",
+    "startup": "先在舱内补建火箭控制台。分配人员并装足水、泥土、食物、机上氧源和应急物资。断开地面补给，检查舱内压力、两层通行、排气和返程储备。",
+    "remarks": "舱外货物不会自动变成舱内口粮。未包含火箭控制台、持续氧源、除碳、辐射防护、动力或目的地设备。需要先在停泊状态独立运行验证。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":4,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":5,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":6,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Outhouse","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":1,"prefab":"WashBasin","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"Bed","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"RationBox","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"DiningTable","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":6,"prefab":"GasVent","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Gas","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"pipe","x":8,"y":6,"prefab":"GasConduit","orientation":"Neutral","layer":"GasConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1},
+    {"kind":"pipe","x":7,"y":6,"prefab":"GasConduit","orientation":"Neutral","layer":"GasConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2}
+  ],
+  "markers": [
+    {"number":1,"x":8,"y":1,"note":"在 10×8 内按原生舱门改走道。若底面与舱壁重叠则删本图底排，复核梯子与入口。"},
+    {"number":2,"x":5,"y":1,"note":"预留 2×2 火箭控制台位置。只在已安装的真实太空员舱内另建控制台，地面测试必须留空。"},
+    {"number":3,"x":2,"y":1,"note":"去厕所向左，离开向右。洗手盆改为向右，预装清水。土厕需泥土和清理，短航也要看剩余使用次数。"},
+    {"number":4,"x":3,"y":5,"note":"逐人分配床与餐桌，口粮箱实际装入在航程内不会变质的食物。"},
+    {"number":5,"x":8,"y":6,"note":"氧气接入点。地面供氧只能预充。飞行中接独立氧气储备，另在低处加二氧化碳处理。"}
+  ]
+}

@@ -35,6 +35,14 @@ namespace Lila.OniMcp
                 ReplayGame.Init(folder);
                 ProductionMeter.Install(harmony);
                 ConduitMeter.Install(harmony);
+                PipeMeter.Install();
+                RailMeter.Install();
+                DropletMeter.Install();
+                SteamMeter.Install();
+                EnergyMeter.Install();
+                ShearMeter.Install();
+                CoralMeter.Install();
+                TimerObserver.Install();
                 CropMeter.Install(harmony);
                 Application.runInBackground = true;
                 server.load.focused = Application.isFocused;
@@ -264,6 +272,7 @@ namespace Lila.OniMcp
                     }
                     if (server.load.Phase == "playing" && clock != null && speed != null)
                     {
+                        GameApi.ObserveClock(clock.GetTimeAsDouble());
                         if (server.bridge.replay.log.Session == null) ReplayGame.Tick();
                         if (RollbackGame.Tick()) return;
                         SampleIncidents(server.bridge);
@@ -428,6 +437,14 @@ namespace Lila.OniMcp
                 SandboxCommands.Reset();
                 ProductionMeter.Reset();
                 ConduitMeter.Reset("unload");
+                PipeMeter.Reset();
+                RailMeter.Reset();
+                DropletMeter.Reset();
+                SteamMeter.Reset();
+                EnergyMeter.Reset();
+                ShearMeter.Reset();
+                CoralMeter.Reset();
+                TimerObserver.Reset();
                 CropMeter.Reset("unload");
                 RollbackGame.Clear();
                 ChatWindow.Reset();

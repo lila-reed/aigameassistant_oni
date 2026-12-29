@@ -1,0 +1,52 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [10,6],
+  "notes": {
+    "title": "海梳蕨倒挂种植池",
+    "function": "史前行星包。六株海梳蕨悬于可检修的水槽内。池体用通用建筑。",
+    "construction": "先筑池、留岸边和上下水路径，再装六格翻转土培砖。备好供肥和水下收获条件，缓慢加液。",
+    "startup": "确认向下的两格浸没且温度合适。每株普通驯化约五周期收 50 kg 海梳蕨叶。先种两株核算污染土配送。",
+    "remarks": "池壁的墙壁种植箱不能代替倒挂位置。叶片在帕库饲料、植物润滑油与其他用途之间按实际产量分配。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":4,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":4,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":4,"prefab":"FarmTile","orientation":"FlipV","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":4,"prefab":"FarmTile","orientation":"FlipV","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":4,"prefab":"FarmTile","orientation":"FlipV","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":4,"prefab":"FarmTile","orientation":"FlipV","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":4,"prefab":"FarmTile","orientation":"FlipV","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":4,"prefab":"FarmTile","orientation":"FlipV","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":5,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":2,"y":4,"note":"倒挂土培砖种海梳蕨，上方另留站立净空供肥。每株约耗污染土 10 kg/周期。"},
+    {"number":2,"x":5,"y":2,"note":"先检查各格浸没及水压，观察污染土被正常接收。下侧留足生长空间。"},
+    {"number":3,"x":8,"y":5,"note":"靠右上岸取货。先测单程时间和呼吸。若开口溢出，用独立泵处理过量液体。"}
+  ]
+}

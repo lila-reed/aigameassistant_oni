@@ -6,6 +6,7 @@ export const ONI_API = Object.freeze({
   library: '/library',
   documents: '/documents',
   tools: '/tools',
+  team: '/team',
   speech: '/speech',
   audio: '/audio',
   state: '/state',

@@ -1,0 +1,47 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [8,4],
+  "notes": {
+    "title": "脱盐器与净水器直连",
+    "function": "八格宽的混水处理段。含盐水先脱盐，清水和污染水穿过脱盐器。净水器只处理污染水，清水继续直通。",
+    "construction": "脱盐器绿口 (1,1) 直接接净水器白口 (4,3)，中间不用筛选器。脱盐器自身白口 (0,1) 与绿口 (1,1) 之间留断口，防止来液绕过脱盐器。左下进液、左端接电、右侧出水。图中含地板，需另接泵和储水设施，留出供砂、清盐和散热空间。",
+    "startup": "确认仅有适用水类，先预热易结冰的来水，备好过滤介质和清盐工位。先试清水，再试污染水与含盐水，逐批检查库存、出液和病菌。",
+    "remarks": "两机同时加工合计 600 W。清水直通时两机不计加工电耗，仍需保持供电可用。稳定单一水源可省去不需要的机器。要保留污染水供灌溉或分开存放时再分流。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":1,"prefab":"Desalinator","orientation":"Neutral","layer":"Building","materials":["GoldAmalgam"],"footprint":[[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[2,2]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":-1,"y":0,"medium":"Liquid","direction":"input"},{"x":0,"y":0,"medium":"Liquid","direction":"output"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":5,"y":1,"prefab":"WaterPurifier","orientation":"Neutral","layer":"Building","materials":["GoldAmalgam"],"footprint":[[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[2,2]],"ports":[{"x":2,"y":0,"medium":"power","direction":"input"},{"x":-1,"y":2,"medium":"Liquid","direction":"input"},{"x":2,"y":2,"medium":"Liquid","direction":"output"},{"x":-1,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"pipe","x":0,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4},
+    {"kind":"pipe","x":0,"y":1,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"pipe","x":1,"y":1,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":2,"y":1,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":1,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":4,"y":1,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":5},
+    {"kind":"pipe","x":4,"y":2,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"pipe","x":4,"y":3,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"pipe","x":7,"y":3,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"pipe","x":7,"y":2,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4},
+    {"kind":"wire","x":0,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":1,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":2,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":3,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":6,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":7,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":0,"note":"只接清水、污染水、盐水、浓盐水和已启用水生包时的污染浓盐水。其他液体先截走。"},
+    {"number":2,"x":1,"y":1,"note":"左机下方相邻的白口和绿口不连。留人清盐，监测机温。清水或污染水从这里直通。"},
+    {"number":3,"x":4,"y":3,"note":"从脱盐器出口直接接净水器白口。留过滤介质和污染土的搬运路径，避免断砂拖住整线。"},
+    {"number":4,"x":7,"y":2,"note":"统一出水，向右续接。净水不等于除菌，检查元素、温度和病菌后再分配。"}
+  ]
+}

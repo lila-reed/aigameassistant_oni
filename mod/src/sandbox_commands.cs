@@ -12,6 +12,8 @@ namespace Lila.OniMcp
     {
         private const int MAX_CELLS = 256;
         private const float DEFAULT_K = 293.15f;
+        // JSON 小数先按 double 校验。0.001f 略大于 0.001，直接提升精度会误拒恰好 1 克。
+        private const double MIN_MASS = 0.001;
         private const float MAX_MASS = 100000f;
         private const string RECT = "world,x,y[,width,height] bottom left, max 256 cells";
         private const string PAINT = " element,massKg[,temperatureK,disease,diseaseCount,backwall]";
@@ -28,8 +30,10 @@ namespace Lila.OniMcp
             actions["sandbox_sprinkle"] = RECT + PAINT + ",density (0..1),seed (integer)";
             actions["sandbox_heat"] = RECT + " exactly one of temperatureK / deltaK";
             actions["sandbox_clear"] = RECT + " clear floor entities, preserve duplicants";
-            actions["sandbox_destroy"] = RECT + " erase cell and objects, preserve duplicants";
+            actions["sandbox_destroy"] = RECT + " erase matter, objects and natural backwall; can expose space. For a single building use sandbox_remove; recheck cells(backwall:true).";
             actions["sandbox_reveal"] = RECT + " reveal fog";
+            actions["sandbox_unentomb_geyser"] = "session,world,x,y,id native Dig of a visible geyser footprint, may release heat and fluid";
+            actions["sandbox_apply_valve_flow"] = "session,world,x,y,id,flowKgPerSecond: apply an already selected flow to a visible manual gas or liquid valve while paused";
             actions["sandbox_debris"] = "world,x,y,element (solid),massKg[,temperatureK]";
             actions["sandbox_story"] = "world,x,y,storyId,allowSimulation=true. Native template temporarily resumes simulation.";
             SandboxBuild.Describe(actions);
@@ -82,7 +86,7 @@ namespace Lila.OniMcp
         }
 
         /// <summary>严格的有限实数，禁止浮点溢出、NaN 和字符串转换。</summary>
-        private static float Number(JObject a, string key, float min, float max, float? fallback = null)
+        private static float Number(JObject a, string key, double min, double max, float? fallback = null)
         {
             var v = a[key];
             if (v == null && fallback.HasValue) return fallback.Value;
@@ -141,6 +145,8 @@ namespace Lila.OniMcp
         internal static JObject Execute(string action, JObject args)
         {
             if (!Enabled || !SpeedControlScreen.Instance.IsPaused) throw new InvalidOperationException("Requires sandbox-enabled save and pause");
+            if ((action=="sandbox_unentomb_geyser" || action=="sandbox_apply_valve_flow") && args["session"]==null)
+                throw new ArgumentException("Expected sandbox session");
             if (args["session"] != null)
             {
                 if (Text(args,"session") != Session) throw new InvalidOperationException("Sandbox session changed");
@@ -153,12 +159,14 @@ namespace Lila.OniMcp
                 case "sandbox_build": case "sandbox_remove": case "sandbox_connect":
                     return SandboxBuild.Execute(action,args,start);
                 case "sandbox_story": return Story(args,start);
+                case "sandbox_unentomb_geyser": return UnentombGeyser(args,start);
+                case "sandbox_apply_valve_flow": return ApplyValveFlow(args,start);
                 case "sandbox_debris":
                     Only(args,"world","x","y","element","massKg","temperatureK");
                     var element = Material(args);
                     if (!element.IsSolid || Grid.Solid[start]) throw new ArgumentException("Expected loose solid at open cell");
                     var debris = element.substance.SpawnResource(Grid.CellToPosCCC(start,Grid.SceneLayer.Ore),
-                        Number(args,"massKg",0.001f,MAX_MASS), Number(args,"temperatureK",1,9999,DEFAULT_K),byte.MaxValue,0,true);
+                        Number(args,"massKg",MIN_MASS,MAX_MASS), Number(args,"temperatureK",1,9999,DEFAULT_K),byte.MaxValue,0,true);
                     if (debris == null) throw new InvalidOperationException("Resource unavailable");
                     return JObject.FromObject(new { cell=start, id=debris.GetComponent<KPrefabID>().InstanceID, element=element.id.ToString() });
                 case "sandbox_clear": case "sandbox_destroy": case "sandbox_reveal":
@@ -196,6 +204,57 @@ namespace Lila.OniMcp
             return JObject.FromObject(new { accepted, cell=start });
         }
 
+        /// <summary>只将已经设置的普通阀目标应用到原生流量，不修改目标或自动阀。</summary>
+        private static JObject ApplyValveFlow(JObject args, int start)
+        {
+            Only(args,"world","x","y","id","flowKgPerSecond");
+            if (GameApi.PauseLocked(SpeedControlScreen.Instance)) throw new InvalidOperationException("Pause is locked");
+            int id = Int(args,"id",1,int.MaxValue);
+            var obj = Grid.Objects[start,(int)ObjectLayer.Building];
+            var building = obj == null ? null : obj.GetComponent<Building>();
+            var valve = obj == null ? null : obj.GetComponent<Valve>();
+            var valveBase = obj == null ? null : obj.GetComponent<ValveBase>();
+            string prefab = building?.Def?.PrefabID;
+            if (building == null || valve == null || valveBase == null || Grid.PosToCell(building)!=start ||
+                obj.GetComponent<KPrefabID>()?.InstanceID!=id ||
+                !((prefab=="GasValve" && valveBase.conduitType==ConduitType.Gas) ||
+                  (prefab=="LiquidValve" && valveBase.conduitType==ConduitType.Liquid)))
+                throw new ArgumentException("Expected matching manual gas or liquid valve id and origin");
+            return SandboxValveFlow.Apply(Number(args,"flowKgPerSecond",0,valve.MaxFlow),valve.MaxFlow,
+                () => valve.DesiredFlow, () => valveBase.CurrentFlow, () => valve.UpdateFlow(), id);
+        }
+
+        /// <summary>只调用原生露出操作。喷口本体、底座和周围未占用的岩层不参与擦除。</summary>
+        private static JObject UnentombGeyser(JObject args, int start)
+        {
+            Only(args,"world","x","y","id");
+            if (GameApi.PauseLocked(SpeedControlScreen.Instance)) throw new InvalidOperationException("Pause is locked");
+            int id = Int(args,"id",1,int.MaxValue);
+            var obj = Grid.Objects[start,(int)ObjectLayer.Building];
+            var geyser = obj == null ? null : obj.GetComponent<Geyser>();
+            if (geyser == null || Grid.PosToCell(geyser)!=start || obj.GetComponent<KPrefabID>()?.InstanceID!=id)
+                throw new ArgumentException("Expected matching geyser id and origin");
+            var offsets = obj.GetComponent<OccupyArea>()?.OccupiedCellsOffsets;
+            if (offsets == null || offsets.Length==0 || offsets.Length>MAX_CELLS)
+                throw new InvalidOperationException("Unknown geyser footprint");
+            var solids = new List<int>();
+            foreach (var offset in offsets)
+            {
+                int cell = Grid.OffsetCell(start,offset);
+                Validate(cell,false);
+                var building = Grid.Objects[cell,(int)ObjectLayer.Building];
+                if (Grid.Foundation[cell] || (building!=null && building!=obj))
+                    throw new ArgumentException("Occupied geyser footprint");
+                if (Grid.Solid[cell]) solids.Add(cell);
+            }
+            if (solids.Count>0)
+            {
+                Protect(solids,true);
+                geyser.Unentomb();
+            }
+            return JObject.FromObject(new { id, cell=start, accepted=solids.Count, requestedCells=solids });
+        }
+
         /// <summary>避免误删打印舱、掩埋复制人或直接覆盖已有建筑。</summary>
         private static void Protect(List<int> cells, bool destroy)
         {
@@ -223,7 +282,7 @@ namespace Lila.OniMcp
             bool wall = (bool?)args["backwall"] ?? false;
             var element = Material(args);
             bool vacuum = element.id==SimHashes.Vacuum;
-            float kg = vacuum ? Number(args,"massKg",0,0,0) : Number(args,"massKg",0.001f,MAX_MASS);
+            float kg = vacuum ? Number(args,"massKg",0,0,0) : Number(args,"massKg",MIN_MASS,MAX_MASS);
             float k = Number(args,"temperatureK",1,9999,DEFAULT_K);
             int count = Int(args,"diseaseCount",0,100000000,0);
             byte index = byte.MaxValue;

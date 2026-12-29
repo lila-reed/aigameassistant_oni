@@ -1,0 +1,52 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [14,7],
+  "notes": {
+    "title": "帕库鱼浅池与投喂平台",
+    "function": "两层水深、十二格宽的帕库鱼繁育起步池，留出可从甲板补给的投喂、放生与移取位置。",
+    "construction": "筑池后再灌水，先试水温和水深。两端均可接外部走道，网孔甲板会透液透气，密封基地另做高沿和隔离。",
+    "startup": "给喂鱼器选可持续的饲料，确认供料与取食均发生。先移入一对，按实测水域、拥挤及存粮增减，不把全部种子列为饲料。",
+    "remarks": "按现场种类查空间需求。产蛋移出与鱼苗回补留独立通路。冰冷、过热和池中混入别的液体都可能使有效水域变化。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":12,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":13,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":13,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":13,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":13,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":3,"prefab":"FishDeliveryPoint","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1],[0,2]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":3,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":3,"prefab":"FishFeeder","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1],[0,2]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":3,"prefab":"FishPickUp","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1],[0,2]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":10,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":12,"y":3,"prefab":"MeshTile","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":2,"y":3,"note":"放生点设鱼种和数量，确认能把鱼送入下方连通液体。"},
+    {"number":2,"x":5,"y":3,"note":"补给面在甲板，取食点在下方两格。确认鱼实际能到，不在这个位置加隔断。"},
+    {"number":3,"x":9,"y":3,"note":"移取点设移出上限，配另一个接收池，错开两个阈值。"},
+    {"number":4,"x":11,"y":1,"note":"水体目标 12×2 格，灌水时实查水深与连通。网孔上方不宜成为洪水漫流通道。"},
+    {"number":5,"x":7,"y":6,"note":"投喂和移出路线从上方接入，先试搬一份饲料到甲板，确认工人无需下水。"}
+  ]
+}

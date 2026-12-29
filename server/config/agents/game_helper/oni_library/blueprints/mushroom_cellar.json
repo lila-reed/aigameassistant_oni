@@ -1,0 +1,53 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [12,6],
+  "notes": {
+    "title": "二氧化碳下沉式夜幕菇窖",
+    "function": "高入口保留下层二氧化碳，给八株夜幕菇预留无光区。",
+    "construction": "先围出低洼区，接好梯子和外部通道。稳定二氧化碳，不把整间接到生活区的直通风道。",
+    "startup": "确认 5–35°C、黑暗且二氧化碳覆盖作物，放种并检查菌泥配送和成熟收割。",
+    "remarks": "菌泥可能释放带菌污染氧。不要在窖口放强光，照明泄漏、低压和送肥中断要分别排除。"
+  },
+  "items": [
+    {"kind":"building","x":2,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":4,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"Door","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":1,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":3,"note":"左侧高入口需接上层走道。避开灯、打印舱和发光虫，检查实际光照。"},
+    {"number":2,"x":1,"y":1,"note":"下层空气不能呼吸。限制工时，确保人员能上梯回到氧区。"},
+    {"number":3,"x":6,"y":0,"note":"种夜幕菇，八株满载每周期约用 32 kg 菌泥。菌泥另放可控仓储。"}
+  ]
+}

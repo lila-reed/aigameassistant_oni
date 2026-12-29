@@ -1,0 +1,37 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [
+    8,
+    2
+  ],
+  "notes": {
+    "title": "八列农砖贴根回折管",
+    "function": "8×2 独立管段，用原有两层管线空间给一排农砖与根部换热。可加在狐鹿栏七株下方，也可按实际排长调整。",
+    "construction": "对准 flox_stable 的 (9,0) 放左下角。该行液管层须空，先核对覆盖和相邻管。外接有流向的冷热源，不能直接塞进已有灌溉线。",
+    "startup": "狐鹿栏可用乙醇从约 −22°C 试车。先让砖和根部都降到刺壳果适温且留余量，确认回水连续再种。冰点与控温余量按本地工质复核。",
+    "remarks": "实测时还有上方两排管，回折段单独承担的热负荷未标定。并排扩建先核进回温差与流量，保留另一端检修位置。"
+  },
+  "items": [
+    {"kind":"pipe","x":0,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":1,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":4,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":5,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":6,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":7,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":9},
+    {"kind":"pipe","x":7,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":5},
+    {"kind":"pipe","x":6,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":5,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":4,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":1,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":0,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":1,"note":"入。上排贴近作物根部，从左端接入有动力的循环。保持足量冷媒和连续流向。"},
+    {"number":2,"x":7,"y":1,"note":"在这里折返。只连最右这一对上下管，其他七对上下不连。"},
+    {"number":3,"x":0,"y":0,"note":"出。下排穿过农用砖回左端。与其他管道交叉前另做桥接，核对无旁通和冻结。"}
+  ]
+}

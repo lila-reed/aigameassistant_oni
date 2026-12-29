@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Klei.AI;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -43,7 +44,21 @@ namespace Lila.OniMcp
             if (plot.Occupant != null) throw new InvalidOperationException("种植位置已有作物");
             if (seed.Direction != plot.Direction) throw new ArgumentException("种子方向与种植设施不匹配");
 
-            // CreateOrder 是游戏原生流程，会按种植箱过滤条件校验并向复制人请求库存种子。
+            // 设施按 CropSeed、WaterSeed、LargeSeed 等类别筛选种子。
+            KPrefabID seedPrefabId = seedPrefab.GetComponent<KPrefabID>();
+            IReadOnlyList<Tag> acceptedSeedCategories = plot.possibleDepositObjectTags;
+            if (seedPrefabId == null || acceptedSeedCategories == null ||
+                !acceptedSeedCategories.Any(category => seedPrefabId.HasTag(category)))
+            {
+                string accepted = acceptedSeedCategories == null || acceptedSeedCategories.Count == 0
+                    ? "无可用种子类别"
+                    : string.Join("、", acceptedSeedCategories.Select(category => category.Name));
+                throw new ArgumentException($"种子类别与种植设施不匹配。该设施的种子类别为 {accepted}");
+            }
+
+            // CreateOrder 直接登记搬运订单。先核对 DLC 和设施的附加条件，例如宽农砖的 LargeSeed 规则。
+            if (!plot.IsValidEntity(seedPrefab))
+                throw new ArgumentException("该设施拒绝这类种子。请核对当前 DLC、种子方向和种植设施条件。");
             if (plot.GetActiveRequest != null) throw new InvalidOperationException("Already ordered");
             Tag requestedSubspecies = Tag.Invalid;
             if (originalOnly && DlcManager.FeaturePlantMutationsEnabled())
@@ -113,6 +128,202 @@ namespace Lila.OniMcp
             return result;
         }
 
+        private static IEnumerable<(float kg, float kelvin)> StoredInputs(Storage storage, Tag tag)
+        {
+            foreach (var item in storage.items)
+            {
+                if (item == null || !item.HasTag(tag)) continue;
+                var element = item.GetComponent<PrimaryElement>();
+                if (element != null) yield return (element.Mass, element.Temperature);
+            }
+        }
+
+        private static class PlantAgeAccess
+        {
+            internal static readonly FieldInfo OldAge = typeof(Growing).GetField("oldAge",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+        }
+
+        /// <summary>只在可见且成熟时读取巨钳蚌的原生开壳条件。</summary>
+        private static JObject ReadClamHarvest(ClamHarvestable clam, Growing growing, bool visible)
+        {
+            bool? closedAndReady = null, grown = null;
+            if (visible)
+            {
+                try
+                {
+                    if (growing != null) grown = growing.IsGrown();
+                    if (grown == true) closedAndReady = clam.IsClosedAndReadyForHarvesting;
+                }
+                catch (Exception)
+                {
+                    // 未初始化时保留已读值，开壳条件保持未知。
+                }
+            }
+            return ClamHarvestSnapshot(grown, closedAndReady);
+        }
+
+        /// <summary>只读原生老化值。PercentOldAge 在停用时也返回零，不能据此判断开启状态。</summary>
+        private static JObject ReadPlantAge(GameObject occupant, Growing growing)
+        {
+            bool? standard = occupant.GetComponent<StandardCropPlant>() != null;
+            if (growing == null) return PlantAgeSnapshot(false, null, null, standard, null, null);
+            bool? ripe = null;
+            float? progress = null;
+            try
+            {
+                ripe = growing.IsGrown();
+                if (growing.shouldGrowOld && ripe == true && PlantAgeAccess.OldAge != null)
+                {
+                    var oldAge = PlantAgeAccess.OldAge.GetValue(growing) as AmountInstance;
+                    if (oldAge != null)
+                    {
+                        float max = oldAge.GetMax();
+                        if (max > 0 && !float.IsInfinity(max) && !float.IsNaN(max))
+                            progress = growing.PercentOldAge();
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // 未初始化或版本不兼容时保留未知，不中断其他农田读数。
+            }
+            return PlantAgeSnapshot(true, growing.shouldGrowOld, growing.maxAge, standard, ripe, progress);
+        }
+
+        /// <summary>把本地实际余量与原生灌溉状态分开。原生标记可能晚于库存变动。</summary>
+        private static void AddIrrigation(GameObject occupant, PlantablePlot plot, JObject result)
+        {
+            var monitor = occupant.GetSMI<IrrigationMonitor.Instance>();
+            var inputs = monitor?.def?.consumedElements;
+            if (inputs == null || inputs.Length == 0 || monitor.sm == null) return;
+            var storage = monitor.sm.resourceStorage.Get<Storage>(monitor);
+            var irrigation = new JObject { ["localStorage"] = storage != null && storage.gameObject == plot.gameObject };
+            result["irrigation"] = irrigation;
+            if (storage == null || storage.gameObject != plot.gameObject) return;
+            irrigation["hasCorrectLiquid"] = monitor.sm.hasCorrectLiquid.Get(monitor);
+            irrigation["hasIncorrectLiquid"] = monitor.sm.hasIncorrectLiquid.Get(monitor);
+            irrigation["enoughCorrectLiquidToRecover"] = monitor.sm.enoughCorrectLiquidToRecover.Get(monitor);
+
+            float? factor = occupant.GetAttributes()?.Get(Db.Get().PlantAttributes.FertilizerUsageMod)?.GetTotalValue();
+            var rows = new JArray();
+            foreach (var input in inputs)
+                rows.Add(IrrigationInput(input.tag.Name, input.massConsumptionRate, factor, StoredInputs(storage, input.tag)));
+            irrigation["inputs"] = rows;
+        }
+
+        /// <summary>读取种植设施本地储存的固体肥料，不把周围地面物料算作已供肥。</summary>
+        private static void AddFertilization(GameObject occupant, PlantablePlot plot, JObject result)
+        {
+            var monitor = occupant.GetSMI<FertilizationMonitor.Instance>();
+            var inputs = monitor?.def?.consumedElements;
+            if (inputs == null || inputs.Length == 0 || monitor.sm == null)
+            {
+                result["fertilization"] = FertilizationSnapshot(false, false, null, null);
+                return;
+            }
+
+            Storage storage = monitor.sm.fertilizerStorage.Get<Storage>(monitor);
+            bool localStorage = storage != null && storage.gameObject == plot.gameObject;
+            if (!localStorage)
+            {
+                result["fertilization"] = FertilizationSnapshot(true, false, null, null);
+                return;
+            }
+
+            // 该状态由游戏 FertilizationMonitor 更新，可能落后于当前库存；明示为原生状态。
+            bool nativeIsFertilized = monitor.sm.isFertilized.Get(monitor);
+            var rows = new List<JObject>();
+            ManualDeliveryKG[] deliveries = occupant.GetComponents<ManualDeliveryKG>();
+            foreach (var input in inputs)
+            {
+                int sameTagCount = 0, localCount = 0;
+                ManualDeliveryKG match = null;
+                foreach (var candidate in deliveries)
+                {
+                    if (candidate == null || candidate.RequestedItemTag != input.tag) continue;
+                    sameTagCount++;
+                    if (candidate.DebugStorage != storage) continue;
+                    localCount++;
+                    match = candidate;
+                }
+                string status = FertilizationDeliveryStatus(sameTagCount, localCount,
+                    inputs.Count(candidate => candidate.tag == input.tag));
+                JObject row = FertilizationInput(input.tag.Name, input.massConsumptionRate, StoredInputs(storage, input.tag));
+                if (status != "valid") match = null;
+                row["delivery"] = FertilizationDeliverySnapshot(status, match?.refillMass, match?.Capacity,
+                    match?.MinimumMass, match?.FillToMinimumMass, match?.FillToCapacity, match?.IsPaused,
+                    match == null ? (bool?)null : match.DebugFetchList != null);
+                rows.Add(row);
+            }
+            result["fertilization"] = FertilizationSnapshot(true, true, nativeIsFertilized, rows);
+        }
+
+        /// <summary>读取可见活株的缓存与独立的即时占格。原生压力重算会更新状态并可能触发事件。</summary>
+        private static void AddPlantAtmosphere(GameObject occupant, int world, JObject result)
+        {
+            var pressure = occupant.GetComponent<PressureVulnerable>();
+            if (pressure == null)
+            {
+                result["plantAtmosphere"] = new JObject {
+                    ["status"] = "missing", ["currentArea"] = PlantAreaSnapshot(null)
+                };
+                return;
+            }
+
+            var smi = pressure.smi;
+            bool initialized = smi != null && smi.sm != null;
+            result["plantAtmosphere"] = PlantAtmosphereSnapshot(
+                pressure.pressure_sensitive,
+                pressure.ExternalPressureState.ToString(), pressure.IsNormal, pressure.IsLethal,
+                initialized ? (bool?)smi.sm.safe_element.Get(smi) : null,
+                pressure.testAreaElementSafe, pressure.allCellsMustBeSafe,
+                pressure.pressureWarning_Low, pressure.pressureLethal_Low,
+                pressure.pressureWarning_High, pressure.pressureLethal_High,
+                pressure.currentAtmoElement?.id.ToString(),
+                initialized ? (float?)smi.sm.pressure.Get(smi) : null);
+            result["plantAtmosphere"]["currentArea"] = ReadPlantArea(pressure, world);
+        }
+
+        /// <summary>只读已旋转偏移缓存。不可见、跨世界或无法完整读取时不暴露任何格信息。</summary>
+        private static JObject ReadPlantArea(PressureVulnerable pressure, int world)
+        {
+            if (!Grid.IsInitialized() || Grid.WidthInCells <= 0 || Grid.HeightInCells <= 0 ||
+                (long)Grid.WidthInCells * Grid.HeightInCells != Grid.CellCount ||
+                Grid.Element == null || Grid.Element.Length < Grid.CellCount ||
+                Grid.WorldIdx == null || Grid.WorldIdx.Length < Grid.CellCount ||
+                Grid.Visible == null || Grid.Visible.Length < Grid.CellCount)
+                return PlantAreaSnapshot(null);
+
+            var area = pressure.GetComponent<OccupyArea>();
+            // OccupiedCellsOffsets 的 getter 会更新原生缓存，不能用于只读查询。
+            CellOffset[] offsets = area == null ? null : area._RotatedOccupiedCellsOffsets;
+            int origin = Grid.PosToCell(pressure);
+            if (offsets == null || offsets.Length == 0 || !Grid.IsWorldValidCell(origin) ||
+                Grid.WorldIdx[origin] != world || !Grid.IsVisible(origin))
+                return PlantAreaSnapshot(null);
+
+            Grid.CellToXY(origin, out int originX, out int originY);
+            var cells = new PlantAreaCell[offsets.Length];
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                CellOffset offset = offsets[i];
+                // OffsetCell 使用线性索引，必须先检查二维坐标以防左右边界回绕。
+                long x = (long)originX + offset.x, y = (long)originY + offset.y;
+                if (x < 0 || x >= Grid.WidthInCells || y < 0 || y >= Grid.HeightInCells)
+                    return PlantAreaSnapshot(null);
+                int cell = Grid.OffsetCell(origin, offset);
+                if (!Grid.IsWorldValidCell(cell) || Grid.WorldIdx[cell] != world || !Grid.IsVisible(cell))
+                    return PlantAreaSnapshot(null);
+                Element element = Grid.Element[cell];
+                if (element == null) return PlantAreaSnapshot(null);
+                bool solid = Grid.IsSolidCell(cell);
+                cells[i] = new PlantAreaCell((int)x, (int)y, element.id.ToString(), Grid.Mass[cell],
+                    Grid.Temperature[cell], solid, !solid && pressure.IsSafeElement(element));
+            }
+            return PlantAreaSnapshot(cells);
+        }
+
         /// <summary>读取指定格种植设施的种子订单、实际作物、生长与停滞状态。</summary>
         internal static JObject Read(JObject query)
         {
@@ -144,6 +355,7 @@ namespace Lila.OniMcp
                 result["grown"] = growing?.IsGrown();
                 result["growthPercent"] = growing == null ? (JToken)null : JToken.FromObject(growing.PercentGrown());
                 result["harvestProgress"] = growing == null ? (JToken)null : JToken.FromObject(growing.PercentOfCurrentHarvest());
+                result["age"] = ReadPlantAge(occupant, growing);
                 result["stalled"] = growing != null && growing.smi != null && growing.smi.IsInsideState(growing.smi.sm.stalled);
                 // 装饰植物没有 Growing。游戏实际按 WiltCondition 与装饰标签刷新房间。
                 var wilt = occupant.GetComponent<WiltCondition>();
@@ -178,6 +390,26 @@ namespace Lila.OniMcp
                 // 两个原生需求状态机都以植株 GameObject 的格子取环境值；先确认该格可见再读取当前值。
                 int plantCell = Grid.PosToCell(occupant);
                 bool plantCellVisible = Grid.IsWorldValidCell(plantCell) && Grid.WorldIdx[plantCell] == world && Grid.IsVisible(plantCell);
+                var clam = occupant.GetComponent<ClamHarvestable>();
+                if (clam != null) result["clamHarvest"] = ReadClamHarvest(clam, growing, plantCellVisible);
+                Dictionary<string, float?> careEffects = null;
+                Effects effects = plantCellVisible ? occupant.GetComponent<Effects>() : null;
+                if (effects != null)
+                {
+                    careEffects = new Dictionary<string, float?>();
+                    foreach (string id in CareEffectIds)
+                    {
+                        var effect = effects.Get(id);
+                        if (effect != null) careEffects[id] = effect.timeRemaining;
+                    }
+                }
+                result["careEffects"] = PlantCareSnapshot(careEffects);
+                if (plantCellVisible)
+                {
+                    AddIrrigation(occupant, plot, result);
+                    AddFertilization(occupant, plot, result);
+                    AddPlantAtmosphere(occupant, world, result);
+                }
                 IlluminationVulnerable illumination = occupant.GetComponent<IlluminationVulnerable>();
                 if (illumination == null)
                     result["lightRequirement"] = null;

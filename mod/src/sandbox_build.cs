@@ -12,7 +12,7 @@ namespace Lila.OniMcp
         /// <summary>描述支持的沙盒动作及其严格参数。</summary>
         internal static void Describe(JObject actions)
         {
-            actions["sandbox_build"] = "world,x,y,prefab[,materials]：在坐标处按指定建材（可省略，自动选首选材料）即时建造。验证完整占地和原生位置规则；不检查科技、库存或建造菜单解锁。";
+            actions["sandbox_build"] = "world,x,y,prefab[,materials,orientation]：按指定建材和朝向即时建造。省略时使用首选建材和 Neutral。朝向限该建筑 blueprint 返回的 permittedOrientations。按旋转后占地与原生位置规则检查，不检查科技、库存或建造菜单解锁。";
             actions["sandbox_connect"] = "world,x,y,layer,x2,y2,connected (boolean) 相邻的已建成管线格之间接通或断开。";
             actions["sandbox_remove"] = "world,x,y[,layer]：即时移除单个可拆建筑，不返还材料。";
         }
@@ -30,21 +30,28 @@ namespace Lila.OniMcp
         /// <summary>校验占地后直接创建完成态建筑，不消耗库存且不要求科技解锁。</summary>
         private static JObject Build(JObject args, int cell)
         {
-            Only(args, "world", "x", "y", "prefab", "materials");
+            Only(args, "world", "x", "y", "prefab", "materials", "orientation");
             string prefab = Text(args, "prefab");
             BuildingDef def = Assets.BuildingDefs.FirstOrDefault(b => b.PrefabID == prefab);
             if (def == null || !def.ShowInBuildMenu || def.Deprecated || !Game.IsCorrectDlcActiveForCurrentSave(def) || def.BuildingComplete == null)
                 throw new ArgumentException("Unknown or unavailable building prefab");
+            var facing = BuildOrientation.Parse(def, args["orientation"]);
             var pos = Grid.CellToPosCBC(cell, def.SceneLayer);
             GameObject preview = def.BuildingPreview == null ? null : GameUtil.KInstantiate(def.BuildingPreview, pos, Grid.SceneLayer.Ore);
             try
             {
-                if (preview != null) preview.SetActive(true);
+                if (preview != null)
+                {
+                    BuildOrientation.SetPreview(preview, def, facing);
+                    preview.SetActive(true);
+                }
                 string reason = "missing preview";
-                if (preview == null || !def.IsValidBuildLocation(preview, cell, Orientation.Neutral, false, out reason) ||
-                    !def.IsValidPlaceLocation(preview, cell, Orientation.Neutral, false, out reason, true))
+                if (!BuildingWorldCompatibility.IsCompatible(def, cell, out reason))
                     throw new InvalidOperationException("Building location rejected: " + reason);
-                foreach (CellOffset offset in def.PlacementOffsets)
+                if (preview == null || !def.IsValidBuildLocation(preview, cell, facing, false, out reason) ||
+                    !def.IsValidPlaceLocation(preview, cell, facing, false, out reason, true))
+                    throw new InvalidOperationException("Building location rejected: " + reason);
+                foreach (CellOffset offset in BuildOrientation.Rotate(def.PlacementOffsets, facing))
                 {
                     if (!Grid.IsCellOffsetValid(cell, offset)) throw new ArgumentException("Building footprint is outside the map");
                     int occupied = Grid.OffsetCell(cell, offset);
@@ -54,9 +61,9 @@ namespace Lila.OniMcp
                 Element primary = materials.Count == 0 ? null : ElementLoader.GetElement(materials[0]);
                 if (primary == null) throw new ArgumentException("Primary material must be an element");
                 float temp = Mathf.Min(def.Temperature, ElementLoader.GetMinMeltingPointAmongElements(materials) - 10f);
-                GameObject placed = def.Build(cell, Orientation.Neutral, null, materials, temp, playsound: true, timeBuilt: GameClock.Instance.GetTime());
+                GameObject placed = def.Build(cell, facing, null, materials, temp, playsound: true, timeBuilt: GameClock.Instance.GetTime());
                 if (placed == null) throw new InvalidOperationException("Game rejected construction");
-                return JObject.FromObject(new { prefab, cell, x = Grid.CellToXY(cell).x, y = Grid.CellToXY(cell).y, instant = true, materials = materials.Select(t => t.Name) });
+                return JObject.FromObject(new { prefab, cell, x = Grid.CellToXY(cell).x, y = Grid.CellToXY(cell).y, instant = true, orientation = facing.ToString(), materials = materials.Select(t => t.Name) });
             }
             finally { if (preview != null) Util.KDestroyGameObject(preview); }
         }
@@ -91,7 +98,7 @@ namespace Lila.OniMcp
         }
 
         /// <summary>允许原生工地和成品，排除预览对象。</summary>
-        private static bool Segment(KAnimGraphTileVisualizer visual) =>
+        internal static bool Segment(KAnimGraphTileVisualizer visual) =>
             visual != null && visual.ConnectionManager != null &&
             (visual.GetComponent<BuildingComplete>() != null || visual.GetComponent<BuildingUnderConstruction>() != null);
 

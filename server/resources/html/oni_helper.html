@@ -6,6 +6,7 @@
   <title>缺氧 · AI 游戏助手</title>
   <link rel="stylesheet" href="/css/oni_helper.css">
   <link rel="stylesheet" href="/css/oni_blueprint.css">
+  <link rel="stylesheet" href="/css/oni_footprint.css">
   <script type="module" src="/scripts/browser/oni_helper/oni_helper.js"></script>
 </head>
 <body>
@@ -54,8 +55,9 @@
     <p id="notice" role="status" hidden></p>
     <nav class="workspace-switch" aria-label="工作区">
       <button id="show-assistant" aria-pressed="true">助手工作台</button>
+      <a id="show-reference" href="/html/oni_reference.html" target="_blank" rel="noopener">图鉴与计算 <span aria-hidden="true">↗</span></a>
       <button id="show-documents" aria-pressed="false" aria-controls="documents">文档库</button>
-      <button id="show-library" aria-pressed="false">知识库 <span id="pending-reviews" hidden></span></button>
+      <button id="show-library" aria-pressed="false" aria-controls="library">审核与存档 <span id="pending-reviews" hidden></span></button>
       <button id="show-blueprint" aria-haspopup="dialog">蓝图查看器</button>
       <small>任务提交后可关闭页面，服务器会继续执行。</small>
     </nav>
@@ -77,12 +79,18 @@
           <button type="button" id="new-document" class="primary">新增文档</button>
         </div>
         <p class="document-path"><span>索引位置</span><code id="index-path"></code></p>
-        <small>助手按需检索标题、关键字和摘要，再选择要阅读的正文。图书馆管理员只能查阅。</small>
+        <small>查单点问题可筛选「短文」。点击正文中的引用查看细节，或从短文返回来源段落。自建文档可用 [标题](#文档ID) 引用其他资料。</small>
       </div>
       <p id="document-message" role="status" aria-live="polite"></p>
       <div class="shelves">
         <section class="panel document-browser" aria-label="文档目录">
-          <input id="document-query" type="search" placeholder="搜索标题、关键字或摘要" aria-label="搜索文档索引">
+          <div id="document-filters" role="group" aria-label="文档类型">
+            <button type="button" data-kind="all" aria-pressed="true">全部</button>
+            <button type="button" data-kind="short" aria-pressed="false">短文</button>
+            <button type="button" data-kind="book" aria-pressed="false">攻略</button>
+            <button type="button" data-kind="player" aria-pressed="false">玩家文档</button>
+          </div>
+          <input id="document-query" type="search" placeholder="搜索标题、关键词、摘要或编号" aria-label="搜索文档索引">
           <nav id="document-list" aria-label="索引记录"></nav>
         </section>
         <article class="panel" id="document-detail" tabindex="-1">
@@ -90,13 +98,17 @@
           <div id="document-preview" hidden>
             <div class="row">
               <h2 id="document-title"></h2>
+              <button type="button" class="text" id="manage-document" hidden>管理短文</button>
               <button type="button" class="text" id="edit-document">编辑</button>
               <button type="button" class="text warning" id="delete-document">删除</button>
             </div>
+            <div id="document-meta"><span id="document-kind"></span><code id="document-id"></code></div>
             <div id="document-keywords" class="suggestions"></div>
             <p id="document-summary"></p>
+            <nav class="suggestions" aria-label="配套蓝图" id="document-blueprints" hidden></nav>
             <p class="document-path"><span>文件位置</span><code id="document-path"></code></p>
-            <pre class="document-body" id="document-text"></pre>
+            <div class="document-body" id="document-text"></div>
+            <nav id="document-sources" class="suggestions" aria-label="来源章节" hidden></nav>
           </div>
           <form id="document-editor" hidden>
             <div class="row">
@@ -111,7 +123,8 @@
             <label for="doc-summary">摘要 <small>说明适用场景和文档能回答的问题</small></label>
             <textarea id="doc-summary" required maxlength="800" rows="3"></textarea>
             <div class="row"><label for="doc-text">正文 · Markdown</label><small id="doc-length"></small></div>
-            <textarea id="doc-text" required maxlength="24000" rows="13" spellcheck="false"></textarea>
+            <small id="doc-format">用 ## 和 ### 按问题分节。助手会先看摘要和目录，再选读小节。把适用条件和例外放在相应结论旁。</small>
+            <textarea id="doc-text" required maxlength="24000" rows="13" spellcheck="false" aria-describedby="doc-format" placeholder="## 什么时候可以直连？&#10;&#10;适用条件、做法和验证方法…"></textarea>
             <p class="document-path"><span>文件位置</span><code id="doc-path"></code></p>
             <p role="alert" id="doc-error" class="warning"></p>
             <div class="actions">
@@ -124,10 +137,10 @@
     </section>
     <section id="library" hidden>
       <div class="panel library-head">
-        <div class="row"><h2>知识库 <small id="book-count"></small></h2><button id="reload-library" class="text">重新加载</button><button class="primary" id="new-entry">新增条目</button></div>
+        <div class="row"><h2>短文管理与存档知识 <small id="book-count"></small></h2><button id="reload-library" class="text">重新加载</button><button class="primary" id="new-entry">新增条目</button></div>
         <div class="filters">
-          <input id="book-query" type="search" aria-label="搜索知识" placeholder="搜索知识、工程参数或编号">
-          <select id="book-layer" aria-label="记忆范围"><option value="">全部范围</option><option value="foundation">基础知识</option><option value="practice">实践经验</option><option value="save">当前存档</option></select>
+          <input id="book-query" type="search" aria-label="搜索短文和存档知识" placeholder="搜索正文、工程参数或编号">
+          <select id="book-layer" aria-label="记忆范围"><option value="">全部范围</option><option value="document">公共短文</option><option value="save">当前存档</option></select>
           <select id="book-status" aria-label="条目状态"><option value="">所有状态</option><option value="review">优先复核</option><option value="disputed">存在反例分歧</option><option value="hits">本档命中过</option><option value="pending">待验收</option><option value="active">使用中</option><option value="archived">已停用</option><option value="deleted">已删除</option></select>
         </div>
         <small id="book-context"></small>
@@ -167,6 +180,42 @@
           <select id="screener" disabled><option value="">未配置 · 直接阅读结果</option></select>
           <label for="librarian">图书馆管理员模型</label>
           <select id="librarian" disabled><option value="">与游戏助手相同</option></select>
+          <details id="team-options">
+            <summary>子助手分工 <small id="team-summary">正在加载…</small></summary>
+            <fieldset id="team-fields" disabled>
+              <label for="team-mode">分工方式</label>
+              <select id="team-mode" aria-describedby="team-hint">
+                <option value="off">关闭 · 主助手独立处理</option>
+                <option value="advisor">只用文档顾问</option>
+                <option value="team">按任务分工 · 主助手也查资料</option>
+                <option value="lead">主助手统筹 · 减少主对话占用</option>
+              </select>
+              <small id="team-hint"></small>
+              <div id="team-config" hidden>
+                <label for="team-model">子助手供应商与模型</label>
+                <select id="team-model" aria-describedby="team-charge team-privacy"></select>
+                <small id="team-charge" role="status"></small>
+                <small id="team-privacy">所有子助手使用此配置，单独消耗额度。所选服务会收到任务摘要、指定资料及查到的内容。子助手只读，不能操作游戏。</small>
+                <div class="team-limits">
+                  <div>
+                    <label for="team-jobs">每轮最多委派</label>
+                    <select id="team-jobs" aria-describedby="team-limit-note"></select>
+                  </div>
+                  <div>
+                    <label for="team-parallel">同时进行</label>
+                    <select id="team-parallel" aria-describedby="team-limit-note"></select>
+                  </div>
+                </div>
+                <small id="team-limit-note">串行便于复用结论。并行适合独立问题，可能重复查阅。每项可多次调用模型。</small>
+                <small id="team-permission" hidden>已关闭图鉴、计算与文档。文档顾问不可用，其他角色只能处理题设与预算。</small>
+              </div>
+              <div class="row">
+                <button type="button" id="save-team" class="primary" disabled>保存分工</button>
+                <small>本机共享，下轮生效</small>
+              </div>
+            </fieldset>
+            <small id="team-note" role="status"></small>
+          </details>
           <p id="setup" hidden>暂无可用模型。请在<a href="/html/settings.html">系统设置</a>中配置模型后刷新。</p>
           <div class="platform-tools">
             <label for="platform-mode">工作模式</label>
@@ -178,8 +227,8 @@
           </div>
           <fieldset id="assistant-tools" disabled>
             <legend>AI 检索工具</legend>
-            <label class="permission"><input type="checkbox" name="knowledge">知识库检索</label>
-            <label class="permission"><input type="checkbox" name="documents">文档查阅</label>
+            <label class="permission"><input type="checkbox" name="knowledge">存档知识与工作记忆</label>
+            <label class="permission"><input type="checkbox" name="documents">图鉴、计算与文档</label>
             <label class="permission"><input type="checkbox" name="search">联网搜索</label>
             <small id="tools-note" role="status">本机共享，下轮生效。联网搜索还需系统和模型支持。</small>
           </fieldset>
@@ -187,7 +236,7 @@
             <input id="search-limit" type="number" min="0" step="1" value="2">
             <small id="search-cap"></small>
           </label>
-          <label class="permission"><input type="checkbox" id="prefer-search">知识库内容较少，优先考虑联网搜索</label>
+          <label class="permission"><input type="checkbox" id="prefer-search">资料存疑时优先联网核实</label>
           <section id="new-game-panel" hidden aria-label="新游戏准备">
             <button id="new-game-connect" type="button" class="primary">连接新建游戏助手</button>
             <small id="new-game-note">在主菜单连接，先讨论世界设置和初始人选。新档建立后自动延续私聊。</small>
@@ -429,6 +478,7 @@
             <small id="compact-note" role="status"></small>
           </div>
           <div class="row"><small id="task-meta"></small><small id="usage"></small><a class="text" id="download-log" hidden download>下载完整记录</a></div>
+          <details id="team-usage" hidden><summary id="team-cost"></summary><ol id="team-breakdown"></ol></details>
           <p id="question"></p>
           <ol id="timeline"></ol>
           <div class="row" id="working"><span>助手正在执行…</span><button id="cancel" type="button">停止任务</button></div>

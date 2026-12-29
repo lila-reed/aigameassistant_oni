@@ -20,23 +20,48 @@ npm install "C:\Users\你的用户名\Downloads\aigameassistant-oni-1.0.0.tgz"
 
 保存后重启平台。插件更新时安装新包并重启即可。玩家的文档、知识和游戏存档不会随 npm 包更新而覆盖。
 
+## 离线图鉴与 MCP
+
+在助手页打开 **图鉴与计算**，可查游戏表、按内容包筛选、对比同类参数并保存计算方案。详见[图鉴与计算](doc/README.md#图鉴与计算)。已安装插件的助手可直接查表。查静态资料、使用网页计算器和独立 MCP 均不要求游戏在线。
+
+其他支持 stdio 的 MCP 客户端可以使用以下配置。把 `args` 中的安装目录换成实际路径，使用 Node.js 26。入口只公开一个只读工具 `oni_reference`，无需额外开端口或连接游戏 MOD。
+
+```json
+{
+  "mcpServers": {
+    "oni-reference": {
+      "command": "node",
+      "args": ["D:/AI-Game-Assistant/node_modules/aigameassistant-oni/server/scripts/ai_game_helper/lila_oni_mcp/reference_stdio.cjs"]
+    }
+  }
+}
+```
+
+在平台目录下也可以通过 PowerShell 验证安装，或把下方 JSON 换成计算器复制的参数。
+
+```powershell
+$entry = 'node_modules/aigameassistant-oni/server/scripts/ai_game_helper/lila_oni_mcp/reference_stdio.cjs'
+node $entry --query '{"op":"search","query":"绒玛兔","kind":"critter"}'
+node $entry --query '{"op":"read","id":"calc:climate"}'
+```
+
 ## 停用
 
 若只想停用助手插件，在平台 `server/config/main.json` 的 `disabledPlugins` 数组中加入 `oni_helper`，保存并重启平台。若也要停用游戏内 MOD，请在游戏模组管理中关闭 **Lila ONI MCP**，按提示重启游戏。两者分别控制平台助手和游戏连接。
 
 ## 玩家资料与迁移
 
-运行时文档与共享知识保存在平台 `DATA_ROOT/oni_helper/library/`，不会写入插件源码或安装包。`DATA_ROOT` 使用平台的数据目录，默认为平台目录中的 `.bin/`。若平台管理员改过数据目录，请使用当前实际位置。
+运行时文档（含公共短文）保存在平台 `DATA_ROOT/oni_helper/library/`，不会写入插件源码或安装包。`DATA_ROOT` 使用平台的数据目录，默认为平台目录中的 `.bin/`。若平台管理员改过数据目录，请使用当前实际位置。
 
-从旧版自建资料迁移时，先备份相关资料并停止平台。在新数据目录下创建空的 `oni_helper/library/`，将旧版 `server/config/agents/game_helper/oni_library/` 中的 `index.json`、`documents/`、`practice/` 和 `foundation/` 四项复制进去，再启动平台。不要把它们复制到插件安装目录。插件自带的 `guide.md` 和蓝图样例仍由插件提供，不需要迁移。
+更换数据目录前请停机备份，将整个 `oni_helper/library/` 复制到新数据目录。保留索引、正文和脚本的相对位置。内置指南、攻略与配套蓝图随插件更新。
 
 ### 安全与隐私
 
 - 只连接你信任的模型服务。你提交的提问和为回答所需的游戏资料会发送给所选服务商。
 - 助手的可操作范围由当前模式和本次授权决定。普通只读咨询不会下达游戏操作；训练中的工程实践可能获得本轮操作权限。查看回执并核对游戏内结果。
 - 普通知识文档只有在玩家查看完整草稿并明确确认后才会发布。评价、任务验收或助手自行声称完成都不会代替发布确认。
-- 不要在聊天或共享知识中发送密码、访问令牌、私人存档信息等敏感内容。不要把本机 MOD 控制令牌转发给其他人。
+- 不要在聊天或公共文档中发送密码、访问令牌、私人存档信息等敏感内容。不要把本机 MOD 控制令牌转发给其他人。
 
 ## 文档
 
-[新用户手册](doc/README.md) · [MOD 安装说明](mod/README.md) · [文档库维护说明](server/config/agents/game_helper/oni_library/README.md)
+[新用户手册](doc/README.md) · [按节查阅与子助手分工](doc/README.md#子助手分工) · [MOD 安装说明](mod/README.md) · [内置攻略、蓝图与文档库维护](server/config/agents/game_helper/oni_library/README.md)

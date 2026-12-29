@@ -36,6 +36,7 @@ export async function listModels() {
   }
   return models.map(({ id, label, profile, account }) => ({
     id, label, requestModel:profile.model,
+    ...((account||profile.keyId!==undefined) && {credentialType:account?'subscription':'api'}),
     ...(profile.runtime==='codex' && {codex:true,contextMax:account?limits.get(account)?.get(profile.model):undefined}),
   }));
 }

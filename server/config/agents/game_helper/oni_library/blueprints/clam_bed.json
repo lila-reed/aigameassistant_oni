@@ -1,0 +1,46 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [12,7],
+  "notes": {
+    "title": "巨钳蚌双床珍珠浅池",
+    "function": "水生行星包。两座宽液培砖并列，独立试种巨钳蚌，分配珍珠的不同用途。",
+    "construction": "先装带透明材料的宽液培砖，两端留上下水路径。检查背景墙和池壁，按目标物种缓慢加水。",
+    "startup": "先验九格全部浸没和供料，再查生长、开壳与收获。用一轮实际产量确认是否值得增加第二座。",
+    "remarks": "两格高的帕库鱼浅池不适合直接移植巨钳蚌。宽液培砖的管口按作物需要接，不能拿灌溉代替浸没。"
+  },
+  "items": [
+    {"kind":"building","x":3,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":4,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":4,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":5,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":3,"y":0,"note":"巨钳蚌种子。保留 3×3 浸没空间，核实沙子、当前温度和有效水体。"},
+    {"number":2,"x":8,"y":0,"note":"第二株先留空。首批珍珠确定能取出后，再按海马食物和建材需要补种。"},
+    {"number":3,"x":1,"y":5,"note":"池沿通道。确认工人能下水开蚌和收获，再考虑用抛壳蟹协助。"},
+    {"number":4,"x":10,"y":2,"note":"观察水位，试养蟹前先准备移蛋和隔离。"},
+    {"number":5,"x":6,"y":6,"note":"池顶留观测和维护空间。采收前查水位，别让高处溢水淹没补给走道。"}
+  ]
+}

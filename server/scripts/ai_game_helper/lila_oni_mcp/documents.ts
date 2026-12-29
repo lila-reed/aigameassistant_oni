@@ -1,4 +1,5 @@
 import { DATA_ROOT } from '@aigameassistant/sdk';
+import { ENGINEERING, matchesDimensions, type Engineering } from './engineering.js';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   closeSync,
@@ -35,10 +36,41 @@ export interface DocumentIndexEntry {
   summary: string;
 }
 
+interface StoredDocumentEntry extends DocumentIndexEntry {
+  managedMetadata?: Record<string, unknown>;
+}
+
+export interface ManagedDocument {
+  id: string;
+  title: string;
+  keywords: string[];
+  text: string;
+  metadata: Record<string, unknown>;
+}
+
+export interface DocumentGuidance {
+  environment: string[];
+  difficulty: 'all' | Record<string, string>;
+  theory?: true;
+  script?: boolean;
+  version: number;
+  builds?: string[];
+  difficultyPending?: boolean;
+  review?: string;
+  engineering?: Engineering;
+  confidence?: unknown;
+  acceptance?: unknown;
+  verification?: unknown;
+  unavailableReferences?: string[];
+}
+
 /** 仅管理员可见的服务器路径和并发校验版本。 */
 export interface ListedDocument extends DocumentIndexEntry {
   path: string;
   version: string;
+  managed?: true;
+  archived?: boolean;
+  guidance?: DocumentGuidance;
 }
 
 /** 选中一篇文档后才读取对应的 Markdown 原文。 */
@@ -82,39 +114,106 @@ export class DocumentLibrary {
     const { entries } = this.snapshot();
     const entry = entries.find(item => item.id === id.toLowerCase());
     if (!entry) throw new Error('找不到该文档');
+    if (entry.managedMetadata?.archived === true) throw new Error('已归档文档不可读取');
     const body = this.readBodySnapshot(entry.id);
-    return { ...this.listed(entry, body.stat), text: body.text };
+    const expected = entry.managedMetadata?.bodyHash;
+    if (expected !== undefined && expected !== createHash('sha256').update(body.text).digest('hex'))
+      throw new Error('短文档正文与审核版本不匹配');
+    const doc=this.listed(entry, body.stat);
+    if (doc.guidance && entry.managedMetadata?.engineering)
+      doc.guidance.engineering=ENGINEERING.parse(entry.managedMetadata.engineering);
+    return { ...doc, text: body.text };
   }
 
   /** 按标题、关键字和摘要搜索，正文和文件路径不会进入候选或结果。 */
-  search(query: string): DocumentIndexEntry[] {
+  search(query: string, dimensions?: Engineering['dimensions'], allowed?: (id: string, guidance?: DocumentGuidance) => boolean): Array<DocumentIndexEntry & { managed?: true; guidance?: DocumentGuidance }> {
     if (typeof query !== 'string') throw new Error('检索词必须是文本');
     if (query.length > 160) throw new Error('检索词不能超过 160 字');
     if (!query.trim()) return [];
     this.assertNoWriteLock();
-    const normalized = query.trim().toLocaleLowerCase();
-    const queryTerms = tokens(normalized);
-    return this.readIndex().map(({ id, title, keywords, summary }) => {
-      const titleText = title.toLocaleLowerCase();
-      const keywordText = keywords.join(' ').toLocaleLowerCase();
-      const summaryText = summary.toLocaleLowerCase();
-      let score = 0;
-      if (titleText.includes(normalized)) score += 100;
-      if (keywordText.includes(normalized)) score += 80;
-      if (summaryText.includes(normalized)) score += 35;
-      const titleTerms = tokens(titleText);
-      const keywordTerms = tokens(keywordText);
-      const summaryTerms = tokens(summaryText);
-      for (const term of queryTerms) {
-        if (titleTerms.has(term)) score += 12;
-        if (keywordTerms.has(term)) score += 8;
-        if (summaryTerms.has(term)) score += 2;
+    const eligible=this.readIndex().filter(({id,managedMetadata:metadata})=>{
+      if (!metadata) return !dimensions;
+      if (metadata.archived || (allowed && !allowed(id,publicGuidance(metadata).guidance))) return false;
+      if (!dimensions) return true;
+      const actual=ENGINEERING.safeParse(metadata.engineering);
+      return actual.success && matchesDimensions(actual.data.dimensions,dimensions);
+    });
+    const matches=dimensions && query.trim()==='列表' ? eligible.slice(0,8) : rankDocuments(query,eligible);
+    return matches.map(entry => {
+      const { managedMetadata: _metadata, ...publicEntry } = entry;
+      return entry.managedMetadata ? { ...publicEntry, managed: true as const, ...publicGuidance(entry.managedMetadata) } : publicEntry;
+    });
+  }
+
+  /** 不接触现场时仅查无难度和沙盒限制的公共资料。在排序前筛选，直接按编号读取也须通过相同条件。 */
+  reader(allowed: (id:string, guidance?:DocumentGuidance)=>boolean = (_, guidance) =>
+    guidance?.difficulty === 'all' && !guidance.environment.some(condition=>/沙盒实验|仅沙盒/.test(condition))): Pick<DocumentLibrary,'search'|'read'> {
+    return {
+      search:(query,dimensions)=>this.search(query,dimensions,allowed),
+      read:id=>{
+        const doc=this.read(id);
+        if(doc.managed && !allowed(doc.id,doc.guidance))throw Error('当前存档不满足文档适用条件');
+        return doc;
       }
-      return { id, title, keywords, summary, score };
-    }).filter(row => row.score > 0)
-      .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
-      .slice(0, 8)
-      .map(({ id, title, keywords, summary }) => ({ id, title, keywords, summary }));
+    };
+  }
+
+  /** 内部托管文档读取接口，metadata 仅供调用方审核，绝不进入普通 API。 */
+  managed(): ManagedDocument[] {
+    const { entries } = this.snapshot();
+    return entries.filter(entry => entry.managedMetadata).map(entry => ({
+      id: entry.id, title: entry.title, keywords: [...entry.keywords],
+      text: this.readBodySnapshot(entry.id).text, metadata: structuredClone(entry.managedMetadata!),
+    }));
+  }
+
+  /** 以 metadata.version 做乐观并发校验；允许补偿写回任意版本号。 */
+  writeManaged(id: string, content: DocumentContent | null, metadata: Record<string, unknown>, expectedVersion: number | null): void {
+    const normalizedId = parseId(id);
+    if (expectedVersion !== null && (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0)) throw new Error('托管文档预期版本无效');
+    const cleanMetadata = parseManagedMetadata(metadata);
+    const cleanContent = content === null ? null : validateDocumentContent(content);
+    this.withLock(() => {
+      const { entries } = this.snapshot(true);
+      const position = entries.findIndex(entry => entry.id === normalizedId);
+      const current = position >= 0 ? entries[position] : undefined;
+      if (expectedVersion === null ? !!current : !current || current.managedMetadata?.version !== expectedVersion)
+        throw new Error('托管文档版本已变化');
+      if (current && !current.managedMetadata) throw new Error('普通文档不能由托管接口覆盖');
+      if (cleanContent && entries.some((entry, index) => index !== position && !entry.managedMetadata && titleKey(entry.title) === titleKey(cleanContent.title)))
+        throw new Error('已存在同名普通文档');
+      if (!cleanContent && !current) throw new Error('找不到该托管文档');
+      const next = entries.slice();
+      if (cleanContent) {
+        const entry: StoredDocumentEntry = { id: normalizedId, title: cleanContent.title, keywords: cleanContent.keywords, summary: cleanContent.summary, managedMetadata: cleanMetadata };
+        if (position >= 0) next[position] = entry; else next.push(entry);
+      } else next.splice(position, 1);
+      this.commitManaged(next, normalizedId, cleanContent?.text ?? null);
+    });
+  }
+
+  private commitManaged(next: StoredDocumentEntry[], id: string, text: string | null) {
+    const bodyPath = this.bodyPath(id);
+    const bodyBackup = this.backupPath(bodyPath);
+    const bodyTemp = text === null ? undefined : this.writeTemp(this.documentsPath, '.document-', text);
+    let indexTemp: string;
+    try { indexTemp = this.writeTemp(this.root, '.index-', serializeIndex(next)); }
+    catch (error) { if (bodyTemp) this.safeUnlink(bodyTemp); throw error; }
+    let bodyMoved = false;
+    let bodyInstalled = false;
+    try {
+      if (existsSync(bodyPath)) { this.assertRegularFile(bodyPath); renameSync(bodyPath, bodyBackup); bodyMoved = true; }
+      else if (text === null) throw new Error('托管文档正文不存在');
+      if (bodyTemp) { renameSync(bodyTemp, bodyPath); bodyInstalled = true; }
+      this.replaceIndex(indexTemp);
+    } catch (error) {
+      if (bodyTemp) this.safeUnlink(bodyTemp);
+      this.safeUnlink(indexTemp);
+      if (bodyInstalled) this.safeUnlink(bodyPath);
+      if (bodyMoved) renameSync(bodyBackup, bodyPath);
+      throw error;
+    }
+    if (bodyMoved) this.bestEffortUnlink(bodyBackup);
   }
 
   /** 创建、更新或删除一条文档，并原子维护索引和正文。 */
@@ -154,6 +253,7 @@ export class DocumentLibrary {
     const position = entries.findIndex(item => item.id === id);
     if (position < 0) throw new Error('找不到该文档');
     const current = entries[position];
+    if (current.managedMetadata) throw new Error('托管文档只能由内部托管接口维护');
     const currentStat = stats.get(id);
     if (!currentStat || this.version(current, currentStat) !== change.version) throw new Error('文档已变更，请重新读取后再修改');
     if (change.action === 'delete') {
@@ -175,6 +275,7 @@ export class DocumentLibrary {
       return { id };
     }
 
+    if (current.managedMetadata) throw new Error('托管文档只能由内部托管接口维护');
     if (entries.some((item, index) => index !== position && titleKey(item.title) === titleKey(change.title)))
       throw new Error('已存在同名文档');
     const nextEntry: DocumentIndexEntry = {
@@ -213,7 +314,7 @@ export class DocumentLibrary {
     return { id };
   }
 
-  private snapshot(insideWrite = false): { entries: DocumentIndexEntry[]; stats: Map<string, Stats> } {
+  private snapshot(insideWrite = false): { entries: StoredDocumentEntry[]; stats: Map<string, Stats> } {
     if (!insideWrite) this.assertNoWriteLock();
     const entries = this.readIndex();
     const expected = new Set(entries.map(entry => entry.id));
@@ -240,7 +341,7 @@ export class DocumentLibrary {
     return { entries, stats };
   }
 
-  private readIndex(): DocumentIndexEntry[] {
+  private readIndex(): StoredDocumentEntry[] {
     try {
       this.assertDirectory(this.root);
     } catch (error) {
@@ -259,7 +360,9 @@ export class DocumentLibrary {
     if (!Array.isArray(value)) throw new Error('文档索引必须是数组');
     const entries = value.map((item, index) => parseIndexEntry(item, index));
     if (new Set(entries.map(item => item.id)).size !== entries.length) throw new Error('文档索引有重复 UUID');
-    if (new Set(entries.map(item => titleKey(item.title))).size !== entries.length) throw new Error('文档索引有重复标题');
+    const ordinaryTitles = entries.filter(item => !item.managedMetadata).map(item => titleKey(item.title));
+    if (new Set(ordinaryTitles).size !== ordinaryTitles.length) throw new Error('文档索引有重复标题');
+    if (entries.some(item => item.managedMetadata && ordinaryTitles.includes(titleKey(item.title)))) throw new Error('普通文档与托管文档不能同名');
     return entries;
   }
 
@@ -284,11 +387,15 @@ export class DocumentLibrary {
   }
 
   private listed(entry: DocumentIndexEntry, stat: Stats): ListedDocument {
+    const stored = entry as StoredDocumentEntry;
+    const { managedMetadata: _managedMetadata, ...publicEntry } = stored;
     return {
-      ...entry,
+      ...publicEntry,
       keywords: [...entry.keywords],
       path: this.bodyPath(entry.id),
       version: this.version(entry, stat),
+      ...(stored.managedMetadata ? { managed: true as const, ...(stored.managedMetadata.archived === true ? { archived: true } : {}) } : {}),
+      ...publicGuidance(stored.managedMetadata),
     };
   }
 
@@ -380,7 +487,7 @@ export class DocumentLibrary {
   }
 }
 
-/** 所有 Agent 先读唯一指引，文档库优先于普通知识库，索引不自动附加。 */
+/** 所有 Agent 先读唯一指引，公共资料按需查阅，索引不自动附加。 */
 export function documentGuide(): string {
   const guide = guideFile();
   return `开始工作前必须先阅读以下唯一指引。\n\n${guide.text}`;
@@ -432,15 +539,44 @@ export function validateDocumentContent(input: unknown): DocumentContent {
   };
 }
 
-function parseIndexEntry(value: unknown, index: number): DocumentIndexEntry {
-  if (!isRecord(value) || !hasExactKeys(value, ['id', 'title', 'keywords', 'summary']))
+function parseIndexEntry(value: unknown, index: number): StoredDocumentEntry {
+  if (!isRecord(value) || !['id', 'title', 'keywords', 'summary'].every(key => Object.hasOwn(value, key)) ||
+      Object.keys(value).some(key => !['id', 'title', 'keywords', 'summary', 'managedMetadata'].includes(key)))
     throw new Error(`文档索引第 ${index + 1} 条字段无效`);
-  return {
+  const entry: StoredDocumentEntry = {
     id: parseId(value.id),
     title: parseBoundedText(value.title, '标题', 1, MAX_TITLE),
     keywords: parseKeywords(value.keywords),
     summary: parseBoundedText(value.summary, '摘要', 1, MAX_SUMMARY),
   };
+  if (value.managedMetadata !== undefined) entry.managedMetadata = parseManagedMetadata(value.managedMetadata);
+  return entry;
+}
+
+function parseManagedMetadata(value: unknown): Record<string, unknown> {
+  if (!isRecord(value) || !Number.isSafeInteger(value.version) || (value.version as number) < 0)
+    throw new Error('托管文档 metadata 无效');
+  if (value.archived !== undefined && typeof value.archived !== 'boolean') throw new Error('托管文档 archived 无效');
+  const encoded = JSON.stringify(value);
+  if (encoded === undefined || encoded.length > 64_000) throw new Error('托管文档 metadata 超过大小限制');
+  return JSON.parse(encoded) as Record<string, unknown>;
+}
+
+function publicGuidance(metadata: Record<string, unknown> | undefined): { guidance?: DocumentGuidance } {
+  if (!metadata) return {};
+  const environment = Array.isArray(metadata.environment) ? metadata.environment.filter((item): item is string => typeof item === 'string') : [];
+  const difficulty = metadata.difficulty;
+  if (!Array.isArray(metadata.environment) || !(difficulty === 'all' || isRecord(difficulty))) return {};
+  const publicDifficulty = difficulty === 'all' ? 'all' : Object.fromEntries(Object.entries(difficulty).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+  const guidance: DocumentGuidance = { environment: [...environment], difficulty: publicDifficulty, version: metadata.version as number };
+  if (metadata.theory === true) guidance.theory = true;
+  if (metadata.scriptHash !== undefined) guidance.script = true;
+  const metrics = metadata.metrics;
+  if (isRecord(metrics)) {
+    const builds=isRecord(metrics.builds)?metrics.builds.values:metrics.builds;
+    if(Array.isArray(builds))guidance.builds=builds.filter((item): item is string => typeof item === 'string');
+  }
+  return { guidance };
 }
 
 function parseId(value: unknown): string {
@@ -495,8 +631,30 @@ function hasExactKeys(value: Record<string, unknown>, expected: string[]) {
   return keys.length === allowed.length && keys.every((key, index) => key === allowed[index]);
 }
 
-function serializeIndex(entries: DocumentIndexEntry[]) {
+function serializeIndex(entries: StoredDocumentEntry[]) {
   return JSON.stringify(entries, null, 2) + '\n';
+}
+
+/** 玩家索引与随包手册共用权重。只在候选集排序，不扫描 Markdown。 */
+export function rankDocuments<T extends DocumentIndexEntry & { blueprints?: readonly string[] }>(query: string, entries: readonly T[], boost?: (entry:T)=>number): T[] {
+  const normalized = query.trim().toLocaleLowerCase();
+  if (!normalized) return [];
+  const terms = tokens(normalized);
+  return entries.map(entry => {
+    const scoreField = (value: string, exact: number, weight: number) => {
+      const text = value.toLocaleLowerCase();
+      const words = tokens(text);
+      let valueScore = text.includes(normalized) ? exact : 0;
+      for (const term of terms) if (words.has(term)) valueScore += weight;
+      return valueScore;
+    };
+    const score = scoreField(entry.title, 100, 12) + scoreField([...entry.keywords, ...(entry.blueprints ?? [])].join(' '), 80, 8)
+      + scoreField(entry.summary, 35, 2) + (entry.id === normalized ? 10000 : entry.title.toLocaleLowerCase()===normalized ? 6000 :
+        entry.keywords.some(keyword=>keyword.toLocaleLowerCase()===normalized) ? 3000 : 0) + (boost?.(entry) ?? 0);
+    return { entry, score };
+  }).filter(row => row.score > 0)
+    .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
+    .slice(0, 8).map(row => row.entry);
 }
 
 function tokens(text: string): Set<string> {

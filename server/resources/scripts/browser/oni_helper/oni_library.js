@@ -1,6 +1,6 @@
 import { ONI_API } from '../../common/oni_helper/oni_helper_protocol.js';
 
-const LAYERS = { foundation: '基础知识', practice: '实践经验', save: '当前存档' };
+const LAYERS = { document: '公共短文', save: '当前存档' };
 const VERDICT = { success: '成功', failure: '反例', uncertain: '证据不足' };
 const ACTOR = {
   verification: '自动验收',
@@ -128,7 +128,7 @@ export function setupLibrary(api, showBlueprint) {
     if (!rows.length) {
       selected = '';
       list.append(node('small', '没有匹配的条目'));
-      detail.replaceChildren(node('p', '可调整搜索条件，或新增一条知识。'));
+      detail.replaceChildren(node('p', '可调整搜索条件，或新增条目。'));
       return;
     }
     for (const entry of rows) {
@@ -217,7 +217,7 @@ export function setupLibrary(api, showBlueprint) {
   /** 使用当前服务器的读档边界，旧请求不得回填到新界面。 */
   async function load(id) {
     const token = ++revision;
-    tell('正在读取知识库…');
+    tell('正在读取短文与存档知识…');
     try {
       const response = await api(ONI_API.library);
       if (token !== revision) return;
@@ -229,7 +229,7 @@ export function setupLibrary(api, showBlueprint) {
         ? '当前存档 ' +
           data.saveId +
           (data.timeline ? ' · 第 ' + data.timeline.cycle + ' 周期 · 世界 ' + data.timeline.world : ' · 时间未知')
-        : '未确认存档编号，仅显示共享资料。';
+        : '未确认存档编号，仅显示公共短文。';
       const versions = [data.build, data.dlc, data.modVersion && 'MOD ' + data.modVersion].filter(Boolean);
       if (versions.length) get('book-context').textContent += ' · ' + versions.join(' · ');
       tell('');
@@ -286,7 +286,7 @@ export function setupLibrary(api, showBlueprint) {
     return fields;
   }
 
-  /** 引用只按编号查同一知识库，不执行脚本。 */
+  /** 引用只按编号查短文与存档知识，不执行脚本。 */
   function engineeringSection(info) {
     const section=node('section','','engineering');
     section.append(node('h3','工程信息'),describe(info.dimensions));
@@ -396,9 +396,7 @@ export function setupLibrary(api, showBlueprint) {
         ),
       );
     }
-    const origin = entry.theory ? '玩家传授' : entry.source.startsWith('oni_knowledge.json#')
-      ? '人工攻略'
-      : entry.source === 'admin'
+    const origin = entry.theory ? '玩家传授' : entry.source === 'admin'
         ? '管理员维护'
         : '审核入库';
     detail.append(node('small', origin + ' · 来源 ' + entry.source), node('small', '编号 ' + entry.id));
@@ -408,7 +406,6 @@ export function setupLibrary(api, showBlueprint) {
         [entry.archived ? 'enable' : 'archive', entry.archived ? '重新启用' : '停用'],
         ['remove', '删除'],
       ]) {
-        if (action === 'remove' && entry.source.startsWith('oni_knowledge.json#')) continue;
         controls.append(
           button(
             title,
@@ -452,7 +449,7 @@ export function setupLibrary(api, showBlueprint) {
           );
         history.append(trace);
       }
-      if (entry.layer === 'practice' && !entry.script && data.saveId) {
+      if (entry.layer === 'document' && !entry.theory && !entry.script && data.saveId) {
         history.append(node('h3', '当前存档验收'));
         const checks = response.checks ?? [];
         for (const check of checks) {
@@ -643,7 +640,7 @@ export function setupLibrary(api, showBlueprint) {
               ? '保存存档纠正'
               : entry
                 ? '编辑知识'
-                : '新增知识',
+                : '新增条目',
       ),
     );
     if(review) {
@@ -675,7 +672,7 @@ export function setupLibrary(api, showBlueprint) {
       option.disabled = key === 'save' && (!data.saveId || !data.timeline);
       layer.add(option);
     }
-    layer.value = correction?.layer ?? entry?.layer ?? 'practice';
+    layer.value = correction?.layer ?? entry?.layer ?? 'document';
     layer.disabled = (!!entry && !review) || !!correction || !!review?.target;
     let other, part;
     if (operation === 'merge') {
@@ -727,7 +724,7 @@ export function setupLibrary(api, showBlueprint) {
     layer.onchange = () => {
       difficulty.disabled = layer.value === 'save';
       if(review) scopeHint.textContent=difficulty.disabled ?
-        '仅保存到页面当前存档。':'此分类将写入共享知识库，请先移除玩家隐私与存档细节。';
+        '仅保存到页面当前存档。':'此分类将写入跨存档可见的文档库，请先移除玩家隐私与存档细节。';
     };
     layer.onchange();
     if (operation) {

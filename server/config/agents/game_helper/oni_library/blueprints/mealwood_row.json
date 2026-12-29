@@ -1,0 +1,28 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [10,5],
+  "notes": {
+    "title": "八株米虱木开放种植带",
+    "function": "八格土培砖，按米虱木三周期收获一次、每株 600 kcal 估算，理想日均 1600 kcal。",
+    "construction": "保留左右通道与上方净空。土培砖可直接当楼板，埋进土壤前先核对附近热源。缺少科技时改用种植箱。",
+    "startup": "现场播种八株米虱木并允许收获。确认根部约 10–30°C、气体与压力合适，预留泥土 80 kg/周期和实际搬运。",
+    "remarks": "种子、收获和施肥不随图导入。三名普通复制人需要约 15 株才够理论口粮，另加延迟余量。未按时收获要降低预计热量。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":1,"y":0,"note":"留出植物向上生长的空间。每格一种子，泥土施肥。"},
+    {"number":2,"x":8,"y":0,"note":"末端接收获走道。查离供料点最远的植株，防止只有前几株能正常生长。"},
+    {"number":3,"x":5,"y":4,"note":"本例预留四格层高供采收通行和加装温控。铺上一层楼板前先检查作物实际净高。"}
+  ]
+}

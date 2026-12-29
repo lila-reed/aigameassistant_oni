@@ -1,0 +1,50 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [10,6],
+  "notes": {
+    "title": "双厕双盆公共厕所",
+    "function": "单出口公共厕所，两座户外厕所与两个洗手盆。适合最多两人同时到达，长途队伍宜错班。",
+    "construction": "原生平地上先建最靠近出口的一厕一盆，保证两格身高通道与头顶净空。再补第二组和围护。图中完整地板可用现有地面代替。",
+    "startup": "接通通往安全水池手压泵的路线，补泥土和清水，设置两盆朝出口洗手。看一轮使用、洗手、排队和清理是否真的发生。",
+    "remarks": "不含水池、手压泵和废物区。仿生复制人使用会堵塞户外厕所。升级管道卫生间前留一套备用。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Door","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":4,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":4,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":1,"prefab":"WashBasin","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":1,"prefab":"WashBasin","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":1,"prefab":"Outhouse","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":1,"prefab":"Outhouse","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":1,"note":"唯一出入口朝左。把所有离开厕所的路线引过洗手区，不接穿行捷径。"},
+    {"number":2,"x":1,"y":1,"note":"两盆都设向左通行时洗手。确认能取到水，核对实际装水和脏水瓶去向。"},
+    {"number":3,"x":5,"y":1,"note":"第一座厕所先开工。备泥土，预留清掏人力。泥土不足时优先让一座能用。"},
+    {"number":4,"x":8,"y":4,"note":"室内 8×4 格。墙、门和第二套设施可后补，房间类型看房间概览。"}
+  ]
+}

@@ -50,7 +50,7 @@ namespace Lila.OniMcp
                     foreach (var block in schedule.GetBlocks()) blocks.Add(block.GroupId);
                 items.Add(new JObject {
                     ["id"] = go.GetComponent<KPrefabID>()?.InstanceID ?? -1,
-                    ["name"] = identity.GetProperName(), ["skills"] = skills, ["attributes"] = attributes,
+                    ["name"] = identity.GetProperName(), ["prefab"] = go.PrefabID().Name, ["skills"] = skills, ["attributes"] = attributes,
                     ["schedule"] = schedule == null ? (JToken)JValue.CreateNull() : new JObject { ["name"] = schedule.name, ["blocks"] = blocks },
                     ["workPriorities"] = priorities
                 });
@@ -122,7 +122,7 @@ namespace Lila.OniMcp
             int offset = McpInput.Int(args, "offset", 0, 23);
             var schedulable = item.GetComponent<Schedulable>();
             var source = schedulable == null ? null : schedulable.GetSchedule();
-            if (source == null || source.GetBlocks().Count < 24) throw new InvalidOperationException("Duplicant schedule unavailable");
+            if (source == null || source.GetBlocks().Count < 24 || source.GetBlocks().Count % 24 != 0) throw new InvalidOperationException("Duplicant schedule unavailable");
             // 已由本工具轮转的日程回溯到命名记录的原始日程，避免重复设置时累加偏移。
             if (source.name.StartsWith(SCHEDULE_PREFIX, StringComparison.Ordinal))
             {
@@ -131,7 +131,7 @@ namespace Lila.OniMcp
                 if (split > 0 && int.TryParse(marker.Substring(split + 1), out _))
                 {
                     string sourceSignature = marker.Substring(0, split);
-                    var original = ScheduleManager.Instance.GetSchedules().FirstOrDefault(s => s != source && s.GetBlocks().Count >= 24 && Signature(s) == sourceSignature);
+                    var original = ScheduleManager.Instance.GetSchedules().FirstOrDefault(s => s != source && s.GetBlocks().Count == source.GetBlocks().Count && Signature(s) == sourceSignature);
                     if (original != null) source = original;
                 }
             }

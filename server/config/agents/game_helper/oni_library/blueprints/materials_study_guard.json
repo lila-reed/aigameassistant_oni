@@ -1,0 +1,48 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [5,10],
+  "notes": {
+    "title": "带人员联锁的双层材料研究站",
+    "function": "眼冒金星。用 5 格宽的两层工位上下输送辐射粒子。上层有人时暂停下层人力发生器。",
+    "construction": "最左列上方紧贴承重顶，留右侧梯井及 120 W 电源。透气砖下方要通往更低的排气区。接合板朝上，倒装复制人运动传感器。非门输入与输出相邻但断线。",
+    "startup": "空订单试红绿。上层站人时，先确认传感器绿、发生器红。人走后核对反相。清空射线，查接收余量，只排一批铀矿实测到账。",
+    "remarks": "不防传感器盲区、在途粒子或满仓穿透。仍要限制通行和排单。研究员在岗也会挡发，适合分批轮作。没有合适顶面时先补支撑。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"GasPermeableMembrane","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"HEPBridgeTile","orientation":"R90","layer":"Building","materials":["Polypropylene"],"footprint":[[0,0],[0,-1]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"ManualHighEnergyParticleSpawner","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0],[0,1],[0,2]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":2,"y":6,"prefab":"NuclearResearchCenter","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[-2,0],[-1,0],[0,0],[1,0],[2,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-2,2],[-1,2],[0,2],[1,2],[2,2]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"},{"x":2,"y":2,"medium":"logic","direction":"output"}],"state":"planned"},
+    {"kind":"wire","x":2,"y":6,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":3,"y":6,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":6,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1},
+    {"kind":"building","x":0,"y":9,"prefab":"LogicDuplicantSensor","orientation":"R180","layer":"Building","materials":["Copper"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"output"}],"state":"planned"},
+    {"kind":"building","x":0,"y":8,"prefab":"LogicGateNOT","orientation":"R90","layer":"LogicGate","materials":["Copper"],"footprint":[[0,0],[0,-1]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"input"},{"x":0,"y":-1,"medium":"logic","direction":"output"}],"state":"planned"},
+    {"kind":"wire","x":0,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4},
+    {"kind":"wire","x":0,"y":2,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"wire","x":0,"y":3,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"wire","x":0,"y":4,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"wire","x":0,"y":5,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"wire","x":0,"y":6,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"wire","x":0,"y":7,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"wire","x":0,"y":8,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4},
+    {"kind":"wire","x":0,"y":9,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":1,"note":"选择铀矿配方，限一批试射。发生器朝正上方，检查顶端发射格。"},
+    {"number":2,"x":0,"y":5,"note":"接合板旋转 90°，下方格收粒子，承重格向上出射。勿用普通砖替换。"},
+    {"number":3,"x":0,"y":7,"note":"研究终端左侧第二格高度收粒子。避免有人穿行，留出空容量再发射。"},
+    {"number":4,"x":4,"y":6,"note":"右接 120 W 供电，旁边另留同层入口和上下梯。检查应用科学研究技能。"},
+    {"number":5,"x":0,"y":9,"note":"倒装传感器下方检测人员。先保持发生器停用，运行初始化后试站，确认有人时禁止发射。"},
+    {"number":6,"x":0,"y":8,"note":"非门输入在此，输出向下。禁止将非门两侧自动化线短接。"},
+    {"number":7,"x":1,"y":0,"note":"透气砖下留出气路，接向低处集气区。操作员头格逐格检查氧气和二氧化碳。"}
+  ]
+}

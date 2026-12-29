@@ -118,12 +118,43 @@ namespace Lila.OniMcp
             if (research == null) return result;
             TechInstance active = research.GetActiveResearch();
             if (active != null && active.tech != null)
-                result.Add(new JObject { ["techId"] = active.tech.Id, ["name"] = active.tech.Name, ["status"] = "active", ["progress"] = active.GetTotalPercentageComplete() });
+                result.Add(ResearchItem(active, "active"));
             List<TechInstance> queue = research.GetResearchQueue();
             if (queue != null) foreach (TechInstance tech in queue)
-                if (tech != null && tech.tech != null && (active == null || tech.tech.Id != active.tech.Id))
-                    result.Add(new JObject { ["techId"] = tech.tech.Id, ["name"] = tech.tech.Name, ["status"] = "queued", ["progress"] = tech.GetTotalPercentageComplete() });
+                if (tech != null && tech.tech != null && (active?.tech == null || tech.tech.Id != active.tech.Id))
+                    result.Add(ResearchItem(tech, "queued"));
             return result;
+        }
+
+        private static JObject ResearchItem(TechInstance instance, string status)
+        {
+            var item = new JObject { ["techId"] = instance.tech.Id, ["name"] = instance.tech.Name,
+                ["status"] = status, ["progress"] = instance.GetTotalPercentageComplete() };
+            JObject spent = ResearchSpent(instance, false);
+            if (spent != null) item["spent"] = spent;
+            return item;
+        }
+
+        /// <summary>只读取该科技的原生投入，保留已记录的零值，不补齐缺失或无效值。</summary>
+        internal static JObject ResearchSpent(TechInstance instance, bool requireInvestment)
+        {
+            return ResearchPoints.Spent(instance?.tech?.costsByResearchTypeID,
+                instance?.progressInventory?.PointsByTypeID, requireInvestment);
+        }
+
+        /// <summary>静态科技定义仅在未完成且已有投入时附带投入明细。</summary>
+        internal static JObject Technology(Tech tech)
+        {
+            bool complete = tech.IsComplete();
+            var item = JObject.FromObject(new { techId = tech.Id, name = tech.Name, complete,
+                prerequisites = tech.requiredTech.Select(r => r.Id), unlocks = tech.unlockedItemIDs, costs = tech.costsByResearchTypeID });
+            var research = Research.Instance;
+            if (!complete && research != null)
+            {
+                JObject spent = ResearchSpent(research.GetTechInstance(tech.Id), true);
+                if (spent != null) item["spent"] = spent;
+            }
+            return item;
         }
 
         /// <summary>读取房间探测器的缓存房间列表，不重新探测地图。</summary>

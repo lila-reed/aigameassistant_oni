@@ -50,8 +50,9 @@ const METHODS = new Map(
     oni_send_message: '正在回复玩家',
     oni_alert: '正在提醒玩家',
     oni_blueprint: '正在核对蓝图',
+    oni_reference: '正在查阅缺氧图鉴',
     oni_documents: '正在查阅文档库',
-    oni_knowledge: '正在查阅知识库',
+    oni_knowledge: '正在查阅存档和工作记忆',
     oni_history: '正在核对复盘记录',
     oni_record: '正在设置局部记录',
     oni_watch: '正在设置监测',
@@ -68,6 +69,7 @@ function label(id: unknown) {
 
 /** 只有推进并轮询工地时才报告等待，单纯下单不承诺完工。 */
 export function activity(method: string, args: Record<string, unknown>) {
+  if (method==='oni_reference' && args.op==='calculate') return '正在核算游戏参数';
   if (method === 'oni_work')
     return args.prefab ? '等待建造' + label(args.prefab) + '完成' : '等待收集' + label(args.material);
   if (method === 'oni_execute' && Array.isArray(args.actions)) {

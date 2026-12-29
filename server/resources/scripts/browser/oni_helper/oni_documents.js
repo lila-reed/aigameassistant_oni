@@ -1,20 +1,27 @@
 import { ONI_API } from '../../common/oni_helper/oni_helper_protocol.js';
+import { packName, packHint } from '../../common/oni_helper/oni_content_packs.js';
+import { node, documentId, documentLink, showDocumentText, showChapter, showEstimate } from './oni_chapter.js';
+import { showFootprints } from './oni_footprint_view.js';
 
 const get = id => document.getElementById(id);
 const endpoint = ONI_API.documents;
-
-/** 所有文档字段按原文显示。Markdown、文件名和摘要均不解释为 HTML。 */
-function node(tag, text) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  return element;
-}
+const category = entry => entry.kind==='tip' || entry.managed ? 'short' : entry.source==='handbook' ? 'book' : 'player';
+const sourceLabel = entry => entry.kind==='tip' ? '内置短文' : entry.source === 'handbook' ? '内置攻略'
+  : entry.managed ? '公共短文' + (entry.archived ? ' · 已停用' : '') : '玩家文档';
 
 /** 独立维护玩家的文档与索引。切换工作区保留未提交的表单。 */
-export function setupDocuments(api) {
+export function setupDocuments(api, viewer) {
   const list = get('document-list');
   const query = get('document-query');
   const message = get('document-message');
+  const filters = [...get('document-filters').querySelectorAll('button')];
+  let filter = 'all';
+  function chooseFilter(kind) {
+    filter=kind;
+    for(const button of filters)button.setAttribute('aria-pressed',String(kind===button.dataset.kind));
+    renderList();
+  }
+  for(const button of filters)button.onclick=()=>chooseFilter(button.dataset.kind);
   const editor = get('document-editor');
   const placeholder = get('document-placeholder');
   const preview = get('document-preview');
@@ -34,7 +41,9 @@ export function setupDocuments(api) {
 
   function focusDetail() {
     const detail = get('document-detail');
-    if (matchMedia('(max-width:720px)').matches || (!editor.hidden && title.getBoundingClientRect().bottom > innerHeight))
+    const top = detail.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight - 120 || matchMedia('(max-width:720px)').matches ||
+        (!editor.hidden && title.getBoundingClientRect().bottom > innerHeight))
       detail.scrollIntoView({block:'start'});
     (editor.hidden ? detail : title).focus({preventScroll:true});
   }
@@ -42,21 +51,57 @@ export function setupDocuments(api) {
   function renderList() {
     const terms = query.value.toLowerCase().trim().split(/\s+/);
     const filtered = entries.filter(entry => {
-      const index = [entry.title, ...entry.keywords, entry.summary].join(' ').toLowerCase();
+      if(filter!=='all' && filter!==category(entry))return false;
+      const index = [entry.id, entry.title, ...entry.keywords, entry.summary, ...(entry.blueprints ?? []),
+        ...(entry.editions ?? []), ...(entry.editions ?? []).map(packName),
+        sourceLabel(entry)].join(' ').toLowerCase();
       return terms.every(term => index.includes(term));
     });
-    get('document-count').textContent = (query.value.trim() ? filtered.length + ' / ' : '') + entries.length + ' 篇';
+    get('document-count').textContent = (query.value.trim() || filter!=='all' ? filtered.length + ' / ' : '') + entries.length + ' 篇';
     list.replaceChildren();
     for (const entry of filtered) {
       const button = node('button', '');
       button.className = 'book';
       button.dataset.id = entry.id;
       button.setAttribute('aria-current', String(current?.id === entry.id));
-      button.append(node('strong', entry.title), node('small', entry.keywords.join(' · ')), node('span', entry.summary));
-      button.onclick = () => { if (canLeave()) void select(entry.id, true); };
+      const source = sourceLabel(entry);
+      button.append(node('strong', entry.title), node('small', [source, ...entry.keywords.slice(0, 3)].join(' · ')), node('span', entry.summary));
+      button.onclick = () => {
+        if (entry.archived) manage(entry.id);
+        else jump(entry.id);
+      };
       list.append(button);
     }
     if (!filtered.length) list.append(node('small', entries.length ? '没有匹配的文档。' : '文档库尚无记录。'));
+  }
+
+  function jump(id, source = false) {
+    if (!canLeave()) return;
+    const target=entries.find(entry=>entry.id===id);
+    if (!target) {
+      message.textContent='引用的文档已移除或不在当前索引中。请刷新索引。';
+      return;
+    }
+    if(target.archived)return manage(id);
+    const origin=current?.id;
+    if(origin!==id){
+      if(origin)history.replaceState({paragraph:id},'', '#'+origin);
+      history.pushState({paragraph:source?origin:undefined},'', '#'+id);
+    }
+    void select(id,true,source?origin:undefined);
+  }
+  window.addEventListener('popstate',event=>{
+    const id=location.hash.slice(1);
+    if(get('documents').hidden || !documentId.test(id))return;
+    if(canLeave())void select(id,true,event.state?.paragraph);
+    else if(current)history.replaceState({},'','#'+current.id);
+  });
+
+  function manage(id) {
+    get('book-query').value = id;
+    get('book-layer').value = 'document';
+    get('book-status').value = '';
+    get('show-library').click();
   }
 
   function hasChanges() {
@@ -79,15 +124,54 @@ export function setupDocuments(api) {
       return;
     }
     get('document-title').textContent = current.title;
+    get('document-kind').textContent=sourceLabel(current);
+    get('document-id').textContent=current.id;
+    const sources=get('document-sources');
+    sources.hidden=!current.sources?.length;
+    sources.replaceChildren();
+    if(!sources.hidden) {
+      sources.append(node('strong','回到来源段落'));
+      for(const id of current.sources){
+        const chapter=entries.find(e=>e.id===id);
+        sources.append(documentLink(id,chapter?.title??id,ref=>jump(ref,true)));
+      }
+    }
     get('document-keywords').replaceChildren(...current.keywords.map(word => node('span', word)));
     get('document-summary').textContent = current.summary;
-    get('document-path').textContent = current.path;
-    get('document-text').textContent = current.text;
+    const builtIn = current.source === 'handbook';
+    for (const id of ['edit-document', 'delete-document']) get(id).hidden = builtIn || !!current.managed;
+    get('manage-document').hidden = !current.managed;
+    get('document-path').parentElement.hidden = builtIn;
+    get('document-path').textContent = current.path ?? '';
+    const links = get('document-blueprints');
+    links.hidden = !builtIn;
+    links.replaceChildren();
+    const body = get('document-text');
+    body.classList.toggle('handbook', builtIn);
+    if (builtIn) {
+      links.append(node('small', ['只读', ...(current.editions ?? []).map(packName)].join(' · ')));
+      for (const {library, title, footprint, ...profile} of current.related ?? []) {
+        const button = node('button', title ? '蓝图 · ' + title : library + ' 暂不可用');
+        if (title && profile.editions) {
+          button.title = packHint(profile);
+          if (footprint) button.append(node('small', ' · ' + footprint.size.join('×') + ' · ' + footprint.area + ' 格'));
+          if (profile.buildingDlc || profile.targetDlc) button.append(node('small', ' · ' + button.title));
+        }
+        button.type = 'button';
+        button.disabled = !title;
+        button.onclick = () => viewer.openCard({library});
+        links.append(button);
+      }
+      if(current.kind==='tip')showDocumentText(body,current.text,jump);
+      else showChapter(body, current.text, jump);
+      showFootprints(body, current.related ?? [], library=>viewer.openCard({library}), current.id);
+      showEstimate(body, current.id);
+    } else showDocumentText(body,current.text,jump);
     mode(preview);
   }
 
   /** 快速切换记录时，丢弃较早返回的请求。 */
-  async function select(id, focus = false) {
+  async function select(id, focus = false, paragraph) {
     const ticket = ++revision;
     mode(placeholder, '正在读取文档…');
     message.textContent = '';
@@ -97,7 +181,14 @@ export function setupDocuments(api) {
       if (ticket !== revision) return;
       current = entry;
       showCurrent();
-      if (focus) focusDetail();
+      const ref = paragraph && [...get('document-text').querySelectorAll('.document-ref')].find(el=>el.dataset.id===paragraph);
+      if (ref) {
+        ref.scrollIntoView({block:'center'});
+        ref.focus({preventScroll:true});
+      } else if (focus) {
+        focusDetail();
+        get('document-detail').scrollIntoView({block:'start'});
+      }
     } catch (error) {
       if (ticket === revision) mode(placeholder, error.message);
     }
@@ -113,12 +204,13 @@ export function setupDocuments(api) {
       get('guide-path').textContent = data.guide.path;
       get('guide-text').textContent = data.guide.text;
       get('index-path').textContent = data.indexPath;
-      entries = data.entries;
+      entries = [...data.entries, ...(data.handbook ?? [])];
       current = undefined;
       renderList();
-      const selected = entries.find(item => item.id === id) ?? entries[0];
+      const selected = entries.find(item => !item.archived && (!id || item.id === id));
       message.textContent = '';
       if (selected) await select(selected.id);
+      else if(id) mode(placeholder,'未找到该文档，可能已删除或停用。请从列表中重新选择。');
       else showCurrent();
       if (notice) message.textContent = notice;
     } catch (error) {
@@ -159,6 +251,8 @@ export function setupDocuments(api) {
       const removed = body.action === 'delete';
       mode(placeholder, '正在刷新文档…');
       query.value = '';
+      chooseFilter('all');
+      history.replaceState({},'',removed?location.pathname+location.search:'#'+result.id);
       current = undefined;
       await load(removed ? undefined : result.id, removed ? '已删除索引记录和正文文件。' : '已保存文档和索引。');
     } catch (error) {
@@ -214,6 +308,7 @@ export function setupDocuments(api) {
     event.currentTarget.textContent = content.hidden ? '查看指引' : '收起指引';
   };
   get('reload-documents').onclick = () => { if (canLeave()) void load(); };
+  get('manage-document').onclick = () => { if (current?.managed) manage(current.id); };
   get('new-document').onclick = () => edit();
   get('edit-document').onclick = () => edit(current);
   get('cancel-document').onclick = () => { if (canLeave()) showCurrent(); };
@@ -223,5 +318,12 @@ export function setupDocuments(api) {
   };
   query.oninput = renderList;
   text.oninput = lengthHint;
-  return () => { if (editor.hidden && !busy) return load(); };
+  return id => {
+    if (!editor.hidden || busy) return;
+    if (id && documentId.test(id)) {
+      query.value='';
+      return load(id);
+    }
+    return load();
+  };
 }

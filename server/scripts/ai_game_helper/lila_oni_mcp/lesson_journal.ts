@@ -53,6 +53,9 @@ export class LessonJournals {
     let calls=0;
     const usage={input:0,output:0,cached:0,searchCalls:0,elapsedMs:0};
     let missingUsage=0;
+    // 子会话的用量已经在 assistant.usage.jobs 内。不要再把 team-end 事件相加。
+    const teamUsage={jobs:0,completed:0,calls:0,reportedInput:0,reportedOutput:0,reportedCached:0,
+      missingUsage:0,missingCached:0,sections:0,reused:0,repeated:0,reportRefs:0};
     /** 保留任务和每轮运行各自的编号。 */
     const write=(entry:object)=>out.writeFile(JSON.stringify({...entry,lessonId:item.id})+'\n');
     try {
@@ -73,6 +76,19 @@ export class LessonJournals {
               if(row.kind==='assistant') {
                 finished=true;
                 if(!Number.isFinite(row.usage?.input)||!Number.isFinite(row.usage?.output))missingUsage++;
+                if(Array.isArray(row.usage?.jobs))for(const job of row.usage.jobs){
+                  if(!job||typeof job!=='object')continue;
+                  teamUsage.jobs++;
+                  if(Array.isArray(job.via))teamUsage.reportRefs+=job.via.length;
+                  if(job.status==='done')teamUsage.completed++;
+                  for(const key of ['calls','sections','reused','repeated'] as const)
+                    if(Number.isFinite(job[key]))teamUsage[key]+=job[key];
+                  if(!Number.isFinite(job.input)||!Number.isFinite(job.output))teamUsage.missingUsage++;
+                  if(Number.isFinite(job.input))teamUsage.reportedInput+=job.input;
+                  if(Number.isFinite(job.output))teamUsage.reportedOutput+=job.output;
+                  if(Number.isFinite(job.cached))teamUsage.reportedCached+=job.cached;
+                  else teamUsage.missingCached++;
+                }
                 for(const key of Object.keys(usage) as (keyof typeof usage)[])
                   if(Number.isFinite(row.usage?.[key]))usage[key]+=row.usage[key];
               }
@@ -85,7 +101,7 @@ export class LessonJournals {
           if(!finished)missing.push(id);
         }
         await write({kind:'lesson-summary',utc:new Date().toISOString(),phase:item.phase,
-          result:item.result,feedback:item.feedback,runs:seen.size,toolCalls:calls,usage,missingUsage,incompleteRuns:missing});
+          result:item.result,feedback:item.feedback,runs:seen.size,toolCalls:calls,usage,...(teamUsage.jobs&&{teamUsage}),missingUsage,incompleteRuns:missing});
       } finally { await out.close(); }
       await rename(temp,path);
     } finally { await rm(temp,{force:true}); }

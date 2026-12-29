@@ -30,6 +30,7 @@ namespace Lila.OniMcp
 
             // 跟随原生可食用实体表。储物内部的物品使用容器当前位置，先核查可见性再解析状态。
             var rowsById = new Dictionary<int, JObject>();
+            var rails = new RailSnapshot();
             foreach (var edible in Components.Edibles)
             {
                 if (edible == null) continue;
@@ -37,18 +38,21 @@ namespace Lila.OniMcp
                 if (pickup == null) continue;
                 var storage = pickup.storage;
                 var owner = storage == null ? null : storage.gameObject;
-                int cell = Grid.PosToCell(owner == null ? edible.gameObject : owner);
-                if (!Grid.IsWorldValidCell(cell) || Grid.WorldIdx[cell] != activeWorld || !Grid.IsVisible(cell)) continue;
+                int? railCell = rails.CellOf(pickup);
+                int cell = railCell ?? Grid.PosToCell(owner == null ? edible.gameObject : owner);
+                if (!BuriedMarkers.IsExposed(pickup, cell) || Grid.WorldIdx[cell] != activeWorld) continue;
                 int x, y;
                 Grid.CellToXY(cell, out x, out y);
                 bool carried = owner != null && owner.GetComponent<MinionIdentity>() != null;
-                string location = owner == null ? "ground" : carried ? "duplicant_inventory" : "storage";
+                string location = railCell.HasValue ? "conveyor" :
+                    owner == null ? "ground" : carried ? "duplicant_inventory" : "storage";
                 AddFood(rowsById, edible.gameObject, activeWorld, x, y, location, owner,
                     owner == null || carried ? (bool?)false : IsProductionStorage(owner));
             }
 
             List<JObject> ordered = rowsById.Values.OrderBy(row => (int)row["id"]).ToList();
             var items = new JArray(ordered.Skip(offset).Take(limit));
+            Survey.AddGroundAccess(items);
             return new JObject
             {
                 ["group"] = "food_access",
@@ -59,7 +63,7 @@ namespace Lila.OniMcp
                 ["offset"] = offset,
                 ["limit"] = limit,
                 ["items"] = items,
-                ["limitations"] = "Cached group navigation, pickup chore filter and personal consumable rules are independent. Current eater and reservation owner are unknown."
+                ["limitations"] = "Group cache includes sweepers. Conveyor cargo and items held by SolidTransferArm are in transit. Ground only: permittedGroundPickup tests visible pickup stances for permitted crew. Null is unknown. Check chore rules, storage, reservations and hazards separately."
             };
         }
 
@@ -96,6 +100,8 @@ namespace Lila.OniMcp
             catch { }
 
             JObject freshness = ReadFreshness(item, rot);
+            if (rot != null && nativeFoodCanRot == true)
+                AddPreservationConditions(freshness, item, rot, world, Grid.XYToCell(x, y));
             JObject disease = ReadDisease(primary);
             bool? reachable = null;
             try { reachable = pickup.IsReachable(); }
@@ -117,7 +123,7 @@ namespace Lila.OniMcp
                 ["nativeEatChoreAllowed"] = eatChoreAllowed.HasValue ? (JToken)eatChoreAllowed.Value : JValue.CreateNull(),
                 ["nativeEatPermissionMeaning"] = "Pickupable.isChoreAllowedToPickup(Eat); does not evaluate a specific duplicant's diet",
                 ["canNavigateToByAnyDuplicantCached"] = reachable.HasValue ? (JToken)reachable.Value : JValue.CreateNull(),
-                ["navigationMeaning"] = "Pickupable.IsReachable cached from native MinionGroupProber reachability; not a per-duplicant route test",
+                ["navigationMeaning"] = "Pickupable.IsReachable includes sweeper reach. For people check permittedGroundPickup and navigation with pickupId.",
                 ["reservedAmount"] = pickup.ReservedAmount,
                 ["storageOwnerId"] = ownerPrefab == null ? (JToken)JValue.CreateNull() : new JValue(ownerPrefab.InstanceID),
                 ["storageOwnerPrefab"] = ownerPrefab == null ? (JToken)JValue.CreateNull() : new JValue(ownerPrefab.PrefabTag.Name),
@@ -159,7 +165,11 @@ namespace Lila.OniMcp
             }
             catch { }
             double? fraction = null;
-            try { fraction = rot.RotConstitutionPercentage; }
+            try
+            {
+                double raw = rot.RotConstitutionPercentage;
+                if (!double.IsNaN(raw) && !double.IsInfinity(raw)) fraction = raw;
+            }
             catch { }
             return new JObject
             {
@@ -168,6 +178,27 @@ namespace Lila.OniMcp
                 ["preserveTemperatureK"] = rot.PreserveTemperature,
                 ["rotTemperatureK"] = rot.RotTemperature
             };
+        }
+
+        /// <summary>零千卡食材可能没有 Edible。按实际腐败组件判读，不反推是否准吃或可堆肥。</summary>
+        internal static JObject IngredientFreshness(GameObject item, int world, int cell)
+        {
+            var rot = item.GetSMI<Rottable.Instance>();
+            if (rot == null) return null;
+            var freshness = ReadFreshness(item, rot);
+            AddPreservationConditions(freshness, item, rot, world, cell);
+            return freshness;
+        }
+
+        /// <summary>物品的模拟位置与当前取货格一致时才附加温区和气氛，避免轨道、搬运和库存残留坐标。</summary>
+        private static void AddPreservationConditions(JObject freshness, GameObject item, Rottable.Instance rot, int world, int position)
+        {
+            int cell = Grid.PosToCell(item);
+            if (cell != position || !Grid.IsWorldValidCell(cell) || Grid.WorldIdx[cell] != world || !Grid.IsVisible(cell)) return;
+            freshness["refrigeration"] = Rottable.RefrigerationLevel(rot).ToString();
+            int above = Grid.CellAbove(cell);
+            if (Grid.IsWorldValidCell(above) && Grid.WorldIdx[above] == world && Grid.IsVisible(above))
+                freshness["atmosphere"] = Rottable.AtmosphereQuality(rot).ToString();
         }
 
         /// <summary>Reports primary-element disease ID and germs, identifying food-poisoning germs when known.</summary>

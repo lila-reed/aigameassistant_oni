@@ -36,6 +36,7 @@ export async function crewPlan(
   const compact = initial.map(dupe => ({
     id: dupe.id,
     name: dupe.name,
+    ...(dupe.prefab ? { prefab: dupe.prefab } : {}),
     attributes: dupe.attributes,
     skills: dupe.skills,
     workPriorities: dupe.workPriorities,
@@ -47,10 +48,10 @@ export async function crewPlan(
     '根据用户任务和给出的复制人证据，决定是否需要执行复制人改名、作息错峰或任务类别优先级调整。只规划明确属于用户任务的最小必要改动；证据不足或任务不涉及这些操作时返回空 actions。',
     '只返回 JSON 对象：{"actions":[...] }，最多 16 项。允许：',
     '- {"action":"rename","args":{"id":复制人数字ID,"name":"新名字"}}',
-    '- {"action":"schedule","args":{"id":复制人数字ID,"offset":0到23整数}}，0 表示不轮转。',
+    '- {"action":"schedule","args":{"id":复制人数字ID,"offset":0到23整数}}，可找回 MCP 标记对应的原日程时相对原表整体顺移，不累加，0 回原表。否则相对当前表。每 24 格独立轮转，仿生人 72 格表须核三天的维护窗口。偏移不增加睡眠或休息格。',
     '- {"action":"work_priority","args":{"id":复制人数字ID,"categories":[可用工作类别ID...],"priority":0到5整数}}；一次可给同一人多个类别。',
     'categories 只能选该复制人 workPriorities 对象中已有的类别键。不要发明 ID、动作、字段或证据；不要输出解释文字。',
-    '用户任务只授权对应类型的操作。优先级 3 普通、4 高、5 最高，不禁用基本工作。offset 是相对原始日程的绝对偏移，重复执行不累加。',
+    '用户任务只授权对应类型的操作。优先级 3 普通、4 高、5 最高，不禁用基本工作。若原表不明且偏移要求有歧义，保留现状。',
   ].join('\n');
   let raw: unknown;
   try { raw = await decide(instructions, compact); }
@@ -94,7 +95,7 @@ export async function crewPlan(
 export async function previewManagement(input:JsonObject,call:Parameters<typeof crewPlan>[2]) {
   if(Object.keys(input).some(key=>key!=='op'&&key!=='actions') ||
     !Array.isArray(input.actions)||!input.actions.length||input.actions.length>MAX_ACTIONS)
-    throw new Error('管理预检仅传 {actions:[{action,args}]}，每批 1–16 项。');
+    throw new Error('管理预检仅传 {actions:[{action,args}]}，每批 1–16 项。施工用 {op:"validate",world,steps}。挖掘步骤传 {action:"dig",x,y}，确认允许挖掘再在顶层设 allowDig:true。');
   // 仅预览接受旧的扁平 type 写法，执行接口仍严格校验 action 和 args。
   const rows=input.actions.map((item,index)=>{
     if(!isObject(item))throw new Error('第 '+(index+1)+' 项须为动作对象。');
@@ -142,6 +143,7 @@ function matches(action: CrewAction, before: Crew, after?: Crew): boolean {
 interface Crew {
   id: number;
   name: string;
+  prefab?: string;
   attributes: JsonObject;
   skills: unknown[];
   workPriorities: Record<string, number>;
@@ -157,6 +159,7 @@ async function readCrew(call: (method: string, args: Record<string, unknown>) =>
   return items.filter((item: any) => Number.isInteger(item?.id) && typeof item?.name === 'string').map((item: any) => ({
     id: item.id,
     name: item.name,
+    ...(typeof item.prefab === 'string' ? { prefab: item.prefab } : {}),
     attributes: isObject(item.attributes) ? item.attributes : {},
     skills: Array.isArray(item.skills) ? item.skills : [],
     workPriorities: numericMap(item.workPriorities),
@@ -194,7 +197,7 @@ function validateCrewAction(value: unknown, byId: Map<number,Crew>): CrewAction 
   if (value.action === 'schedule') {
     exactKeys(args, ['id', 'offset']);
     if (!Number.isInteger(args.offset) || (args.offset as number) < 0 || (args.offset as number) > 23) throw new Error('作息 offset 必须是 0..23 整数');
-    if (!dupe.schedule || dupe.schedule.blocks.length < 24) throw new Error('该复制人缺少可用完整日程');
+    if (!dupe.schedule || dupe.schedule.blocks.length < 24 || dupe.schedule.blocks.length % 24 !== 0) throw new Error('该复制人缺少可用完整日程');
     return { action: 'schedule', args: { id: dupe.id, offset: args.offset as number } };
   }
   if (value.action === 'work_priority') {

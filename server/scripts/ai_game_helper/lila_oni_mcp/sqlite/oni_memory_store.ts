@@ -90,7 +90,7 @@ interface StoredVerificationRow extends Omit<VerificationRow, 'pending'> {
   pending: number;
 }
 const LIST_ONI_MEMORY_SQL =
-  "SELECT payload FROM oni_memory WHERE owner_id = ? AND (save_id = '' OR save_id = ?) ORDER BY save_id, memory_id";
+  'SELECT payload FROM oni_memory WHERE owner_id = ? AND save_id = ? ORDER BY memory_id';
 const PUT_ONI_MEMORY_SQL = `
   INSERT INTO oni_memory (owner_id, save_id, memory_id, payload) VALUES (?, ?, ?, ?)
   ON CONFLICT(owner_id, save_id, memory_id) DO UPDATE SET payload = excluded.payload
@@ -108,7 +108,7 @@ const LIST_ONI_MEMORY_HISTORY_HEADS_SQL = `
   ) WHERE row_number = 1 ORDER BY memory_id
 `;
 
-/** 保存共享知识及各存档知识；owner 参数仅兼容旧调用方并固定映射到分区 1。 */
+/** 存放按档知识及审核、命中和验收记录。owner 参数统一映射到分区 1。 */
 export class OniMemoryStore {
   /** 复用项目的 SQLite 数据库连接。 */
   readonly #database: SqliteDatabase;
@@ -233,6 +233,7 @@ export class OniMemoryStore {
 
   /** 精确读取指定范围内的一条记忆。 */
   public read(owner: number, saveId: string, id: string): string | undefined {
+    if (!saveId) return undefined;
     owner = SHARED_SCOPE;
     const row = this.#database.prepare(READ_ONI_MEMORY_SQL).get(owner, saveId, id) as { payload: string } | undefined;
     return row?.payload;
@@ -288,22 +289,31 @@ export class OniMemoryStore {
     );
   }
 
-  /** 返回共享知识及指定存档的 payload JSON 字符串。 */
+  /** 返回指定存档的 payload JSON 字符串。 */
   public list(owner: number, saveId: string): string[] {
+    if (!saveId) return [];
     owner = SHARED_SCOPE;
     return (this.#database.prepare(LIST_ONI_MEMORY_SQL).all(owner, saveId) as Array<{ payload: string }>).map(
       ({ payload }) => payload,
     );
   }
 
-  /** 新增或替换一条共享知识或存档知识。 */
+  /** 新增或替换一条存档知识。 */
   public put(owner: number, saveId: string, id: string, payload: string): void {
+    if (!saveId) throw new Error('存档记忆必须指定 saveId');
+    let value: unknown;
+    try { value = JSON.parse(payload); }
+    catch { value = undefined; /* 保留既有的 opaque payload 行为，非 JSON 格式由读取方处理。 */ }
+    if (value && typeof value === 'object' && !Array.isArray(value) &&
+        'layer' in value && (value.layer === 'document' || value.layer === 'work'))
+      throw new Error('document 和 work 记忆不能写入存档表');
     owner = SHARED_SCOPE;
     this.#database.prepare(PUT_ONI_MEMORY_SQL).run(owner, saveId, id, payload);
   }
 
-  /** 删除共享分区或指定存档中的记忆。 */
+  /** 删除指定存档中的记忆。 */
   public remove(owner: number, saveId: string, id: string): void {
+    if (!saveId) throw new Error('删除存档记忆必须指定 saveId');
     owner = SHARED_SCOPE;
     this.#database.prepare(REMOVE_ONI_MEMORY_SQL).run(owner, saveId, id);
   }

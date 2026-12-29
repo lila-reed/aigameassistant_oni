@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>缺氧图鉴与计算</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%23106c58' d='M21 1 39 11v20L21 41 3 31V11z'/%3E%3Ccircle fill='%23f7be7c' cx='22' cy='24' r='9'/%3E%3Ccircle fill='white' cx='13' cy='13' r='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/oni_reference.css">
+  <script type="module" src="/scripts/browser/oni_helper/oni_reference.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳至主要内容</a>
+  <header class="topbar">
+    <div class="wrap masthead">
+      <a class="brand" href="#home" aria-label="缺氧图鉴首页">
+        <svg viewBox="0 0 42 42" aria-hidden="true" fill="none">
+          <path fill="currentColor" d="M21 1 39 11v20L21 41 3 31V11z"/>
+          <g stroke="white" stroke-linecap="round" stroke-width="2"><path d="m13 16 8 9 9-12"/><circle fill="#ffca77" cx="12" cy="15" r="4"/><circle fill="#7cd9c1" cx="22" cy="27" r="5"/><circle fill="white" cx="30" cy="12" r="2"/></g>
+        </svg>
+        <strong>缺氧图鉴</strong>
+      </a>
+      <form id="search-form" role="search" autocomplete="off">
+        <svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" type="search" maxlength="160" placeholder="搜索名称、俗称、机制或原生 ID" aria-label="搜索图鉴和计算器" aria-keyshortcuts="/">
+        <kbd>/</kbd>
+      </form>
+      <nav aria-label="常用功能">
+        <a id="to-calc" href="#kind=calc">计算器</a>
+        <a id="to-compare" href="#compare">对比 <b id="compare-count">0</b></a>
+        <a id="to-helper" href="/html/oni_helper.html">返回助手</a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap workspace">
+    <button id="menu" class="mobile-only" type="button" aria-expanded="false" aria-controls="rail">分类与内容包</button>
+    <aside id="rail" aria-label="分类与内容包">
+      <label class="edition"><span>内容包</span><select id="pack" aria-label="按内容包筛选"><option value="">全部内容包</option></select></label>
+      <nav id="categories" aria-label="图鉴分类"></nav>
+      <a class="about-link" href="#about">数据版本与来源 ↗</a>
+    </aside>
+    <main id="content" tabindex="-1">
+      <p class="notice" role="status">正在载入本地游戏数据…</p>
+      <noscript>此图鉴需要启用 JavaScript 才能在本地检索和计算。</noscript>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

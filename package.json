@@ -11,8 +11,10 @@
   },
   "files": [
     "server/scripts/ai_game_helper/lila_oni_mcp/plugin.cjs",
+    "server/scripts/ai_game_helper/lila_oni_mcp/reference_stdio.cjs",
     "server/config/agents/game_helper/oni_verification.json",
     "server/config/agents/game_helper/oni_library/guide.md",
+    "server/config/agents/game_helper/oni_library/handbook",
     "server/config/agents/game_helper/oni_library/blueprints",
     "server/resources",
     "doc/README.md",

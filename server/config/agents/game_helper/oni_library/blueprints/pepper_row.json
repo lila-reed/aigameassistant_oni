@@ -1,0 +1,42 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [8,6],
+  "notes": {
+    "title": "倒挂火椒与热污水支路",
+    "function": "利用温暖的污染水种火椒藤，按厨房高阶配方需要启用。",
+    "construction": "梁上保留施肥通道，底部留收割路线。确认所有液培砖翻转方向均正确。接通旁路后再引入污染水。",
+    "startup": "先种一株，查 35–85°C、可用气体、液体补足与每周期 1 kg 磷矿。观察最远一株是否得到灌溉。",
+    "remarks": "适宜作物的高温未必适宜工人。不要把供料线当作稳定排污口，停长时仍需旁通。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"HydroponicFarm","orientation":"FlipV","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"HydroponicFarm","orientation":"FlipV","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"HydroponicFarm","orientation":"FlipV","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"HydroponicFarm","orientation":"FlipV","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":5,"y":5,"prefab":"HydroponicFarm","orientation":"FlipV","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"HydroponicFarm","orientation":"FlipV","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"pipe","x":0,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":1,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":4,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":5,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":6,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":7,"y":5,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":5,"note":"从左接适温污染水。六株满载约 210 kg/周期，先保证原有污水处理不会堵塞。"},
+    {"number":2,"x":3,"y":5,"note":"液培砖开口向下。种火椒藤，留四格净高和磷矿配送路径。"},
+    {"number":3,"x":7,"y":5,"note":"末端接可退回的缓冲罐或溢流支路。检查实际灌溉优先级。"}
+  ]
+}

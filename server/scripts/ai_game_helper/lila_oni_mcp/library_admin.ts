@@ -161,7 +161,7 @@ export function manageLibrary(shelf: MemoryShelf, db: OniMemoryStore, body?: unk
         throw new Error('无法确认当前存档和会话，请刷新');
       if (accepted.layer !== 'save' && (saveId || session)) throw new Error('审核范围参数多余');
       if (accepted.layer === 'save') accepted.difficulty = 'all';
-      if (accepted.layer === 'practice' && accepted.difficulty !== 'all' && !Object.keys(accepted.difficulty).length)
+      if (accepted.layer === 'document' && accepted.difficulty !== 'all' && !Object.keys(accepted.difficulty).length)
         throw new Error('请填写难度');
     }
     if (!db.decideReview(scope.owner, target, decision === 'approve' ? 'approved' : 'rejected'))
@@ -171,7 +171,7 @@ export function manageLibrary(shelf: MemoryShelf, db: OniMemoryStore, body?: unk
         // 审核摘要可能含存档细节，仅保留在本机审核队列，不复制到共享版本历史。
         const prior = cards.find(card => card.id === pending.target?.id);
         if (pending.target && (!prior || prior.version !== pending.target.version || prior.layer !== accepted.layer ||
-            prior.archived || prior.script || prior.source.startsWith('oni_knowledge.json#')))
+            prior.archived || prior.script))
           throw Error('待修订条目版本或分类已变化，请重新审核');
         shelf.commit(accepted, prior, false, undefined, { actor: 'admin', reason });
       } catch (error) {
@@ -228,7 +228,7 @@ export function manageLibrary(shelf: MemoryShelf, db: OniMemoryStore, body?: unk
     const layer = prior?.layer ?? head?.layer;
     if (!layer || (layer === 'save' && (!scope.saveId || saveId !== scope.saveId || session !== scope.session)))
       throw new Error('无法确认恢复条目范围');
-    const pub = layer === 'practice' || layer === 'foundation';
+    const pub = layer === 'document';
     const raw = db.historyEntry(pub ? 0 : scope.owner, layer === 'save' ? scope.saveId : '', target, historyId);
     const selected = raw && JSON.parse(raw);
     if (!selected || selected.id !== target || selected.layer !== layer) throw new Error('历史版本无效');
@@ -267,7 +267,7 @@ export function manageLibrary(shelf: MemoryShelf, db: OniMemoryStore, body?: unk
   if (action === 'schedule' || action === 'cancelVerification' || action === 'pass' || action === 'fail') {
     if (
       !prior ||
-      prior.layer !== 'practice' ||
+      prior.layer !== 'document' ||
       prior.script ||
       !scope.timeline ||
       !scope.saveId ||
@@ -315,7 +315,7 @@ export function manageLibrary(shelf: MemoryShelf, db: OniMemoryStore, body?: unk
   )
     throw new Error('无法确认当前存档和时间线，请刷新');
   if (content && content.layer === 'save') content.difficulty = 'all';
-  if (item.layer === 'practice' && item.difficulty !== 'all' && !Object.keys(item.difficulty).length)
+  if (item.layer === 'document' && item.difficulty !== 'all' && !Object.keys(item.difficulty).length)
     throw new Error('请填写难度');
   const archive = action === 'archive' ? true : action === 'enable' ? false : undefined;
   const updated = shelf.commit(item, prior, action === 'remove', prior?.script, { actor: 'admin', reason }, archive);

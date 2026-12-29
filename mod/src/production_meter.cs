@@ -212,6 +212,7 @@ namespace Lila.OniMcp
             var power = new JArray();
             var seenObjects = new HashSet<int>();
             var seenItems = new HashSet<int>();
+            var rails = new RailSnapshot();
             var kcal = new Dictionary<int, double>();
             int visible = 0;
             for (int y = bottom; y < bottom + height; y++)
@@ -231,6 +232,7 @@ namespace Lila.OniMcp
                 // 原生枚举的附加位会将普通氧气、水分别序列化为 5、6，统一输出物相。
                 cellRow["state"] = element.IsGas ? "Gas" : element.IsLiquid ? "Liquid" : element.IsSolid ? "Solid" : "Vacuum";
                 cellRow["massKg"] = Grid.Mass[cell];
+                if (element.IsSolid) cellRow["unstable"] = Grid.Solid[cell] && element.IsUnstable;
                 string support = Planning.SupportedBuilding(cell);
                 if (support != null) cellRow["supportsBuilding"] = support;
                 cellRow["temperatureK"] = Grid.Temperature[cell];
@@ -247,7 +249,8 @@ namespace Lila.OniMcp
                         {
                             var item = node.gameObject;
                             var pickup = item == null ? null : item.GetComponent<Pickupable>();
-                            if (pickup != null && pickup.storage == null && seenItems.Add(item.GetInstanceID()))
+                            if (BuriedMarkers.IsExposed(pickup, cell) && pickup.storage == null &&
+                                !rails.CellOf(pickup).HasValue && seenItems.Add(item.GetInstanceID()))
                                 AddItem(ground, item, world, x, y, "ground", kcal);
                         }
                         continue;
@@ -258,7 +261,8 @@ namespace Lila.OniMcp
                     foreach (Storage storage in go.GetComponents<Storage>())
                         foreach (GameObject item in storage.items)
                             if (item != null && seenItems.Add(item.GetInstanceID()))
-                                AddItem(stored, item, world, x, y, building == null ? "carried" : "building-storage", kcal);
+                                AddItem(stored, item, world, x, y, building == null ? "carried" :
+                                    go.GetComponent<SolidTransferArm>() != null ? "sweeper" : "building-storage", kcal);
                     EnergyConsumer consumer = go.GetComponent<EnergyConsumer>();
                     if (consumer != null) power.Add(new JObject { ["world"] = world, ["x"] = x, ["y"] = y,
                         ["buildingId"] = id, ["prefab"] = prefab == null ? go.name : prefab.PrefabTag.Name,

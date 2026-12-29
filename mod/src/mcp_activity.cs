@@ -36,6 +36,7 @@ namespace Lila.OniMcp
             ["sandbox_paint"]="沙盒绘制", ["sandbox_heat"]="沙盒调温", ["sandbox_flood"]="沙盒填充",
             ["sandbox_sprinkle"]="沙盒喷洒", ["sandbox_destroy"]="沙盒擦除", ["sandbox_clear"]="沙盒清理地面",
             ["sandbox_debris"]="沙盒投放资源", ["sandbox_reveal"]="沙盒揭示地图", ["sandbox_story"]="沙盒放置故事",
+            ["sandbox_apply_valve_flow"]="沙盒应用普通阀限流", ["sandbox_unentomb_geyser"]="沙盒挖开喷口",
             ["sandbox_build"]="沙盒瞬建", ["sandbox_remove"]="沙盒移除建筑", ["sandbox_connect"]="沙盒调整线路",
             ["sandbox_spawn_entity"]="沙盒生成实体", ["sandbox_adjust_stress"]="沙盒调整压力", ["sandbox_remove_critter"]="沙盒管理动物",
             ["plant"]="安排播种", ["uproot"]="安排拔除作物", ["compost_food"]="标记带菌食物堆肥", ["connect"]="调整已建线路",

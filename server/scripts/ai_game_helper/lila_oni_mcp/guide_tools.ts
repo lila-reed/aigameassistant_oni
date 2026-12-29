@@ -159,7 +159,7 @@ export function guideTools(options: GuideToolsOptions): {
     },
   };
   const handlers:Record<string,ToolHandler> = {oni_search:guide};
-  let instructions = '\n' + (options.preferSearch ? config.webSearch.sparseLibrary : '') + config.webSearch.instructions + ' 本轮最多搜索 ' + maxCalls + ' 次。';
+  let instructions = '\n' + (options.preferSearch ? config.webSearch.preferSearch : '') + config.webSearch.instructions + ' 本轮最多搜索 ' + maxCalls + ' 次。';
   if (screener) {
     instructions += ' 首先查看筛选索引，根据任务选择相关条目，数字、争议和施工依据需用 oni_search_read 阅读具体摘录再采用。';
     tools.oni_search_read = {

@@ -1,0 +1,47 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [
+    12,
+    4
+  ],
+  "notes": {
+    "title": "粘胶棕榈下层送硫",
+    "function": "与上方 wide_farm 同宽，一臂接三块宽液培砖。含供料口和承接地面，未含种植层、上游装载器和收木设备。",
+    "construction": "本图左下角对齐种植图左下角向下四格。先铺底板与轨道，保持三格净高，再封上层。左下空格接现有通道或梯井。",
+    "startup": "接入 120 W 电源和硫轨道，确认三株都能收到硫。按格核实落点、施肥状态、砖内库存和长势。",
+    "remarks": "若已有楼下走廊，先查已有底板能否复用。靠得过近时，两侧的供料路径可能被支撑砖遮挡。外部供硫、计量、温控和人员出入口另接。"
+  },
+  "items": [
+    {"kind":"building","x":1,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":1,"prefab":"SolidTransferArm","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":2,"y":3,"prefab":"SolidVent","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Solid","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"pipe","x":0,"y":3,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":1,"y":3,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":3,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1},
+    {"kind":"wire","x":0,"y":3,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":1,"y":3,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":2,"y":3,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":3,"y":3,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":3,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":3,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":6,"y":3,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":9},
+    {"kind":"wire","x":6,"y":2,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"wire","x":6,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":3,"note":"从左端接供电和只送硫磺的运输轨道。已有合适的下层通道，可按现场只装臂和供料口。"},
+    {"number":2,"x":2,"y":3,"note":"滑槽下方留出无阻隔的落料路径。硫应落到 (2,1)，保持干燥可达。"},
+    {"number":3,"x":6,"y":1,"note":"臂心到左、右砖横差四格。查同一臂能否从落料点送到上排 (2,4)、(6,4)、(10,4)。"},
+    {"number":4,"x":10,"y":3,"note":"上方对齐第三株支撑砖。每次增三株先确认约 60 kg/周期的额外硫源，并另留采收和木材出路。"}
+  ]
+}

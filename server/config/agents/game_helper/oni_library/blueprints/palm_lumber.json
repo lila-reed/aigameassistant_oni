@@ -1,0 +1,44 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [
+    12,
+    7
+  ],
+  "notes": {
+    "title": "三株粘胶棕榈收木线",
+    "function": "沿用 wide_farm 三株的 12×7 格空间，把收木臂、装载器和短轨放在树顶。木材在右端集中落地。",
+    "construction": "替代 wide_farm，二者只选其一。有供电的走廊从左接线。种植层下方另接一排 palm_feeder，组合总高十一格。",
+    "startup": "为一台清扫器和装载器合计预留 240 W，装载器只收粘胶木材。每轮三株共 2100 kg。查左端和右端实物确已进入装载器。",
+    "remarks": "留到自然掉落约每 30 周期收一次。若复制人主动采收，另留入口并核每株可达。轨道延长到仓库前，检查下游容量、堵塞与回送。"
+  },
+  "items": [
+    {"kind":"building","x":2,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"SolidTransferArm","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":8,"y":4,"prefab":"SolidConduitInbox","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[0,0],[0,1]],"ports":[{"x":0,"y":1,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"Solid","direction":"output"},{"x":0,"y":1,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":11,"y":5,"prefab":"SolidVent","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Solid","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"pipe","x":8,"y":4,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4},
+    {"kind":"pipe","x":8,"y":5,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":10},
+    {"kind":"pipe","x":9,"y":5,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":10,"y":5,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":11,"y":5,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["IronOre"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1},
+    {"kind":"wire","x":3,"y":5,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":4,"y":5,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":5,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":6,"y":5,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":7,"y":5,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":8,"y":5,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":2,"y":0,"note":"三块宽液培砖的中心横坐标为 2、6、10。选粘胶棕榈，每株占三格宽，至少四格净高。"},
+    {"number":2,"x":4,"y":3,"note":"这一格留空。临时托料砖会遮住臂到最左一堆木材的路径。"},
+    {"number":3,"x":6,"y":5,"note":"清扫臂收取 (2,1)、(6,1)、(10,1) 的木材，接入左侧供电。采收任务仍需人做，或等自然落木。"},
+    {"number":4,"x":8,"y":4,"note":"装载器只勾粘胶木材，禁止人工补装。下层补硫另接 palm_feeder。"},
+    {"number":5,"x":11,"y":5,"note":"出口供试车。落点 (11,1) 在本臂回收范围外。接长轨道时用延长线替换滑槽，复查相邻模块的臂。"},
+    {"number":6,"x":6,"y":6,"note":"与原种植层对齐时保留顶排空间。接入上一层前先核对管线和顶板高度。"}
+  ]
+}

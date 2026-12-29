@@ -20,6 +20,8 @@ export interface ExcavationCell extends ExcavationPoint {
   massKg?: number;
   /** 当前天然实心格上方落地或下方悬挂的设备。 */
   supportsBuilding?: string;
+  /** 当前可见实心格的原生不稳定标记。旧版缺省。 */
+  unstable?: boolean;
 }
 
 const FALLING = new Set(['Sand','Regolith','Snow','CrushedRock','CrushedIce','ToxicSand']);
@@ -75,6 +77,45 @@ export function excavationQueries(points:ExcavationPoint[],world:number,width:nu
     width:Math.min(width-x,CHUNK_WIDTH+2),height:Math.min(height-y,CHUNK_HEIGHT+LOOK_ABOVE)}));
 }
 
+/** 仅向支持原生不稳定标记的 MOD 查落点。先清掉整批下方拟挖段的情形也要考虑。 */
+export function fallQueries(points:ExcavationPoint[],cells:ExcavationCell[],world:number){
+  const terrain=new Map(cells.filter(c=>c.visible&&c.world===world).map(c=>[position(c.x,c.y),c]));
+  const removed=new Set(points.map(p=>position(p.x,p.y)));
+  const tests=new Map<string,{group:'fall_column';world:number;x:number;y:number;toY:number}>();
+  for(const {x,y} of points){
+    const here=terrain.get(position(x,y)),above=terrain.get(position(x,y+1));
+    if(phase(here?.state)!=='Solid'||above?.unstable!==true)continue;
+    let bottom=y;
+    while(bottom>0&&removed.has(position(x,bottom-1)))bottom--;
+    // 同一连挖段先拿掉最下方支撑时，紧连的落料最多。上层另有稳定夹层时再测其下方贯通的情形。
+    if(here?.unstable&&bottom<y&&phase(terrain.get(position(x,y-1))?.state)==='Solid')continue;
+    tests.set(position(x,y),{group:'fall_column',world,x,y:bottom,toY:y});
+  }
+  return [...tests.values()];
+}
+
+/** 与现有挖掘预检一起在下单前回报。没有梯子或杆的短落差不据此拒绝整批挖掘。 */
+export function fallRisks(queries:ReturnType<typeof fallQueries>,replies:ReadonlyArray<{error?:unknown;data?:any}>,
+    points:ReadonlyArray<ExcavationPoint>=[]){
+  const removed=new Set(points.map(p=>position(p.x,p.y)));
+  const risks:{x:number;y:number;reason:string}[]=[];
+  for(const [i,q] of queries.entries()){
+    const r=replies[i],d=r?.data,s=d?.estimate;
+    const reject=(reason:string)=>risks.push({x:q.x,y:q.toY,reason});
+    if(r?.error||d?.group!==q.group||d.world!==q.world||d.x!==q.x||d.y!==q.y||d.toY!==q.toY||
+        !Number.isInteger(d.unstableCells)||d.unstableCells<1||!s||!Number.isInteger(s.bottomY)||!Number.isInteger(s.topY)||
+        !Number.isInteger(s.ladderCells)||!Number.isInteger(s.poleCells)){
+      reject('上方有不稳定格，未核实承接面或落点。分段查 fall_column，保留支撑。');
+    }else if(d.floor?.dig===true||(Number.isInteger(d.floor?.y)&&removed.has(position(q.x,d.floor.y)))){
+      reject('X'+q.x+' 的承接面 Y'+d.floor.y+' 也有开挖，落距可能更大。先保留支撑，按下面的开挖单重查整段。');
+    }else if(s.ladderCells>0||s.poleCells>0){
+      reject('X'+q.x+' 上方有'+(d.partial?'至少':'')+d.unstableCells+'格可能下坠，预计覆盖 Y'+s.bottomY+'–'+s.topY+
+        '，含梯子 '+s.ladderCells+' 格、滑杆 '+s.poleCells+' 格。先从侧面清松散层或另建承接台。');
+    }
+  }
+  return risks;
+}
+
 /** 移除实心格可能破坏设备支撑、直接放液，或使上方沙柱和液体失去支撑。 */
 export function excavationRisks(points:ExcavationPoint[],cells:ExcavationCell[],world:number) {
   const map=new Map(cells.filter(c=>c.visible&&c.world===world).map(c=>[position(c.x,c.y),c]));
@@ -96,7 +137,7 @@ export function excavationRisks(points:ExcavationPoint[],cells:ExcavationCell[],
     if(check(map.get(position(x-1,y)))||check(map.get(position(x+1,y))))continue;
     for(let dy=1;dy<=LOOK_ABOVE;dy++){
       const k=position(x,y+dy),above=map.get(k);
-      if(!above||check(above)||(!removed.has(k)&&!FALLING.has(above.element??''))) break;
+      if(!above||check(above)||(!removed.has(k)&&!(above.unstable??FALLING.has(above.element??'')))) break;
     }
   }
   return risks;

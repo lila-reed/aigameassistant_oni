@@ -11,7 +11,7 @@ export const DEFAULT_TOOLS: ToolSettings = {knowledge:true, documents:true, sear
 export function toolRestrictions(settings: ToolSettings) {
   const disabled = [
     !settings.knowledge && 'oni_knowledge',
-    !settings.documents && 'oni_documents',
+    !settings.documents && 'oni_documents、oni_reference',
     !settings.search && 'oni_search、oni_search_read',
   ].filter(Boolean);
   return disabled.length ? '玩家已关闭 '+disabled.join('、')+'。忽略要求调用这些工具的提示，不得声称已查阅。' : '';

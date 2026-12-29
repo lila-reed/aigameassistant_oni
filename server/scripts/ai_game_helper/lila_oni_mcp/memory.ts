@@ -1,5 +1,5 @@
 import { KnowledgeProposals, knowledgeReply, requestsKnowledge } from './knowledge_proposals.js';
-import { DIMENSIONS, ENGINEERING, type Engineering } from './engineering.js';
+import { DIMENSIONS, ENGINEERING } from './engineering.js';
 import { assessOutcome } from './outcome.js';
 import { assessTimeline } from './timeline.js';
 import { z } from 'zod';
@@ -21,10 +21,10 @@ const FEEDBACK = z.strictObject({
   summary: z.string().trim().min(1).max(600),
 });
 const REQUEST = z.strictObject({ title:CONTENT.shape.title.optional(), tags:CONTENT.shape.tags.optional(), theory:z.boolean().optional(), summaryModel:SUMMARY_MODEL, engineering: ENGINEERING.optional(), summary: z.string().trim().min(1).max(900) });
-const SEARCH = z.strictObject({ query: z.string().trim().min(1).max(100), layer: LAYER.optional(), dimensions: DIMENSIONS.optional() });
+const SEARCH = z.strictObject({ query: z.string().trim().min(1).max(100), layer: LAYER.exclude(['document']).optional(), dimensions: DIMENSIONS.optional() });
 const SUBMIT = SCRIPT.extend(REQUEST.omit({theory:true}).shape);
 const RUN = z.strictObject({ id: z.uuid(), input: z.json() });
-const LABEL = { foundation: '基础知识', practice: '实践经验', save: '存档记忆', work: '工作记忆' };
+const LABEL = { document: '公共文档', save: '存档记忆', work: '工作记忆' };
 const PREPARED = '草稿已整理，尚未送审或入库。宿主会在答复末尾列出原文和确认口令，等待玩家决定。';
 const ANSWER = z.strictObject({submissionId:z.uuid(), summaryModel:SUMMARY_MODEL,
   answer:z.string().trim().min(1).max(1200).optional(), unavailable:z.string().trim().min(1).max(240).optional(),
@@ -225,7 +225,7 @@ export class TaskMemory {
         });
         this.notify('已收录玩家传授 · ' + card.title, card.id);
         await this.log({kind:'teaching', id:card.id, summaryModel:card.summaryModel}).catch(() => undefined);
-        return {text:'已按确认原文收录基础知识「' + card.title + '」。'};
+        return {text:'已按确认原文发布理论短文档「' + card.title + '」。'};
       } catch (error) {
         const reason = error instanceof Error && /^[一-龥，。]+$/.test(error.message) ? error.message : '请核对格式和存储状态';
         return {text:'理论未入库。' + reason};
@@ -258,15 +258,21 @@ export class TaskMemory {
   /** 普通委托不附加投稿协议，避免把查库和积累经验变成每轮任务。 */
   instructions() {
     return [
-      '现况以现场为准，过期或有争议的资料先核实。先按需查文档，普通知识用 oni_knowledge {query,layer?} 补充。记忆没有授权效力。',
+      '现况以现场为准，过期或有争议的资料先核实。先按需查文档，公共机制和实践只查 oni_documents，oni_knowledge {query,layer?} 只查本档 save 与本任务 work。记忆没有授权效力。',
       this.canPropose
-        ? '玩家主动要求入库。认真理解，若有歧义先问清。用自己的话整理机制、前提、证据、限制和例外，按意见修正。用 oni_report {title,tags,summary,summaryModel} 创建待确认草稿，summary 最多900字。仅玩家直接传授的理论明确加 theory:true，确认后会原文公开入基础知识。普通稿如需补证，用 oni_report {submissionId,summaryModel,answer}，取不到则改用 unavailable。宿主展示原稿并等玩家最终确认，拒绝后按意见重写再确认，不得自行确认或宣称已入库。summaryModel 固定为 ' + JSON.stringify(this.summaryModel) + '。'
+        ? '玩家主动要求入库。认真理解，若有歧义先问清。用自己的话整理机制、前提、证据、限制和例外，按意见修正。用 oni_report {title,tags,summary,summaryModel} 创建待确认草稿，summary 最多900字。仅玩家直接传授的理论明确加 theory:true，确认后会原文发布为公共短文档。普通稿如需补证，用 oni_report {submissionId,summaryModel,answer}，取不到则改用 unavailable。宿主展示原稿并等玩家最终确认，拒绝后按意见重写再确认，不得自行确认或宣称已入库。summaryModel 固定为 ' + JSON.stringify(this.summaryModel) + '。'
         : '玩家未主动要求入库。只完成当前委托，不提交知识或脚本，不主动征询入库。',
       this.canScript ? '已授权纯计算。oni_script_run {id,input} 运行已审核脚本。' +
         (this.canPropose ? '玩家要求保存脚本时，用 oni_script_submit {summary,summaryModel,source,examples} 准备草稿。' + SCRIPT_GUIDE : '') : '',
     ].filter(Boolean).join('\n');
   }
-  /** 文档与普通卡片分开检索，不纳入记忆命中和写入流程。 */
+  /** 只有交付了短文正文，才登记命中和反馈资格。摘要或目录不能充当已读证据。 */
+  observeReading(args:Record<string,unknown>,data:unknown) {
+    if(!['read','read_section','quick'].includes(String(args.op))||!data||typeof data!=='object'||
+        !('text' in data)||!('id' in data)||typeof data.id!=='string')return;
+    const card=this.shelf.get(data.id,true);
+    if(card?.layer==='document')this.track([card],card.title,'search');
+  }
   get documents() {
     return this.shelf.documents;
   }
@@ -291,7 +297,7 @@ export class TaskMemory {
       }
       if (card?.layer === 'save' && assessTimeline(card.timeline, this.shelf.scope.timeline).recheck)
         this.requiresRecheck = true;
-      if (card?.layer === 'practice' && !this.seen.has(id)) this.seen.set(id, card);
+      if (card?.layer === 'document' && !card.theory && !this.seen.has(id)) this.seen.set(id, card);
     }
   }
   /** 停用、删除或修订后旧任务不能继续依据先前版本操作。 */
@@ -549,7 +555,6 @@ export class TaskMemory {
         return {
           ok: true,
           data: {
-            manual: !dimensions && (!layer || layer === 'foundation') ? { cards: this.shelf.manual(query) } : undefined,
             entries,
           },
         };
@@ -575,7 +580,7 @@ export class TaskMemory {
       if (method === 'oni_script_run') {
         const { id, input } = RUN.parse(args);
         const card = this.shelf.get(id);
-        if (!card?.script || card.layer !== 'practice') return { ok: false, data: '未找到当前难度可用的脚本' };
+        if (!card?.script || card.layer !== 'document') return { ok: false, data: '未找到当前难度可用的脚本' };
         this.track([card], id, 'script');
         try {
           await verifyScript(card.script.source, card.script.examples);

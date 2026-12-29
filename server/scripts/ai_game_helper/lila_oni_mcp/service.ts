@@ -1,4 +1,5 @@
 import { OniSpeech, SPEECH_CHANGE } from './speech.js';
+import { DEFAULT_TEAM, TEAM_SETTINGS, type TeamBinding } from './team_policy.js';
 import { DEFAULT_TOOLS, TOOL_SETTINGS } from './tool_settings.js';
 import { SHARED_SCOPE } from './shared_scope.js';
 import { agentSettings } from '@aigameassistant/sdk/agents';
@@ -18,6 +19,8 @@ import { directTrainingChat, messageParts, soloTraining, trainingChannel, delive
 import { draftUsage } from './plan_versions.js';
 import { mapQuestion } from '../../../resources/scripts/common/oni_helper/oni_range.js';
 import { libraryBlueprint } from './blueprint_library.js';
+import { blueprintFootprint } from '../../../resources/scripts/common/oni_helper/oni_footprint.js';
+import { blueprintProfile } from './content_packs.js';
 import { BlueprintThread, exampleSheet } from './blueprint_chat.js';
 import { ONI_BLUEPRINT_MAX_JSON_LENGTH, parseBlueprint, type OniBlueprint } from './blueprint.js';
 import { TaskBaseline } from './baseline.js';
@@ -27,9 +30,10 @@ import { scopedTransport, guardFrom, type DutyRun } from './duty_protocol.js';
 import { VerificationWorker } from './verification_worker.js';
 import { settings } from './verification_rules.js';
 import { DocumentLibrary, guideFile } from './documents.js';
+import { BUILTIN_ID, builtinIndex, readBuiltin } from './handbook.js';
 import { manageLibrary, rejectedSubmissions } from './library_admin.js';
 import { getOniStore, getSqliteManager } from './sqlite/sqlite_manager.js';
-import { MemoryShelf, SharedLibrary } from './memory_store.js';
+import { MemoryShelf, PublishedDocuments } from './memory_store.js';
 import { ReviewQueue, TaskMemory } from './memory.js';
 import { OniUsage, type OniUsageSnapshot } from './usage.js';
 import { randomUUID } from 'node:crypto';
@@ -77,6 +81,7 @@ const CONTEXT = z.discriminatedUnion('op',[
 const CANCEL = z.strictObject({ id: z.uuid() });
 const MODEL_SELECTION = z.strictObject({ model: z.string().max(128), screener: z.string().max(128), librarian: z.string().max(128) });
 const TOOL_SETTING = 'oni.tools';
+const TEAM_SETTING = 'oni.team';
 const MODEL_SETTING = 'oni.models';
 const MESSAGE = z.strictObject({ maxCalls:CALL_LIMIT.optional(),timeoutSeconds:FILTER_SECONDS.optional(), allowReroll:z.boolean().optional(), channel: PLAYER_CHANNEL.default('player-ai'),
   session: z.string().min(1).max(80).optional(), text: z.string().trim().min(1).max(ONI_API.maxMessage) });
@@ -213,8 +218,8 @@ export class OniHelper {
   /** 服务器独立调度，页面关闭后仍会采样。 */
   private worker?: VerificationWorker;
   private timer?: NodeJS.Timeout;
-  /** 首次使用时加载共享知识。 */
-  private shared?: SharedLibrary;
+  /** 首次使用时加载公共短文索引。 */
+  private shared?: PublishedDocuments;
   /** 文档管理不需要加载普通卡片、蓝图或个人记忆。 */
   private readonly documents: DocumentLibrary;
   /** 等待本轮学习读取的控制台附件，不跨进程保存。 */
@@ -223,6 +228,7 @@ export class OniHelper {
   private readonly history = new Map<number, Task[]>();
   private readonly speech?:OniSpeech;
   private toolSettings = DEFAULT_TOOLS;
+  private teamSettings = DEFAULT_TEAM;
   /** 当前任务及其取消句柄。 */
   private active?: { task: Task; cancel: AbortController; done: Promise<void> };
 
@@ -234,7 +240,7 @@ export class OniHelper {
       > = new OniTransport(),
     private readonly models = { listModels, createRuntime },
     private readonly journalRoot = JOURNAL_ROOT,
-    library?: SharedLibrary,
+    library?: PublishedDocuments,
     listening=developerOnline,
     speech?:OniSpeech,
   ) {
@@ -242,6 +248,7 @@ export class OniHelper {
     this.documents = library?.documents ?? new DocumentLibrary();
     this.archives=new LessonJournals(journalRoot);
     if (transport.platform) {
+      this.teamSettings = TEAM_SETTINGS.safeParse(agentSettings().read(TEAM_SETTING)).data ?? DEFAULT_TEAM;
       this.toolSettings = TOOL_SETTINGS.safeParse(agentSettings().read(TOOL_SETTING)).data ?? DEFAULT_TOOLS;
       const db=getSqliteManager();
       this.speech=speech??new OniSpeech(getOniStore(db).channels);
@@ -263,7 +270,7 @@ export class OniHelper {
           const id=randomUUID();
           const journal=new OniJournal(id,game,this.journalRoot,true);
           const shelf=new MemoryShelf({owner:listener.owner,saveId:'',session,sandbox:false,levels},
-            this.shared??=new SharedLibrary(),getOniStore(db).memory,id,options.find(option=>option.id===listener.librarian)?.label);
+            this.shared??=new PublishedDocuments(),getOniStore(db).memory,id,options.find(option=>option.id===listener.librarian)?.label);
           return new TaskMemory(shelf,this.reviews,()=>this.models.createRuntime(listener.librarian),
             {memoryContext:game.memoryContext.bind(game),training:game.training.bind(game)},prompt,false,
             entry=>journal.write(entry),()=>{},source);
@@ -354,7 +361,7 @@ export class OniHelper {
         try {
           const db = getOniStore().memory;
           if (!this.worker && !db.pendingVerifications().length) return;
-          this.worker ??= new VerificationWorker(db, (this.shared ??= new SharedLibrary()), game);
+          this.worker ??= new VerificationWorker(db, (this.shared ??= new PublishedDocuments()), game);
           void this.worker.tick().catch((error) => console.warn('缺氧验收失败', error.name));
         } catch (error) {
           console.warn('缺氧验收尚未就绪', error instanceof Error ? error.name : '');
@@ -649,11 +656,13 @@ export class OniHelper {
     // 只使用服务器已核对的存档。读档连接号变化不改变长期会话的归属。
     let saveId=task.verifiedSaveId??(platformState?.session && platformState.session===task.messageSession ? platformState.saveId : undefined);
     const rollbackTask = !task.teaching && !lobby && !task.reflectionId && !dispatched && !task.duty && task.control && playerRollback(task.prompt);
-    const signal = AbortSignal.any([
-      cancel.signal,
-      AbortSignal.timeout(TIMEOUT_MS + (rollbackTask ? 90_000 : lobby ? (task.maxCalls??1)*(task.timeoutSeconds??DEFAULT_SECONDS)*SECOND_MS : 0)),
-    ]);
+    const duration=TIMEOUT_MS + (rollbackTask ? 90_000 : lobby ? (task.maxCalls??1)*(task.timeoutSeconds??DEFAULT_SECONDS)*SECOND_MS : 0);
+    const signal = AbortSignal.any([cancel.signal,AbortSignal.timeout(duration)]);
     const usage = new OniUsage();
+    const settings={...this.teamSettings};
+    const team:TeamBinding|undefined=settings.mode==='off'?undefined:{
+      settings,deadline:Date.now()+duration-25_000,runtime:()=>this.models.createRuntime(settings.model),
+    };
     const journal = new OniJournal(task.id, this.transport, this.journalRoot,solo);
     const baseline = new TaskBaseline(journal);
     const assistantRuntime=async()=>{
@@ -683,6 +692,7 @@ export class OniHelper {
       }
       await journal.write({
         kind: 'user',
+        ...(team && {teamSettings:settings}),
         lessonId:task.logLessonId??task.lessonId,reflectionId:task.reflectionId,
         ...(task.logLessonId && {recent:task.recent,attachment:task.thread?.input}),
         channel: task.channel, developer: task.developer, training: task.training,
@@ -706,7 +716,7 @@ export class OniHelper {
         task.text=await lobby.answer('玩家',
           assistantRuntime,{
             prompt:task.prompt,signal,usage,calls,theoryLesson:task.theoryLesson,timeoutSeconds:task.timeoutSeconds??DEFAULT_SECONDS,defer:!!task.lessonId||task.deferReport,
-            toolSettings:this.toolSettings,
+            toolSettings:this.toolSettings,team,record:entry=>journal.write(entry),
             studyLibrary:task.reflectionId?this.documents:undefined,
             reflect:task.reflectionId?decision=>{task.decision=decision;}:undefined,
             screener:task.screener?()=>this.models.createRuntime(task.screener!):undefined,
@@ -766,6 +776,7 @@ export class OniHelper {
         }
       }
       const result = await runOniTask({
+        team,
         toolSettings:this.toolSettings,
         rollback:
           rollbackTask && guard && this.transport.rollback && this.transport.assist
@@ -796,7 +807,7 @@ export class OniHelper {
             const scope = { ...context, owner: task.owner };
             const shelf = new MemoryShelf(
               scope,
-              (this.shared ??= new SharedLibrary()),
+              (this.shared ??= new PublishedDocuments()),
               getOniStore().memory,
               task.id,
               task.librarian,
@@ -824,7 +835,7 @@ export class OniHelper {
             task.events.push({
               kind: 'error',
               time: Date.now(),
-              title: '未能打开记忆库，无法确认条目启用状态，本轮不使用知识库或脚本。',
+              title: '未能打开记忆库，无法确认条目启用状态，本轮仅查通用文档，不使用存档知识或脚本。',
             });
           }
         },
@@ -907,7 +918,9 @@ export class OniHelper {
           const head=task.training&&task.phase==='done'?'本轮已结束，等待玩家评价':ONI_PHASE[task.phase];
           const metrics='耗时 '+(elapsedMs/1000).toFixed(1)+' 秒 · Tokens 输入 '+(input??'未知')+
             '（含缓存 '+(cached??'未知')+'） · 输出 '+(output??'未知')+
-            (dispatched?' · 搜索调用 '+task.usage.searchCalls+' 次':'');
+            (dispatched?' · 搜索调用 '+task.usage.searchCalls+' 次':'')+
+            (task.usage.jobs?.length?' · 子助手 '+task.usage.jobs.length+' 项，另计输入/输出 '+
+              task.usage.jobs.map(j=>(j.input??'未知')+'/'+(j.output??'未知')).join('、'):'');
           const text=dispatched ? '【'+head+'】'+task.text+'\n'+metrics :
             task.phase!=='done'?'【'+head+'】'+task.text:task.text;
           if(lobby){
@@ -940,10 +953,10 @@ export class OniHelper {
   }
 
   /** 损坏的共享条目不能使玩家失去中止入口。 */
-  private knowledgeCount() {
+  private managedDocumentCount() {
     if(!this.transport.memoryContext)return;
     try {
-      return (this.shared??=new SharedLibrary()).cards.size;
+      return this.documents.list().filter(doc=>doc.managed && !doc.archived).length;
     } catch { return null; }
   }
 
@@ -1003,6 +1016,17 @@ export class OniHelper {
       const parts=state && id.success && getOniStore().channels.speechAudio(state.saveId,id.data,soloTraining(state));
       return parts?reply(200,{parts}):reply(404,{error:'本档没有这条录音。'});
     }
+    if (path===ONI_API.team) {
+      if(request.method==='GET')return reply(200,{team:this.teamSettings});
+      if(request.method!=='POST'||type?.split(';')[0]!=='application/json')return reply(415,{error:'请发送 JSON 请求。'});
+      const input=TEAM_SETTINGS.safeParse(await readBody(request,2048).catch(()=>null));
+      if(!input.success)return reply(400,{error:'请选择分工模式、模型与任务上限。同时进行的项数不能超过每轮上限。'});
+      if(input.data.model && !(await this.models.listModels()).some(m=>m.id===input.data.model))
+        return reply(400,{error:'子助手模型已失效，请刷新并重新选择。'});
+      if(this.platform)agentSettings().save(TEAM_SETTING,input.data);
+      this.teamSettings=input.data;
+      return reply(200,{team:this.teamSettings});
+    }
     if (path===ONI_API.tools && request.method==='POST') {
       if(type?.split(';')[0]!=='application/json')return reply(415,{error:'请发送 JSON 请求。'});
       const input=TOOL_SETTINGS.safeParse(await readBody(request).catch(()=>null));
@@ -1052,7 +1076,7 @@ export class OniHelper {
       const blueprintId=url.searchParams.get('library');
       if (blueprintId!==null) {
         const sheet=await libraryBlueprint(blueprintId).catch(()=>undefined);
-        return sheet ? reply(200,sheet) : reply(404,{error:'未找到可用的知识库蓝图。'});
+        return sheet ? reply(200,sheet) : reply(404,{error:'未找到可用的内置蓝图。'});
       }
       if (url.searchParams.get('sample') === 'electrolyzer_open') {
         const sample = await exampleSheet().catch(() => undefined);
@@ -1089,8 +1113,16 @@ export class OniHelper {
         const { documents } = this;
         if (request.method === 'POST') return reply(200, documents.change(input));
         const id = url.searchParams.get('id');
+        if (id !== null && BUILTIN_ID.test(id)) {
+          const chapter = readBuiltin(id);
+          const related = await Promise.all(chapter.blueprints.map(async library => {
+            const sheet = await libraryBlueprint(library).catch(() => undefined);
+            return {library, title: sheet?.notes.title, footprint: sheet && blueprintFootprint(sheet,library), ...blueprintProfile(library)};
+          }));
+          return reply(200, {...chapter, related});
+        }
         if (id !== null) return reply(200, documents.read(id));
-        return reply(200, {guide: guideFile(), indexPath: documents.indexPath, entries: documents.list()});
+        return reply(200, {guide: guideFile(), indexPath: documents.indexPath, entries: documents.list(), handbook:builtinIndex});
       } catch (error) {
         const reason = error instanceof Error && !('code' in error) ? error.message : '请检查文档目录和文件读写权限。';
         return reply(409, {error: reason});
@@ -1111,7 +1143,7 @@ export class OniHelper {
         if (request.method === 'GET' && url.searchParams.has('rejected'))
           return reply(200, rejectedSubmissions(db, owner, url.searchParams.get('before')));
         const scope = { owner, ...(context ?? { saveId: '', session: '', levels: {}, sandbox: false }) };
-        const shelf = new MemoryShelf(scope, (this.shared ??= new SharedLibrary()), db, randomUUID());
+        const shelf = new MemoryShelf(scope, (this.shared ??= new PublishedDocuments()), db, randomUUID());
         return reply(200, manageLibrary(shelf, db, body, url.searchParams.get('id')));
       } catch (error) {
         if (error instanceof z.ZodError) return reply(400, { error: '请检查条目字段、字数及难度格式' });
@@ -1183,7 +1215,7 @@ export class OniHelper {
         speech:this.speech?.status(platform?.saveId,soloTraining(platform),after),
         toolSettings:this.toolSettings,
         searchMaxCalls:this.platform?searchSettings().maxCalls:undefined,
-        knowledgeCount:this.knowledgeCount(),
+        managedDocumentCount:this.managedDocumentCount(),
         pendingReviewCount:this.transport.memoryContext?getOniStore().memory.pendingReviewCount(owner):0,
         platform:this.platform?.state(),
         setupNotice:this.platform?.notice,

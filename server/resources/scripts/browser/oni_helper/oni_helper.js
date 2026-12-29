@@ -3,12 +3,15 @@ import { setupBlueprint } from './oni_blueprint_viewer.js';
 import { setupSpeech } from './oni_speech.js';
 import { setupLessons, lessonStatus, warnKnowledge } from './oni_lessons.js';
 import { setupDuty } from './oni_duty.js';
+import { setupTeam, showTeamUsage } from './oni_team.js';
+import { documentId } from './oni_chapter.js';
 import { setupDocuments } from './oni_documents.js';
 import { setupLibrary } from './oni_library.js';
 import { ONI_API, ONI_PHASE } from '../../common/oni_helper/oni_helper_protocol.js';
 
 const get = (id) => document.getElementById(id);
 const speech=setupSpeech(api);
+const team=setupTeam(api);
 const clock = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const POLL_MS = { busy: 1200, idle: 6000 };
 let selectedPlayer;
@@ -256,6 +259,7 @@ function renderPlatform(p) {
   showCodexSettings();
   toolsField.disabled=savingTools||!state.toolSettings;
   if(!toolsField.disabled)for(const box of toolBoxes)box.checked=state.toolSettings[box.name];
+  team.documents(state.toolSettings?.documents);
   const searchOff=state.toolSettings?.search===false;
   const prefer=get('prefer-search');
   prefer.parentElement.hidden=searchOff;
@@ -466,7 +470,7 @@ function showMessages(messages, sent) {
       const caption=document.createElement('strong');
       caption.textContent='▦  '+(card.title || '未命名蓝图');
       const data=document.createElement('small');
-      data.textContent=card.size.join(' × ')+' 格 · '+card.markers+' 个标记 · 查看蓝图 ↗';
+      data.textContent=card.size.join(' × ')+' · 外框 '+(card.size[0]*card.size[1])+' 格 · '+card.markers+' 个标记 · 查看蓝图 ↗';
       open.append(caption,data);
       open.onclick=()=>viewer.openCard({task:turn.id,index:card.index});
       row.append(open);
@@ -798,6 +802,7 @@ function renderTask(task) {
     get('question').textContent = task.prompt;
   }
   const usage = task.usage;
+  showTeamUsage(usage);
   get('usage').textContent = usage
     ? `${(usage.elapsedMs / 1000).toFixed(1)} 秒 · ${usage.calls} 次主模型调用 · 搜索 ${usage.searchCalls ?? 0} 次 · Token 输入 ${usage.input ?? '—'}（含缓存 ${usage.cached ?? '—'}） / 输出 ${usage.output ?? '—'}`
     : '';
@@ -946,7 +951,7 @@ async function refresh() {
     get('pending-reviews').hidden=!pending;
     get('pending-reviews').textContent=pending?'待审核 '+pending:'';
     state.dispatchLocked=!!result.dispatchLocked;
-    warnKnowledge(result.knowledgeCount);
+    warnKnowledge(result.managedDocumentCount);
     if (state.game?.memorySession && state.game.memorySession !== result.game.memorySession) {
       stopRangeInbox();
       chat.attachment = undefined;
@@ -993,6 +998,7 @@ async function connect() {
   void refresh();
   try {
     const { models, selection: saved = {} } = await api(ONI_API.models);
+    await team.load(models);
     codexModels=new Map(models.filter(m=>m.codex).map(m=>[m.id,m]));
     const screener = get('screener');
     screener.replaceChildren(new Option('未配置 · 直接阅读结果', ''),...models.map(item=>new Option(item.label,item.id)));
@@ -1171,10 +1177,16 @@ get('cancel').onclick = async () => {
 };
 const renderLessons=setupLessons(state,api,refresh,selectChannel);
 const {open: openLibrary, sync: syncLibrary} = setupLibrary(api, viewer.show);
-const openDocuments = setupDocuments(api);
+const openDocuments = setupDocuments(api, viewer);
+const linkedChapter=location.hash.slice(1);
+let pendingChapter=documentId.test(linkedChapter) ? linkedChapter : undefined;
 const workspaces = [
   {button:'show-assistant', view:'assistant-view'},
-  {button:'show-documents', view:'documents', open:openDocuments},
+  {button:'show-documents', view:'documents', open:()=>{
+    const id=pendingChapter;
+    pendingChapter=undefined;
+    return openDocuments(id);
+  }},
   {button:'show-library', view:'library', open:openLibrary},
 ];
 for (const target of workspaces) {
@@ -1186,6 +1198,7 @@ for (const target of workspaces) {
     void target.open?.();
   };
 }
+if (pendingChapter) get('show-documents').click();
 get('correct-once').onclick = () => {
   const input = get('prompt');
   if (input.value.trim() && !window.confirm('替换当前未发送的委托？')) return;

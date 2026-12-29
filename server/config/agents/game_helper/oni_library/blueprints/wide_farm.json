@@ -1,0 +1,25 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [12,7],
+  "notes": {
+    "title": "水生包粘胶棕榈宽株平台",
+    "function": "三块宽液培砖供水生行星包的粘胶棕榈生产粘胶木材。不是通用大植物砖。",
+    "construction": "先找到种子、玻璃与稳定硫源。砖心距四格，预留作业空间。若用清扫器供料，可在楼板下试装并核对覆盖。",
+    "startup": "选粘胶棕榈，实查适用气氛和 24–54°C 温区，三株满载先预算约 60 kg 硫/周期。查第一轮收获去向。",
+    "remarks": "烟囱珊瑚和巨钳蚌需另按各自的液体和生长条件设计。巨型史前植物不能仅因体积大就用这种砖。"
+  },
+  "items": [
+    {"kind":"building","x":2,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"WideFarmTile","orientation":"Neutral","layer":"Building","materials":["Cuprite","Glass"],"footprint":[[-1,0],[0,0],[1,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":2,"y":0,"note":"第一株粘胶棕榈。保留 3 格宽、至少 4 格净高，顶部另留检修空间。"},
+    {"number":2,"x":6,"y":0,"note":"中间株。每株每周期约 20 kg 硫，施肥入口别被枝叶或楼板挡住。"},
+    {"number":3,"x":10,"y":0,"note":"宽液培砖有进液口，粘胶棕榈用固体硫，故意不接灌溉管。"},
+    {"number":4,"x":6,"y":6,"note":"本例留出六格上部空间。换种大型作物前重新核对植株净高、左右占地与背墙。"}
+  ]
+}

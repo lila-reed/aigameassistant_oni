@@ -10,7 +10,7 @@ namespace Lila.OniMcp
     internal static class McpProtocol
     {
         /// <summary>保存退出或主菜单退出。</summary>
-        internal const string MOD_VERSION = "0.34.0";
+        internal const string MOD_VERSION = "0.36.0";
         /// <summary>仅本机开发宿主可调用原生开局选择。</summary>
         private const string DRAFT = "oni_starting_crew";
         internal const string NEW = "oni_new_game";

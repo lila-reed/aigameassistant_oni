@@ -1,0 +1,28 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [
+    3,
+    3
+  ],
+  "notes": {
+    "title": "单格水封接料槽",
+    "function": "将飞鱼栏的菌泥经埋砖轨道送到水下，3×3。也能接普通副产物，煤与沙不需水封。",
+    "construction": "从 puft_ranch 右侧 (17,2) 伸出轨道，接到本图 (0,2)。先装滑槽与轨道，三块隔热砖围槽，注水再放行。图不含水、上游装载器和清扫臂。",
+    "startup": "适温试水，查取料点、上轨、过墙、到槽和水下堆的质量。只让指定物料通过。普通环境可用当地金属矿替代试台滑槽用钢。",
+    "remarks": "单独看接料格有水不等于沿途无损。入口前遇真空需保护，避免轨道穿热区。滑槽停运、取料会重新暴露时另做封闭。"
+  },
+  "items": [
+    {"kind":"building","x":1,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":2,"prefab":"SolidVent","orientation":"Neutral","layer":"Building","materials":["Steel"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Solid","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"pipe","x":0,"y":2,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":1,"y":2,"prefab":"SolidConduit","orientation":"Neutral","layer":"SolidConduit","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":2,"note":"从左侧外接固体轨道。入口埋砖，外接段穿低压区也要保护。先做轨道，再封墙。"},
+    {"number":2,"x":1,"y":1,"note":"中心是接料格。测试用 300 kg 清水，按当地温度和物流要求选择液体。确认不会冻、沸、溢流。"},
+    {"number":3,"x":1,"y":2,"note":"滑槽在水面上方一格，这里仍可能放气。装载器另选菌泥。预留取料与检修路径。"}
+  ]
+}

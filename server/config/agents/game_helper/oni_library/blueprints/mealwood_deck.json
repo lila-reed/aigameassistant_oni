@@ -1,0 +1,39 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [11,4],
+  "notes": {
+    "title": "米虱木中梯田 · 八株标准层",
+    "function": "11×4 开放层，梯井两侧各四株。可竖向复用，满种 8 株理论平均 1600 kcal/周期，耗泥土 80 kg/周期。",
+    "construction": "按同一左下角向上加 4 格重复。三层在 y=0、4、8。顶层再加一行中央梯和两边共十砖即可接成 mealwood_atrium。",
+    "startup": "从最易送达的一层开始种植，核泥土、温度与每株气压。首收前另备可吃库存。",
+    "remarks": "楼面可独立种植，未封顶。侧梯种植翼的楼梯、门和楼板不同，不能直接叠加。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":5,"y":0,"note":"中梯贯通，检查实际可达。"},
+    {"number":2,"x":1,"y":0,"note":"左四株。"},
+    {"number":3,"x":9,"y":0,"note":"右四株。"},
+    {"number":4,"x":5,"y":3,"note":"下一层原点相对本图上移 4 格。最后补顶层。"}
+  ]
+}

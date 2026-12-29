@@ -1,0 +1,49 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [12,6],
+  "notes": {
+    "title": "寒区刺壳果保冷棚",
+    "function": "谷神星等冷区的刺壳果棚。依赖低温环境和磷矿，不包含主动制冷。",
+    "construction": "先核对当地原生土壤、建材温度与可呼吸气体，搭隔热外壳再铺土培砖。新建砖块也可能短时加热根区。",
+    "startup": "根温保持约 -55 至 -14°C，查当前面板。每株每周期约耗 5 kg 磷矿，八株约 40 kg。按成熟期安排收割或改作狐鹿饲料。",
+    "remarks": "别让融冰、柴火炉或热水管破坏低温。给狐鹿取食时相应扣减复制人的预计热量。"
+  },
+  "items": [
+    {"kind":"building","x":2,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"FarmTile","orientation":"Neutral","layer":"Building","materials":["Dirt"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":2,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":3,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":11,"y":4,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":4,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"ManualPressureDoor","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":2,"y":0,"note":"八个播种位。优先选原生低温区，只搬入必要肥料。"},
+    {"number":2,"x":9,"y":0,"note":"测最靠近暖端与门口的温度，避免超过刺壳果灌木温度上限。"},
+    {"number":3,"x":0,"y":1,"note":"门外设置安全的取暖点与补给，农棚不能和高温工业区共用墙体。"}
+  ]
+}

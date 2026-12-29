@@ -75,14 +75,27 @@ export async function researchPlan(prompt:string,decide:Decide,call:Call) {
     !item.complete && (!item.prerequisites.length || item.unlocks.some(id => ['PlanterBox','FarmTile','Electrolyzer','FlushToilet'].includes(id))));
   const replace = /允许替换|允许覆盖|改为|改成/.test(prompt) && !/不允许|不要|禁止|仅在|若为空|不得|保留现有|不替换|不覆盖/.test(prompt);
   if (queue.total && !replace) return '保留原队列 '+queue.items.map((t:{techId:string})=>t.techId).join('、')+'，未获替换授权。';
+  // 解释后续解锁条件的附加问题不应把“只研究第一步”变成排完整条科技链。
+  const firstOnly = /(?:第一步|一阶科技|最基础|只研究前置|只设置前置)/.test(prompt);
+  const goal = firstOnly ? prompt.split(/(?:并|再|另外|同时)?(?:说明|解释|告诉我)/,1)[0] : prompt;
   const requested = [['土培砖','FarmTile'],['种植箱','PlanterBox'],['电解器','Electrolyzer'],['抽水马桶','FlushToilet']]
-    .filter(([keyword]) => prompt.includes(keyword));
-  const answer = RESEARCH.parse(await decide('服务器已核实本轮设置权限。游戏会自动安排前置科技，即便尚未完成前置也应直接选择能解锁目标建筑的 techId。仅在该目标已经排队、只咨询或无合适选项时返回 null。仅返回 {"techId":"候选中的ID","reason":"简要依据"}。', {queue:queue.items,replaceAuthorized:replace,options}));
+    .filter(([keyword]) => goal.includes(keyword));
+  let local;
+  if (/泥土|研究站/.test(prompt)) {
+    const [dirt,map] = await query(call,{group:'world_resources',tag:'Dirt'},{group:'survey',width:33,height:21});
+    const points = Object.entries(map.buildings).filter(([,prefab])=>prefab==='ResearchCenter').slice(0,3)
+      .map(([key])=>key.split(',').map(Number));
+    const stations = points.length ? await query(call,...points.map(([x,y])=>({group:'machine',world:map.world,x,y}))) : [];
+    local = { dirt, world:map.world, center:map.origin, width:33, height:21, stations };
+  }
+  const answer = RESEARCH.parse(await decide('服务器已核实本轮设置权限。要求直接解锁建筑时应选择对应科技，游戏会自动安排前置。若只要一阶或第一步，选择前置已完成的基础目标，不因追问后续解锁时间而越级。local 仅为调查范围内的库存和至多三座研究站，未找到不能断言全星球没有。该目标已经排队、只咨询或无合适选项时返回 null。仅返回 {"techId":"候选中的ID","reason":"简要依据"}。', {queue:queue.items,replaceAuthorized:replace,options,local}));
   const describe = (items:{techId:string;status:string}[])=>items.map(t=>t.techId+' ('+t.status+')').join('、') || '空';
   const id = answer.techId;
   if (!id || queue.items.some((t:{techId:string})=>t.techId===id)) return '队列未改动，当前为'+describe(queue.items)+'。'+answer.reason;
   const chosen = options.find((t:{techId:string})=>t.techId===id);
   if (!chosen) return '未执行，科技不在候选中。';
+  if (firstOnly && chosen.prerequisites.some((id:string)=>!tech.items.some((item:{techId:string;complete:boolean})=>item.techId===id&&item.complete)))
+    return '未执行，本次只选基础目标，候选仍有未完成的前置科技。';
   if (requested.length === 1 && !chosen.unlocks.includes(requested[0][1]))
     return '未执行，所选科技没有直接解锁目标建筑。';
   const [fresh] = await query(call,{group:'research'});

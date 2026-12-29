@@ -102,9 +102,7 @@ namespace Lila.OniMcp
                     var flow = Game.Instance.solidConduitFlow;
                     if (flow == null || !flow.HasConduit(cell)) return new McpReplay.Content();
                     data.connections = (int)flow.networkMgr.GetConnections(cell, false);
-                    var c = flow.GetContents(cell);
-                    Pickupable item = flow.GetPickupable(c.pickupableHandle);
-                    PrimaryElement primary = item == null ? null : item.GetComponent<PrimaryElement>();
+                    var primary = SolidCargo(flow, cell);
                     if (primary == null || primary.Mass <= 0f) return data;
                     data.material = true;
                     data.element = (int)primary.ElementID; data.massKg = primary.Mass;
@@ -113,13 +111,10 @@ namespace Lila.OniMcp
                 }
                 else if (layer == "logic")
                 {
-                    GameObject wire = Grid.Objects[cell, (int)ObjectLayer.LogicWire] ??
-                        Grid.Objects[cell, (int)ObjectLayer.LogicWireTile] ?? Grid.Objects[cell, (int)ObjectLayer.ReplacementLogicWire];
-                    if (wire == null || wire.GetComponent<BuildingUnderConstruction>() != null) return new McpReplay.Content();
-                    var network = Game.Instance.logicCircuitManager?.GetNetworkForCell(cell);
-                    var visual = wire.GetComponent<KAnimGraphTileVisualizer>();
-                    data.signal = network == null ? LogicCircuitNetwork.UNINITIALIZED_LOGIC_STATE : network.OutputValue;
-                    data.connections = visual == null ? 0 : (int)visual.Connections;
+                    var logic = ReadLogic(cell);
+                    if (!logic.HasValue) return new McpReplay.Content();
+                    data.signal = logic.Value.signal;
+                    data.connections = logic.Value.connections;
                 }
                 else if (layer == "tube")
                 {
@@ -133,6 +128,32 @@ namespace Lila.OniMcp
             data.temperatureK = Math.Round(data.temperatureK, 1);
             if (data.diseaseCount == 0) data.diseaseIdx = 0;
             return data;
+        }
+
+        /// <summary>读取已核实存在的运输轨道当前载荷。空轨不代入假温度。</summary>
+        internal static PrimaryElement SolidCargo(SolidConduitFlow flow, int cell)
+        {
+            var item = flow.GetPickupable(flow.GetContents(cell).pickupableHandle);
+            return item == null ? null : item.GetComponent<PrimaryElement>();
+        }
+
+        /// <summary>读取可见且已建成的逻辑线，复用于管网快照和复盘。</summary>
+        internal static LogicPipeSnapshot? ReadLogic(int cell)
+        {
+            if (cell < 0 || cell >= Grid.WidthInCells * Grid.HeightInCells ||
+                !Grid.IsWorldValidCell(cell) || !Grid.IsVisible(cell)) return null;
+            GameObject wire = Grid.Objects[cell, (int)ObjectLayer.LogicWire] ??
+                Grid.Objects[cell, (int)ObjectLayer.LogicWireTile] ?? Grid.Objects[cell, (int)ObjectLayer.ReplacementLogicWire];
+            if (wire == null || wire.GetComponent<BuildingUnderConstruction>() != null) return null;
+            var prefab = wire.GetComponent<KPrefabID>();
+            var network = Game.Instance.logicCircuitManager?.GetNetworkForCell(cell);
+            var visual = wire.GetComponent<KAnimGraphTileVisualizer>();
+            int signal = network == null ? LogicCircuitNetwork.UNINITIALIZED_LOGIC_STATE : network.OutputValue;
+            return LogicPipeSnapshot.Create(
+                prefab == null ? wire.name : prefab.PrefabTag.Name,
+                signal,
+                LogicCircuitNetwork.UNINITIALIZED_LOGIC_STATE,
+                visual == null ? 0 : (int)visual.Connections);
         }
 
         /// <summary>在同一 Unity 帧内缓存一次在管道内移动的复制人，避免每格重复扫描。</summary>

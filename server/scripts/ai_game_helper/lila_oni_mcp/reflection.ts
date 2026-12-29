@@ -16,7 +16,7 @@ export const REFLECTION_DECISION=z.discriminatedUnion('op',[
   z.strictObject({op:z.literal('skip'),reason:z.string().trim().min(1).max(480)}),
 ]);
 /** 学习时仅有查阅、临时笔记与本轮决策工具。 */
-export const REFLECTION_METHODS=['oni_reflect','oni_messages','oni_documents','oni_knowledge','oni_draft','oni_query','oni_range','oni_blueprint','oni_catalog','oni_history'];
+export const REFLECTION_METHODS=['oni_reflect','oni_messages','oni_documents','oni_reference','oni_knowledge','oni_draft','oni_query','oni_range','oni_blueprint','oni_catalog','oni_history'];
 
 /** 主动学习只使用本任务与玩家私聊，开发者职责和其他私聊均不转入。 */
 export function reflectionPrompt(item:Lesson) {

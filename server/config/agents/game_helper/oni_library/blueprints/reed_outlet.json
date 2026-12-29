@@ -1,0 +1,33 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [7,5],
+  "notes": {
+    "title": "顶针芦苇污水消纳支路",
+    "function": "用顶针芦苇把日常污水转化为纤维。只接可消纳的余量，图内不含缓存。",
+    "construction": "液培砖上方留足三格以上。污水管先通往安全的下游，再接厕所或其他污水来源。",
+    "startup": "先种一株，保持 22–37°C，核对约 160 kg/周期的需水量。污水不够时保留部分空砖。",
+    "remarks": "一位普通人常规如厕的净增量只有约 6.7 kg/周期。不要依靠几个人的卫生间连续供养整排。"
+  },
+  "items": [
+    {"kind":"building","x":1,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"pipe","x":0,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":1,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":4,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":5,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":6,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":0,"note":"左端接污水支路。独立核对温度，热水先换热。"},
+    {"number":2,"x":2,"y":0,"note":"三株满负荷会消耗约 480 kg/周期。按实际污水量逐株开种。"},
+    {"number":3,"x":6,"y":0,"note":"右端接独立满溢缓存或后备处理，避免植物停长时堵住厕所。"},
+    {"number":4,"x":3,"y":4,"note":"本例预留上方四格。芦苇停长就会停用污水，须另有溢流去向。"}
+  ]
+}

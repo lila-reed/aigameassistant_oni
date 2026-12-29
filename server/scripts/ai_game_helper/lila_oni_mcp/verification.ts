@@ -4,7 +4,7 @@ import type { Card, Scope } from './memory_store.js';
 import type { Timeline } from './timeline.js';
 import { PLAN, settings, type VerificationPlan } from './verification_rules.js';
 
-/** 验收记录只留在本机，模块位置不进入共享 JSON。 */
+/** 验收记录只留在本机，模块位置不进入公共文档。 */
 export interface Verification {
   /** 所属卡片的内容指纹，纯统计更新不影响验收。 */
   fingerprint: string;
@@ -94,10 +94,10 @@ export function syncChecks(
 ) {
   if (card.layer === 'work') return;
   const timeline = scope.timeline;
-  const eligible = card.layer === 'practice' && !card.script && !remove && !card.archived;
+  const eligible = card.layer === 'document' && !card.theory && !card.script && !remove && !card.archived;
   const key = fingerprint(card);
   let settled = false;
-  if (card.layer === 'practice') {
+  if (card.layer === 'document') {
     for (const row of db.pendingVerifications()) {
       if (row.memoryId !== card.id) continue;
       const check = readCheck(row);

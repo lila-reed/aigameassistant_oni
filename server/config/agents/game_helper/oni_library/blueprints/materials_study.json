@@ -1,0 +1,34 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [5,9],
+  "notes": {
+    "title": "竖排人力辐射粒子与材料研究",
+    "function": "眼冒金星的窄幅双层研究工位。把人力辐射粒子发生器、接合板和材料研究终端的接收口对齐在最左列。",
+    "construction": "先确认有接合板科技与 200 kg 塑料类材料。下层净高四格，接合板朝上，终端在上层。右侧另留可达通道和电源，左端不要开门。",
+    "startup": "确认实际朝向和空余容量，清空射线经过的格子。先排一次铀矿配方，查终端实收，再按缺口分批补充。研究要有相应技能、科技目标和电力。",
+    "remarks": "适用于已有塑料和接合板的竖井侧。初期少量研究可用同层斜向短射。另做射线隔离和过量保护，不要让粒子穿过走廊和研究员。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":5,"prefab":"HEPBridgeTile","orientation":"R90","layer":"Building","materials":["Polypropylene"],"footprint":[[0,0],[0,-1]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"ManualHighEnergyParticleSpawner","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0],[0,1],[0,2]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":2,"y":6,"prefab":"NuclearResearchCenter","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[-2,0],[-1,0],[0,0],[1,0],[2,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-2,2],[-1,2],[0,2],[1,2],[2,2]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"},{"x":2,"y":2,"medium":"logic","direction":"output"}],"state":"planned"},
+    {"kind":"wire","x":2,"y":6,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":3,"y":6,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":6,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":1,"note":"选择铀矿配方，限一批试射。发生器朝正上方，检查顶端发射格。"},
+    {"number":2,"x":0,"y":5,"note":"接合板旋转 90°，下方格收粒子，承重格向上出射。勿用普通砖替换。"},
+    {"number":3,"x":0,"y":7,"note":"研究终端左侧第二格高度收粒子。避免有人穿行，留出空容量再发射。"},
+    {"number":4,"x":4,"y":6,"note":"右接 120 W 供电，旁边另留同层入口和上下梯。检查应用科学研究技能。"}
+  ]
+}

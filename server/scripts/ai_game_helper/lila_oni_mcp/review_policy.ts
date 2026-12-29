@@ -32,11 +32,6 @@ export function reviewStatus(
     reasons.push('MOD 版本与记录版本不同');
   if (scope.dlc && metrics?.lastVersion?.dlc && scope.dlc !== metrics.lastVersion.dlc)
     reasons.push('DLC 环境与记录不同');
-  // 人工稿在原始资料中明确标有构建号，单独看待，不能把历史迁移的版本当成已实测。
-  const manualBuild =
-    card.source.startsWith('oni_knowledge.json#') && card.environment.find((s) => /^U[0-9]+-[0-9]+$/.test(s));
-  if (manualBuild && scope.build && manualBuild !== scope.build && !observed(metrics?.builds))
-    reasons.push('人工资料标注的构建不同');
   const observedEnvironments = metrics?.environments;
   const currentEnvironment = scope.sandbox ? 'sandbox' : 'normal';
   if (
@@ -56,7 +51,7 @@ export function reviewStatus(
   let state: 'current' | 'review' | 'disputed' | 'unverified';
   if (observedFailures > 0 && successes > 0) state = 'disputed';
   else if (reasons.length) state = 'review';
-  else if (card.layer === 'practice' && !observed(metrics?.builds) && observedFailures === 0) {
+  else if (card.layer === 'document' && !card.theory && !observed(metrics?.builds) && observedFailures === 0) {
     state = 'unverified';
     reasons.push('尚无可核验的实测结果');
   } else state = 'current';

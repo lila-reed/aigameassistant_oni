@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using Newtonsoft.Json.Linq;
 
 namespace Lila.OniMcp
@@ -93,6 +92,14 @@ namespace Lila.OniMcp
             return new JArray(Rotate(offsets, orientation).Select(offset => Offset(offset, Orientation.Neutral)));
         }
 
+        /// <summary>普通门没有控制口，只有需要控制输入的门才要求这组偏移。</summary>
+        internal static T[][] GateOffsets<T>(T[] inputs, T[] outputs,
+            T[] controls, bool requiresControl, out bool reliable)
+        {
+            reliable = inputs?.Length > 0 && outputs?.Length > 0 && (!requiresControl || controls?.Length > 0);
+            return new[] { inputs ?? Array.Empty<T>(), outputs ?? Array.Empty<T>(), controls ?? Array.Empty<T>() };
+        }
+
         /// <summary>读取预览上原生逻辑端口偏移；无法确认来源时将 reliable 设为 false。</summary>
         internal static CellOffset[][] LogicPortOffsets(BuildingDef def, out bool reliable)
         {
@@ -111,13 +118,8 @@ namespace Lila.OniMcp
 
             var gate = preview == null ? null : preview.GetComponent<LogicGateBase>();
             if (gate != null)
-            {
-                var inputs = AccessTools.Field(typeof(LogicGateBase), "inputPortOffsets")?.GetValue(gate) as CellOffset[];
-                var outputs = AccessTools.Field(typeof(LogicGateBase), "outputPortOffsets")?.GetValue(gate) as CellOffset[];
-                var controls = AccessTools.Field(typeof(LogicGateBase), "controlPortOffsets")?.GetValue(gate) as CellOffset[];
-                reliable = inputs != null && outputs != null && controls != null;
-                return new[] { inputs ?? Array.Empty<CellOffset>(), outputs ?? Array.Empty<CellOffset>(), controls ?? Array.Empty<CellOffset>() };
-            }
+                return GateOffsets(gate.inputPortOffsets, gate.outputPortOffsets, gate.controlPortOffsets,
+                    gate.RequiresControlInputs, out reliable);
 
             var declaredInputs = def?.LogicInputPorts;
             var declaredOutputs = def?.LogicOutputPorts;

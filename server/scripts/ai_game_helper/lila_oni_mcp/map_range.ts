@@ -1,5 +1,6 @@
 import type { OniTransport } from './transport.js';
 import type { Timeline } from './timeline.js';
+import { readMapOverview } from './map_overview.js';
 
 import { parseRange } from '../../../resources/scripts/common/oni_helper/oni_range.js';
 export { parseRange };
@@ -276,13 +277,20 @@ export async function rangeResult(
   scope: MapRangeScope,
 ): Promise<{ ok: boolean; data: unknown }> {
   try {
-    if (args.op !== 'inspect' && args.op !== 'make') throw new Error('op 必须是 inspect 或 make');
-    const allowed = args.op === 'inspect' ? ['op','range'] : ['op','x1','y1','x2','y2'];
+    if (args.op !== 'inspect' && args.op !== 'make' && args.op !== 'overview')
+      throw new Error('op 必须是 inspect、overview 或 make');
+    const allowed = args.op === 'overview' ? ['op','range','offset']
+      : args.op === 'inspect' ? ['op','range'] : ['op','x1','y1','x2','y2'];
     if (Object.keys(args).some(key=>!allowed.includes(key))) throw new Error('区域参数含有未知字段。');
-    const range = args.op === 'inspect' ? parseRange(args.range as string) : undefined;
+    const range = args.op === 'make' ? undefined : parseRange(args.range as string);
     if (typeof scope.saveId !== 'string' || !/^[0-9a-f]{32}$/.test(scope.saveId) || typeof scope.session !== 'string' || !scope.session)
       throw new Error('任务存档范围无效');
     if (range && range.saveId !== scope.saveId) throw new Error('范围不属于当前存档');
+    if (args.op === 'overview' && range) {
+      if (range.width * range.height > 256) throw new Error('诊断最多 256 格，请缩小选区或先用 inspect 查占地');
+      if (args.offset !== undefined && !Number.isSafeInteger(args.offset)) throw new Error('offset 必须是整数');
+      return { ok: true, data: await readMapOverview(range, scope, transport, signal, args.offset as number | undefined) };
+    }
     const activeMap = await verifyScope(transport, signal, scope, range?.world);
     const code = args.op==='make' ? makeRange(args,scope,activeMap.world) : undefined;
     const area = range ?? parseRange(code!);

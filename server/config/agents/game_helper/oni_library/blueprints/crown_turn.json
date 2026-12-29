@@ -1,0 +1,28 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [
+    3,
+    3
+  ],
+  "notes": {
+    "title": "糖心树贴枝回折管",
+    "function": "单树 3×3 连续导热液管。倒 U 形覆盖五枝，留出中心花蜜口，不多占一层。主要处理母株正常、上枝先热的布局。",
+    "construction": "按 bonbon_seal 左下为 (0,0)，从 (6,4)、(10,4) 或 (14,4) 对准一棵树。留出管层，去掉原直管中段。改旧管前先停供清空，查好方向和断口。",
+    "startup": "把底排左端和右端串入乙醇回路，七段铜管连成一条，核对中心与底排中格未接乙醇。先看液包走完整圈，再看五枝本体、母株和农砖，留出 −15°C 高温线的余量。",
+    "remarks": "冷量和回流另配。观察后续照明高峰、雪料和实际产蜜。扩建后核最热枝条和最末端液包，避免与海豹池的排液管误连。"
+  },
+  "items": [
+    {"kind":"pipe","x":0,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4},
+    {"kind":"pipe","x":0,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"pipe","x":0,"y":2,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":10},
+    {"kind":"pipe","x":1,"y":2,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":2,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":9},
+    {"kind":"pipe","x":2,"y":1,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"pipe","x":2,"y":0,"prefab":"LiquidConduitRadiant","orientation":"Neutral","layer":"LiquidConduit","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":4}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":0,"note":"入口。由左侧接冷源，向上入树冠。底排中格保留给树干，正上方中心格保留给花蜜。"},
+    {"number":2,"x":2,"y":2,"note":"顶排穿过三个上枝锚点。中格是树干花蜜口，禁接冷管。供光、回水和枝温分别复查。"},
+    {"number":3,"x":2,"y":0,"note":"出口。冷管从正上方下来，向右接下棵树或回冷源。核对树的管道状态，避免误接花蜜。"}
+  ]
+}

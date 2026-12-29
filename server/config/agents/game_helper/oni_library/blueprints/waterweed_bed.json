@@ -1,0 +1,52 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [10,6],
+  "notes": {
+    "title": "水草浅池与盐水灌溉",
+    "function": "U59 后水草需要盐水灌溉。将浸泡水体与每周期消耗的盐水隔开计量。",
+    "construction": "先建池底和两端挡水，检查通路及背景墙，接盐水后再注入温度合适的水、盐水或浓盐水。",
+    "startup": "保持 22–65°C，试种一株。看植物是否确认浸没、灌溉和生长，验收时再核对第一批生菜。",
+    "remarks": "未经换热的热泉会使水草过热。若要变成深池，先核对适用水压、游泳与补氧条件。"
+  },
+  "items": [
+    {"kind":"building","x":2,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"HydroponicFarm","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"Liquid","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":1,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":2,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":3,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":1,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":2,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":3,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":4,"prefab":"Ladder","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"pipe","x":0,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":1,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":4,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":5,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":6,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":7,"y":0,"prefab":"InsulatedLiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":0,"note":"灌溉管只接盐水，六株满载约需 120 kg/周期。池中液体不替代管内盐水。"},
+    {"number":2,"x":1,"y":4,"note":"两侧接池沿走道。先验证携物下水、上岸和返程呼吸。"},
+    {"number":3,"x":4,"y":0,"note":"种水草，另按实际植株要求灌池。监测末端水温、液深和是否被其他液体置换。"},
+    {"number":4,"x":8,"y":1,"note":"右下预留检修和临时抽水。暴雨、潮水或外部注液可能改变液位。"},
+    {"number":5,"x":5,"y":5,"note":"浅水上方留操作空间。检查水草所在格的液量，不要把整片池子灌满。"}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [8,4],
+  "notes": {
+    "title": "低位碳素脱离与净水回路",
+    "function": "从低处消除积存二氧化碳，净水器把污染水变回清水供脱离器使用。",
+    "construction": "先留低位工作面、气道和补料路径，再做底板、回管、上管和电路。清水回管与短污水管分开。",
+    "startup": "用临时水源给回管注水后停补，给净水器送过滤介质。观察两端管内液体、存水、吸入气体和最远工作点的呼吸。",
+    "remarks": "有供氧缺口先补产氧。缺砂、缺电或另有二氧化碳用户时可先扩低坑、改善流通或分流。避免误抽气囊芦荟和夜幕菇的气源。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"CO2Scrubber","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[1,0],[0,1],[1,1]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"Liquid","direction":"input"},{"x":1,"y":1,"medium":"Liquid","direction":"output"},{"x":1,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":4,"y":1,"prefab":"WaterPurifier","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[2,2]],"ports":[{"x":2,"y":0,"medium":"power","direction":"input"},{"x":-1,"y":2,"medium":"Liquid","direction":"input"},{"x":2,"y":2,"medium":"Liquid","direction":"output"},{"x":-1,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"pipe","x":1,"y":2,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"pipe","x":2,"y":2,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":2,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":5},
+    {"kind":"pipe","x":3,"y":3,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"pipe","x":6,"y":3,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"pipe","x":6,"y":2,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"pipe","x":6,"y":1,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":12},
+    {"kind":"pipe","x":6,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":5},
+    {"kind":"pipe","x":5,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":4,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":3,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":2,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":1,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"pipe","x":0,"y":0,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":6},
+    {"kind":"pipe","x":0,"y":1,"prefab":"LiquidConduit","orientation":"Neutral","layer":"LiquidConduit","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"wire","x":0,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":1,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":2,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":3,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":6,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":7,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":1,"note":"放在气体实际聚集的低点。留通向上方的气路和工人的返程，不要封在完全隔气的壳内。"},
+    {"number":2,"x":1,"y":2,"note":"污染水走上短管到净水器。出口积水先查介质、满管与供电。"},
+    {"number":3,"x":4,"y":1,"note":"净水器要持续送砂或其他过滤介质，及时移走污染土。回路不除菌。"},
+    {"number":4,"x":6,"y":0,"note":"底部为清水回管。在此用临时支线加入少量清水，看到循环后断开补水，别把整圈灌满。"},
+    {"number":5,"x":7,"y":1,"note":"右端接电。两机合计峰值 240 W，注水泵与其他负载另算。"}
+  ]
+}

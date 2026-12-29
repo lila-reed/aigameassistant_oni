@@ -127,7 +127,7 @@ namespace Lila.OniMcp
             int count = fabricator.GetRecipeQueueCount(recipe);
             int remaining = count == ComplexFabricator.QUEUE_INFINITE ? ComplexFabricator.QUEUE_INFINITE : Math.Max(0, count - (working != null && working.id == recipe.id ? 1 : 0));
             var blockedBy = QueueBlockReasons(fabricator, recipe);
-            return new JObject
+            var record = new JObject
             {
                 ["id"] = recipe.id,
                 ["name"] = recipe.GetUIName(includeAmounts: false),
@@ -144,6 +144,12 @@ namespace Lila.OniMcp
                 ["canQueue"] = count != 0 || blockedBy.Count == 0,
                 ["blockedBy"] = new JArray(blockedBy)
             };
+            if (fabricator is LiquidCooledRefinery refinery)
+            {
+                double? heat = RefinerySnapshot.Estimate(refinery, recipe);
+                record["coolantHeatKDTU"] = heat.HasValue ? new JValue(heat.Value) : JValue.CreateNull();
+            }
+            return record;
         }
 
         /// <summary>序列化配方的原生物料标签和单次工单质量。</summary>

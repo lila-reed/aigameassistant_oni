@@ -1,0 +1,52 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [10,4],
+  "notes": {
+    "title": "同星体双席远程控制走廊",
+    "function": "在常温通道集中控制同一小行星的两处远端工位，给两席独立许可。",
+    "construction": "置于人员日常经过、易送数据磁盘的位置。两段信号线各自独立，施工后核实际连接。外接散热和电力。",
+    "startup": "首次只给一处已完工作业坞配对。等目标有任务，看原生登记、接单、远端进度和回坞，再开第二席。",
+    "remarks": "需要仿生增幅包。席位不产生作业机。远处需要油、电、排粘渣油与装机用钢。人仍要上机，送货和维修仍走现场。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":1,"prefab":"RemoteWorkTerminal","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[-1,2],[0,2],[1,2]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":7,"y":1,"prefab":"RemoteWorkTerminal","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[-1,2],[0,2],[1,2]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":4,"y":2,"prefab":"LogicSwitch","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"output"}],"state":"planned"},
+    {"kind":"building","x":5,"y":2,"prefab":"LogicSwitch","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[0,0]],"ports":[{"x":0,"y":0,"medium":"logic","direction":"output"}],"state":"planned"},
+    {"kind":"wire","x":0,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":1,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":2,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":3,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":6,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":7,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":8,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":9,"y":1,"prefab":"WireRefined","orientation":"Neutral","layer":"Wire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1},
+    {"kind":"wire","x":4,"y":2,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"wire","x":4,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":5},
+    {"kind":"wire","x":3,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":2,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":5,"y":2,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":8},
+    {"kind":"wire","x":5,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":6},
+    {"kind":"wire","x":6,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":7,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":1,"note":"接生活区干线。两席工作合计 240 W，远处的作业坞另供电。保留本人和送数据磁盘的路线。"},
+    {"number":2,"x":2,"y":1,"note":"左席只配第一座坞。先备数据磁盘，查操作员技能与排班。到远端看实际接单、产物和回坞。"},
+    {"number":3,"x":4,"y":2,"note":"左席许可，试车只开这边。不合并相邻的信号线。先让正在执行的长任务收尾。"},
+    {"number":4,"x":5,"y":2,"note":"右席许可。无第二处稳定需求可不建右半。不要让两席争同一项稀少任务。"},
+    {"number":5,"x":7,"y":1,"note":"右席配第二座坞。核两端同一小行星。按班次和任务量决定是否同时启用。"}
+  ]
+}

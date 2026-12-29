@@ -108,6 +108,25 @@ type Layer = { prefab: string; id: number; connections?: number };
 type Cell = GridPoint & { world: number; visible: boolean; layers: Record<string, Layer> };
 /** 挖掘校验同时读取目标格和正上方一格。 */
 type DigCell = { visible: boolean; solid: boolean; foundation: boolean; element: string; world: number };
+
+/** 只接受楼板上的单格孤立沙块。未知格、邻接液体、悬沙、残缺地板和跨世界读取均不放行。 */
+function isolatedSand(cells: (DigCell & GridPoint)[], world: number, x: number, y: number) {
+  if (cells.length !== 9) return false;
+  const at = (dx: number, dy: number) => cells.find(c => c.x === x + dx && c.y === y + dy);
+  if (cells.some(c => !c.visible || c.world !== world)) return false;
+  for (const dx of [-1, 0, 1]) {
+    const support = at(dx, -1);
+    if (!support?.solid || !support.foundation) return false;
+    for (const dy of [0, 1]) {
+      const c = at(dx, dy);
+      if (!c || c.foundation) return false;
+      if (dx === 0 && dy === 0) {
+        if (!c.solid || c.element !== 'Sand') return false;
+      } else if (c.solid || !['Oxygen', 'ContaminatedOxygen', 'CarbonDioxide'].includes(c.element)) return false;
+    }
+  }
+  return true;
+}
 type Check = {
   inventoryReady?: boolean;
   ready: boolean;
@@ -311,10 +330,18 @@ export class OniPlanner {
           cell.world !== world ||
           !above?.visible ||
           above.world !== world ||
-          ['Unobtanium', 'Sand', 'Regolith'].includes(cell.element) ||
+          ['Unobtanium', 'Regolith'].includes(cell.element) ||
           ['Sand', 'Regolith', 'Water', 'DirtyWater', 'SaltWater', 'Brine', 'Magma'].includes(above.element)
         )
           reasons.push(ids[i] + ' 禁止开挖或存在落沙、液体、地基或未知风险');
+        else if (cell.element === 'Sand') {
+          const isolated = steps.length === 1 && x > 0 && y > 0 &&
+            isolatedSand((await this.query<{ items: (DigCell & GridPoint)[] }>([
+              { group: 'cells', x: x - 1, y: y - 1, width: 3, height: 3 },
+            ]))[0]?.items ?? [], world, x, y);
+          if (!isolated) reasons.push(ids[i] + ' 沙块必须单独预检，三格底面均需实心地板，上方和两侧需为已知的氧气、污染氧或二氧化碳');
+          else warnings.push(ids[i] + ' 孤立沙块下方有实心地板。挖开后核查落物，埋藏标记不代表种子或物资。');
+        }
         orders.push({ action: 'dig', args: { world, x, y } });
       }
     }

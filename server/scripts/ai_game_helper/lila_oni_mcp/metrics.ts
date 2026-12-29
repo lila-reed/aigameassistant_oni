@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
-/** 当前知识库与 MOD 源码共同核对的《缺氧》游戏构建。 */
+/** 当前攻略与 MOD 源码共同核对的《缺氧》游戏构建。 */
 export const GAME_BUILD = 'U60-766861';
 const DEFAULT_LEVELS: Record<string, string> = {
   ImmuneSystem: 'Strong',

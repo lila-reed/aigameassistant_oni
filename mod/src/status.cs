@@ -2,6 +2,67 @@ using System.Diagnostics;
 
 namespace Lila.OniMcp
 {
+    /// <summary>只在主线程读取。以进入可用游戏状态后的第一次取样为起点，暂停不计时。</summary>
+    internal sealed class SimulationObservation
+    {
+        private string session;
+        private double start;
+        private double last;
+
+        internal double Sample(string currentSession, double seconds)
+        {
+            // 短时卡顿导致状态心跳过期不代表读档。切档或模拟时间回拨才重新计时。
+            if (session == null || currentSession != session || seconds < last)
+            {
+                session = currentSession;
+                start = seconds;
+            }
+            last = seconds;
+            return seconds - start;
+        }
+    }
+
+    /// <summary>只数原生自动化时钟回调。暂停、卡顿或重算线路时，名义延时不一定等于模拟时差。</summary>
+    internal sealed class AutomationObservation
+    {
+        private static int nextEpoch;
+        private int epoch;
+        private string session;
+        private double start, last, seconds;
+        private long ticks;
+        private bool complete;
+
+        internal void Tick(float interval)
+        {
+            ticks++;
+            if (Valid(interval)) seconds += interval;
+            else complete = false;
+        }
+
+        private static bool Valid(float interval) => interval > 0 && !float.IsInfinity(interval);
+
+        internal Newtonsoft.Json.Linq.JObject Sample(string currentSession, double time, float interval)
+        {
+            if (epoch == 0 || currentSession != session || time < last)
+            {
+                session = currentSession;
+                epoch = ++nextEpoch;
+                start = time;
+                ticks = 0;
+                seconds = 0;
+                complete = true;
+            }
+            last = time;
+            return new Newtonsoft.Json.Linq.JObject {
+                ["epoch"] = epoch,
+                ["startTimeSeconds"] = start,
+                ["ticks"] = ticks,
+                ["nominalSeconds"] = complete && Valid(interval) ? (double?)seconds : null,
+                ["tickSeconds"] = Valid(interval) ? (float?)interval : null
+            };
+        }
+    }
+
     /// <summary>一次采样的不可变数据，不保留 Unity 对象引用。</summary>
     internal sealed class Status
     {

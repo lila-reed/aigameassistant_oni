@@ -95,7 +95,8 @@ namespace Lila.OniMcp
                 BuildOrientation.SetPreview(preview,def,part.Facing);
                 preview.SetActive(true);
                 if(!def.IsValidPlaceLocation(preview,part.Cell,part.Facing,out string reason) ||
-                   (instant && submit && !def.IsValidBuildLocation(preview,part.Cell,part.Facing,false,out reason)))
+                   (instant && submit && !def.IsValidBuildLocation(preview,part.Cell,part.Facing,false,out reason)) ||
+                   !BuildingWorldCompatibility.IsCompatible(def,part.Cell,out reason))
                     throw new ArgumentException(part.Label+" 无法放置 "+reason);
                 if(!submit) return;
                 if(instant)
@@ -109,7 +110,18 @@ namespace Lila.OniMcp
             finally { if(preview!=null) Util.KDestroyGameObject(preview); }
         }
 
-        /// <summary>只接通本批内、双方都标有连接位的相邻段，保留图外线路。</summary>
+        /// <summary>图外只认同层、同网络种类且已经指回的工地或成品，绝不改写邻段。</summary>
+        private static bool PointsBack(Part part, KAnimGraphTileVisualizer visual, int other, UtilityConnections reverse)
+        {
+            if (!Grid.IsValidCell(other) || !Grid.IsWorldValidCell(other) ||
+                Grid.WorldIdx[part.Cell] != Grid.WorldIdx[other] || !Grid.IsVisible(other)) return false;
+            var adjacent = Grid.Objects[other, (int)part.Def.ObjectLayer]?.GetComponent<KAnimGraphTileVisualizer>();
+            return SandboxBuild.Segment(adjacent) && adjacent != visual &&
+                adjacent.ConnectionManager == visual.ConnectionManager &&
+                (SandboxBuild.PlannedMask(adjacent, other) & reverse) != 0;
+        }
+
+        /// <summary>UpdateConnections 会替换整张掩码。图内按蓝图双方的连接位，图外只保留已经互指的方向。</summary>
         private static void Connect(IEnumerable<Part> placed)
         {
             var wires=placed.Where(p=>p.Placed.GetComponent<KAnimGraphTileVisualizer>()!=null)
@@ -126,11 +138,35 @@ namespace Lila.OniMcp
                         side==UtilityConnections.Up?Grid.CellAbove(p.Cell):Grid.CellBelow(p.Cell);
                     var reverse=side==UtilityConnections.Left?UtilityConnections.Right:side==UtilityConnections.Right?UtilityConnections.Left:
                         side==UtilityConnections.Up?UtilityConnections.Down:UtilityConnections.Up;
-                    if(wires.TryGetValue((other,p.Def.ObjectLayer),out var adjacent) && (adjacent.Mask&(int)reverse)!=0)
+                    if(wires.TryGetValue((other,p.Def.ObjectLayer),out var adjacent)
+                        ? (adjacent.Mask&(int)reverse)!=0
+                        : PointsBack(p, visual, other, reverse))
                         desired|=side;
                 }
                 visual.UpdateConnections(desired);
                 visual.Refresh();
+            }
+        }
+
+        /// <summary>同一批尚未落图的设备和逻辑门可能在不同层共用端口，逐件原生预检看不见这种冲突。</summary>
+        private static void CheckLogicPorts(IEnumerable<Part> parts)
+        {
+            var owners=new Dictionary<int,Part>();
+            foreach(var part in parts)
+            {
+                if(part.Def.ObjectLayer==ObjectLayer.LogicWire) continue;
+                var offsets=BuildOrientation.LogicPortOffsets(part.Def,out bool reliable);
+                if(!reliable) continue;
+                foreach(var offset in BuildOrientation.Rotate(offsets.SelectMany(group=>group),part.Facing))
+                {
+                    var cell=Grid.OffsetCell(part.Cell,offset);
+                    if(owners.TryGetValue(cell,out var other) && other!=part)
+                    {
+                        var xy=Grid.CellToXY(cell);
+                        throw new ArgumentException("自动化端口重叠 ("+xy.x+", "+xy.y+") "+other.Label+" 与 "+part.Label);
+                    }
+                    owners[cell]=part;
+                }
             }
         }
 
@@ -143,6 +179,7 @@ namespace Lila.OniMcp
             var occupied=new HashSet<long>();
             var parts=rows.Select(r=>Resolve(r,definitions[(string)r["prefab"]],occupied,instant))
                 .OrderBy(p=>p.Def.BuildLocationRule==BuildLocationRule.Tile?0:1).ThenBy(p=>p.Cell).ToList();
+            CheckLogicPorts(parts);
             foreach(var part in parts) Place(part,false,instant);
             if(!submit) return "预检通过 · "+parts.Count+(instant?" 件将沙盒瞬建":" 件将下达施工单")+"\n仅建筑与线路，设备设置需另调。";
             int done=0;

@@ -66,13 +66,13 @@ namespace Lila.OniMcp
             actions["schedule"] = "id,offset (0..23 hours from source schedule)";
             actions["work_priority"] = "id,categories: array of crew workPriorities keys,priority 0..5";
             actions["learn_skill"] = "id,skillId: spend a naturally acquired skill point when native requirements and morale allow";
-            actions["device_setting"] = "world,x,y, optional layer and supported native filter/valve/sensor/battery parameters. Inspect device_settings first.";
+            actions["device_setting"] = "world,x,y, optional layer and supported native filter/valve/sensor/battery parameters, critter_count_sensor uses thresholdCount (integer), activateAboveThreshold, countCritters, countEggs, plus washDirection (Any, Left, Right) only for WashBasin and WashSink, or signalGreen (boolean) only for LogicSwitch. Ambient gas/liquid element sensors accept filterElementId, FILTER/BUFFER gates accept delaySeconds (layer LogicGate). RemoteWorkTerminal accepts only remoteDock {x,y} in the same world or {clear:true} while paused and idle. Read remoteController.dock and machine.details.remoteDock on the dock. IceMachine uses iceProduct (one of iceProducts; read processing/output iceStage in machine.inventory). Inspect device_settings first.";
             actions["disinfection"] = "enabled (boolean): set the global automatic disinfection switch. Read back with query group disinfection.";
             actions["duplicant_default_priority"] = "choreGroup,priority 0..5: set the native per-colony default personal priority used for new duplicants";
             actions["duplicant_default_diet"] = "tag,permitted (boolean): set whether new duplicants may consume a discovered food or medicine";
             actions["door_default_permission"] = "world,x,y,optional layer,tag,permission: set the target door default for Both,GoLeft,GoRight or Neither";
             actions["recipe_order"] = "world,x,y,recipeId,count, optional layer: set native production queue. Inspect recipe_orders first.";
-            actions["stock_setting"] = "world,x,y, optional layer,id,addTags,removeTags,capacityKg,onlyFetchMarkedItems: adjust a storage via native controls";
+            actions["stock_setting"] = "world,x,y, optional layer,id,addTags,removeTags,capacityKg,creatureLimit,onlyFetchMarkedItems. Critter stations use integer creatureLimit instead of capacityKg. Check stock_settings first.";
             actions["deconstruct_layer"] = "world,x,y,layer, optional id: mark only this object on the requested layer";
             actions["mop"] = "world,x,y: request normal mopping on a supported liquid cell";
             actions["cancel_mop"] = "world,x,y: cancel only a MopPlacer";
@@ -93,13 +93,43 @@ namespace Lila.OniMcp
             actions["deselect"] = "Clear selection";
             actions["overlay"] = string.Join(", ", overlays.Keys) + " (argument: mode)";
             return JObject.FromObject(new {
-                groups = new[] { "blueprint","oxygen_report","farm","plant_seeds","crop_meter","pickup_stacks","room","machine","difficulty","sandbox", "sandbox_sample", "sandbox_entities", "status", "view", "cells", "layers", "pipes", "elements", "building_defs", "recipes", "technologies", "notifications", "power", "build_check", "survey", "facility", "crew", "crew_skills", "consumable_rules", "food_access", "navigation", "mop_status", "disinfection", "duplicant_defaults", "door_settings", "device_settings", "production_meter", "conduit_meter", "recipe_orders", "stock_settings", "mods", "mod_data" }
+                groups = new[] { "blueprint","oxygen_report","farm","plant_seeds","crop_meter","pickup_stacks","room","habitat","pond","critter_diet","room_heat","pipe_route","pipe_meter","rail_meter","droplet_meter","fall_column","sweeper_reach","machine","difficulty","sandbox", "sandbox_sample", "sandbox_entities", "status", "view", "cells", "layers", "pipes", "elements", "building_defs", "recipes", "technologies", "notifications", "power", "build_check", "survey", "facility", "crew", "crew_skills", "consumable_rules", "food_access", "navigation", "mop_status", "disinfection", "duplicant_defaults", "door_settings", "device_settings", "production_meter", "conduit_meter", "recipe_orders", "stock_settings", "mods", "mod_data" }
                     .Concat(EntityData.GROUPS).Concat(SystemData.GROUPS),
                 actions, providers = OniDataProviders.Names(),
-                query = "group, optional offset (0), limit (50, max 200) for paged groups. cells/layers/pipes: global x,y and optional width,height (max 256 cells); power: x,y; build_check: x,y,world,prefab, optional orientation; blueprint: prefab, optional orientation (rotated offsets and ports, cost, power and layer). consumable_rules: prefab, optional world. If inventoryReady=false, stock and material checks are pending the game inventory scan; oxygen_report: previous/current kg; survey: optional x,y,width,height,element; facility: x,y,world; crew, difficulty, disinfection, duplicant_defaults: no additional parameters; farm,room,machine: world,x,y; door_settings and device_settings: required world,x,y, optional layer, no offset/limit; plant_seeds: optional world,seed,offset,limit; pickup_stacks: optional world,prefab,offset,limit; crop_meter: optional world,offset,limit; sandbox: no args, sandbox_sample: world,x,y, sandbox_entities: search,offset,limit. Sandbox writes require enabled+paused, optional session from sandbox; mod_data: provider. Entity groups allow id, resources/world_resources allow tag to read amount.",
+                query = "group, optional offset (0), limit (50, max 200) for paged groups. cells/layers/pipes: global x,y and optional width,height (max 256 cells). cells: optional backwall=true adds only each visible cell natural BackwallManager material, or explicit null when empty. It remains separate from foreground mass and ObjectLayer backwall buildings. Also adds openToSpace and spaceBiome booleans for that visible cell. reports navigableLiquid on visible liquids with known cover. Optional particles=true (max 128 cells) lists visible falling droplets and moving bubbles apart from grid masses. Optional falling temperatureK needs a matching native mass. This is inventory, not a flow rate. pipes: optional flow=true for outgoing direction masks and last transfer with no timestamp; power: x,y; build_check: x,y,world,prefab, optional orientation; blueprint: prefab, optional orientation (rotated offsets and ports, cost, power and layer). consumable_rules: prefab, optional world. If inventoryReady=false, stock and material checks are pending the game inventory scan; oxygen_report: previous/current kg; survey: optional center x,y,width,height,element; fluidsOnly=true requires center x,y,width,height (max 64x48), no element; reports visible grid gas/liquid incl. airflow/mesh, excludes pipes and machine storage. With fluidsOnly=true, connected=true adds centerFluid, same element via four neighbors inside this view (subset, partial at unknown or view edge, not flow); facility: x,y,world; navigation: world,x,y (foot position per duplicant), optional positive pickupId of an exposed ground stack here for pickupReachable and pickupFromX/Y; crew, difficulty, disinfection, duplicant_defaults: no additional parameters; farm,room,machine: world,x,y. farm: compare plantAtmosphere.currentArea accepted cells and meanAcceptedKg with nativeSmoothedPressureKg, nativeState and actual growth. machine: optional layer (Building, AttachableBuilding, FoundationTile, LogicGate) for overlapping devices; critter_diet: active world,x,y and positive critterId from habitat, one visible critter, optional offset,limit (8/24), diet tags and native rates, not confirmed intake. pond: active world,x,y water cell or station=true at FishPickUp/FishDeliveryPoint, optional toX,toY water target. Check complete, connected, liquids vs inStartRoomLiquids and visibleRequiredCells vs nativeRequiredCells. Match station counts separately. Water connections do not prove swim paths. habitat and room_heat: active world,x,y, optional offset,limit (default 8, max 24). Visible room, bounded near point in large caverns. habitat: critters (foodEnergy in kcal, signed rawDeltaKcalPerSecond at current metabolism, careEffects), plants (vine / towerKelp with branchGrown and fruitReady), flueCoral.bubbleMeter (emission), surfaceAir.requestMeter (request only), oxygenPool (grid and bubble stock), exposed ground eggs. sweeper_reach: active world,x,y,toX,toY, visible Auto-Sweepers covering both cells (cached). fall_column: active world,x,y and optional toY (up to 64 cells inclusive). Hypothetical clearing, only contiguous unstable solids directly above and first visible solid below. droplet_meter: active world,x,lower y,upper toY incl. (max 128),liquid element. Compare same meterId before/after, requested vs submitted masses and inFlight change, not delivery. rail_meter: active world,x,y,toX,toY, exact prefab. Compare unchanged meterId after play. Matched cargo visits only, not delivered mass or proof of route. pipe_meter: active world,x,y, optional layer liquid/gas. First read starts a passive per-cell meter. Compare matched meterId deltas after normal play. Optional meterId and afterStep (prior steps) together, plus optional thresholdK, return a window of up to 2048 updates, with extrema and first below/above times. Check window.available and ambiguousSteps. Adjacent outgoing transfers only. Ambiguous or split steps excluded. pipe_route: active world,x,y, optional layer liquid (default), gas or solid, paired toX,toY and/or avoidX,avoidY, offset,limit (default 8, max 24). Visible pipes and directed bridges. Optional flow=true on liquid/gas adds permitted directions to compare flow.route with structural route. Neither proves transfer. room_heat: side temperature contrasts and groups of pipe/rail contents in room and rim, temperatureOrder compares packet/pipe/cell at the same coordinate, not heat flux; door_settings and device_settings: required world,x,y, optional layer, no offset/limit; machine.details and device_settings: sensor outputGreen is local, ambient sampleMeanKelvin / pressure sampleMeanKg are cached (check cell and logicPorts); plant_seeds: optional world,seed,offset,limit; pickup_stacks: optional world,prefab,offset,limit; crop_meter: optional world,offset,limit; sandbox: no args, sandbox_sample: world,x,y, sandbox_entities: search,offset,limit. Sandbox writes require enabled+paused, optional session from sandbox; mod_data: provider. Entity groups allow id. items/food/eggs/critters/plants also allow exact prefab and world before paging. food is Edible only. Use items or pickup_stacks with prefab for feed such as Nori. Filtered pickup_stacks.inventory.byLocation covers all pages. resources/world_resources allow tag to read amount.",
                 coordinates = "Global grid, origin bottom left; world id in world. Temperatures K, mass kg.",
                 limits = new { batch = 16, watches = 16, events = 256, receipts = 128 }
             });
+        }
+
+        // 游戏弹窗和异常页会额外持有暂停。以恢复指令相同的原生条件识别这类状态。
+        internal static bool PauseLocked(SpeedControlScreen speed)
+        {
+            if (!speed.IsPaused) return false;
+            var field = HarmonyLib.AccessTools.Field(typeof(SpeedControlScreen), "pauseCount");
+            return field == null || !(field.GetValue(speed) is int count) || count != 1;
+        }
+
+        private static readonly SimulationObservation observation = new SimulationObservation();
+
+        internal static double ObserveClock(double seconds) => observation.Sample(Mod.Bridge?.identity.Session, seconds);
+
+        // 首次请求 status 才订阅。表不持有旧游戏的强引用，换档后旧电路与订阅一起释放。
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<LogicCircuitManager, AutomationObservation>
+            automationMeters = new System.Runtime.CompilerServices.ConditionalWeakTable<LogicCircuitManager, AutomationObservation>();
+
+        private static AutomationObservation StartAutomationMeter(LogicCircuitManager manager)
+        {
+            var meter = new AutomationObservation();
+            manager.onLogicTick += () => meter.Tick(LogicCircuitManager.ClockTickInterval);
+            return meter;
+        }
+
+        internal static JObject ReadAutomationClock(double time)
+        {
+            var manager = Game.Instance?.logicCircuitManager;
+            return manager == null ? null : automationMeters.GetValue(manager, StartAutomationMeter)
+                .Sample(Mod.Bridge?.identity.Session, time, LogicCircuitManager.ClockTickInterval);
         }
 
         /// <summary>当前时钟、速度、活动世界和网格。</summary>
@@ -110,9 +140,11 @@ namespace Lila.OniMcp
             return JObject.FromObject(new {
                 sandboxEnabled = SandboxCommands.Enabled, inventoryReady = SystemData.InventoryReady, cycle = GameUtil.GetCurrentCycle(), cycleFraction = clock.GetCurrentCycleAsPercentage(),
                 cycleSeconds = clock.GetTimeSinceStartOfCycle(), night = clock.IsNighttime(),
-                timeSeconds = clock.GetTimeAsDouble(), duplicants = Components.LiveMinionIdentities.Count,
+                timeSeconds = clock.GetTimeAsDouble(), observedSimulationSeconds = ObserveClock(clock.GetTimeAsDouble()),
+                automationClock = ReadAutomationClock(clock.GetTimeAsDouble()),
+                duplicants = Components.LiveMinionIdentities.Count,
                 width = Grid.WidthInCells, height = Grid.HeightInCells, activeWorld = ClusterManager.Instance.activeWorldId,
-                paused = speed.IsPaused, speed = speed.GetSpeed() + 1, focused = Application.isFocused
+                paused = speed.IsPaused, pauseLocked = PauseLocked(speed), speed = speed.GetSpeed() + 1, focused = Application.isFocused
             });
         }
 
@@ -148,6 +180,16 @@ namespace Lila.OniMcp
                 case "crop_meter": return CropMeter.Read(query);
                 case "machine": return RoomAnalysis.Machine(query);
                 case "room": return RoomAnalysis.Room(query);
+                case "critter_diet":
+                case "habitat":
+                case "room_heat": return Habitat.Read(query);
+                case "pond": return Habitat.ReadPond(query);
+                case "pipe_route": return PipeRoute.Read(query);
+                case "pipe_meter": return PipeMeter.Read(query);
+                case "rail_meter": return RailMeter.Read(query);
+                case "droplet_meter": return DropletMeter.Read(query);
+                case "fall_column": return Survey.FallRisk(query);
+                case "sweeper_reach": return Survey.SweeperReach(query);
                 case "difficulty":
                     Only(query, "group");
                     var settings = CustomGameSettings.Instance;
@@ -197,7 +239,9 @@ namespace Lila.OniMcp
                     var batteries = circuits.GetBatteriesOnCircuit(circuit);
                     return JObject.FromObject(new {
                         connected = true, circuit, usedW = circuits.GetWattsUsedByCircuit(circuit),
+                        // U60 逐台判断 IsProducingPower，再相加 WattageRating。保留旧数值，声明口径。
                         generatedW = circuits.GetWattsGeneratedByCircuit(circuit),
+                        generatedWKind = "activeRatingSum",
                         potentialW = circuits.GetPotentialWattsGeneratedByCircuit(circuit),
                         requiredW = circuits.GetWattsNeededWhenActive(circuit),
                         safeW = circuits.GetMaxSafeWattageForCircuit(circuit),
@@ -217,13 +261,14 @@ namespace Lila.OniMcp
             }
             bool entity = EntityData.GROUPS.Contains(group);
             bool resource = group == "resources" || group == "world_resources";
-            if (entity) Only(query, "group", "offset", "limit", "id");
+            EntityFilter filter = default;
+            if (entity) filter = new EntityFilter(group, query);
             else if (resource) Only(query, "group", "offset", "limit", "tag");
             else Only(query, "group", "offset", "limit");
             int offset = Int(query, "offset", 0, 10000000, 0);
             int limit = Int(query, "limit", 1, 200, 50);
             if (entity) return EntityData.Read(group, offset, limit,
-                query["id"] == null ? (int?)null : Int(query, "id", 0, int.MaxValue));
+                query["id"] == null ? (int?)null : Int(query, "id", 0, int.MaxValue), filter);
             if (resource && query["tag"] != null) return SystemData.Resource(Text(query, "tag"), group == "world_resources");
             if (SystemData.GROUPS.Contains(group)) return SystemData.Read(group, offset, limit);
             switch (group)
@@ -232,10 +277,7 @@ namespace Lila.OniMcp
                     var messages = (List<Notification>)HarmonyLib.AccessTools.Field(typeof(NotificationManager), "notifications")
                         .GetValue(NotificationManager.Instance);
                     return Page(messages, offset, limit, n => new { title = n.titleText, type = n.Type.ToString(), gameTime = n.GameTime });
-                case "technologies": return Page(Db.Get().Techs.resources, offset, limit, t => new {
-                    techId = t.Id, name = t.Name, complete = t.IsComplete(), prerequisites = t.requiredTech.Select(r => r.Id),
-                    unlocks = t.unlockedItemIDs, costs = t.costsByResearchTypeID
-                });
+                case "technologies": return Page(Db.Get().Techs.resources, offset, limit, t => SystemData.Technology(t));
                 case "recipes": return Page(ComplexRecipeManager.Get().recipes, offset, limit, r => new {
                     r.id, seconds = r.time, fabricators = r.fabricators?.Select(f => f.Name),
                     inputs = r.ingredients?.Select(i => new { tag = i.material.Name, i.amount }),
@@ -246,8 +288,8 @@ namespace Lila.OniMcp
                     enabled = m.IsEnabledForActiveDlc(), active = m.IsActive()
                 });
                 case "elements": return Page(ElementLoader.elements, offset, limit, e => new {
-                    id = e.id.ToString(), e.name, state = e.state.ToString(), e.hardness, e.specificHeatCapacity,
-                    e.thermalConductivity, lowK = e.lowTemp, highK = e.highTemp,
+                    id = e.id.ToString(), e.name, state = e.state.ToString(), phase = McpElementPhase.Resolve(e.IsGas, e.IsLiquid, e.IsSolid, e.id == SimHashes.Vacuum), e.hardness, e.specificHeatCapacity,
+                    e.thermalConductivity, defaultMassKg = e.defaultValues.mass, lowK = e.lowTemp, highK = e.highTemp,
                     lowTarget = e.lowTempTransitionTarget.ToString(), highTarget = e.highTempTransitionTarget.ToString()
                 });
                 case "building_defs": return Page(Assets.BuildingDefs, offset, limit, b => new {
@@ -259,22 +301,58 @@ namespace Lila.OniMcp
         }
 
         /// <summary>读取气管或液管内的流体。</summary>
-        private static object Pipe(ConduitFlow flow, int cell)
+        private static object Pipe(ConduitFlow flow, int cell, bool includeFlow)
         {
             if (flow == null || !flow.HasConduit(cell)) return null;
             var c = flow.GetContents(cell);
-            return new { element = c.element.ToString(), massKg = c.mass, temperatureK = c.temperature, c.diseaseIdx, c.diseaseCount };
+            var content = new { element = c.element.ToString(), massKg = c.mass, temperatureK = c.temperature, c.diseaseIdx, c.diseaseCount };
+            if (!includeFlow) return content;
+            var result = JObject.FromObject(content);
+            var conduit = flow.GetConduit(cell);
+            if (conduit.idx < 0) return result;
+            var last = conduit.GetLastFlowInfo(flow);
+            result["flow"] = DescribeFlow((int)flow.GetPermittedFlow(cell), (int)last.direction, last.contents.element.ToString(), last.contents.mass);
+            return result;
+        }
+
+        // ConduitFlow 的方向位与 layers.connections 不同，对外只使用后一种约定。
+        internal static int PipeDirections(int flags)
+        {
+            int mask = 0;
+            if ((flags & (int)ConduitFlow.FlowDirections.Left) != 0) mask |= 1;
+            if ((flags & (int)ConduitFlow.FlowDirections.Right) != 0) mask |= 2;
+            if ((flags & (int)ConduitFlow.FlowDirections.Up) != 0) mask |= 4;
+            if ((flags & (int)ConduitFlow.FlowDirections.Down) != 0) mask |= 8;
+            return mask;
+        }
+
+        internal static JObject DescribeFlow(int allowed, int last, string element, float kg)
+        {
+            var info = new JObject { ["permittedOutputs"] = PipeDirections(allowed) };
+            int direction = PipeDirections(last);
+            // 原生快照无时间戳。这条记录可能比当前管包更早，不对它求每秒速率。
+            if (direction != 0 && kg > 0 && !float.IsInfinity(kg))
+                info["lastTransfer"] = new JObject { ["direction"] = direction, ["element"] = element, ["massKg"] = kg };
+            return info;
         }
 
         /// <summary>按从左至右、从下至上读取全局网格。未探明格不返回内部数据。</summary>
         private static JObject Region(string group, JObject query)
         {
-            Only(query, "group", "x", "y", "width", "height");
+            if (group == "pipes") Only(query, "group", "x", "y", "width", "height", "flow");
+            else if (group == "cells") Only(query, "group", "x", "y", "width", "height", "particles", "backwall");
+            else Only(query, "group", "x", "y", "width", "height");
+            bool includeBackwall = NaturalBackwall.Requested(group, query);
+            if (query["flow"] != null && query["flow"].Type != JTokenType.Boolean)
+                throw new ArgumentException("flow 必须为布尔值");
+            bool includeFlow = (bool?)query["flow"] == true;
             int left = Int(query, "x", 0, Grid.WidthInCells - 1);
             int bottom = Int(query, "y", 0, Grid.HeightInCells - 1);
             int width = Int(query, "width", 1, Grid.WidthInCells - left, 1);
             int height = Int(query, "height", 1, Grid.HeightInCells - bottom, 1);
             if (width * height > 256) throw new ArgumentException("Region exceeds 256 cells");
+            var moving = group == "cells" && ParticleSnapshot.Requested(query, width * height) ? new MovingFluids() : null;
+            var rails = new RailSnapshot();
             var rows = new JArray();
             for (int y = bottom; y < bottom + height; y++)
             for (int x = left; x < left + width; x++)
@@ -290,6 +368,7 @@ namespace Lila.OniMcp
                     row["massKg"] = Grid.Mass[cell];
                     row["temperatureK"] = Grid.Temperature[cell];
                     row["solid"] = Grid.Solid[cell];
+                    row["unstable"] = Grid.Solid[cell] && Grid.Element[cell].IsUnstable;
                     row["foundation"] = Grid.Foundation[cell];
                     row["buriedMarker"] = BuriedMarkers.HasMarker(cell);
                     row["light"] = Grid.LightIntensity[cell];
@@ -298,6 +377,9 @@ namespace Lila.OniMcp
                     row["diseaseIdx"] = Grid.DiseaseIdx[cell];
                     row["diseaseCount"] = Grid.DiseaseCount[cell];
                     row["sunlight"] = Grid.ExposedToSunlight[cell];
+                    if (includeBackwall) NaturalBackwall.Add(row, cell, NaturalBackwall.Observe);
+                    FishWater.DescribeLiquid(row, cell);
+                    moving?.ReadVisible(cell, x, y);
                 }
                 else if (group == "layers")
                 {
@@ -306,15 +388,40 @@ namespace Lila.OniMcp
                     {
                         var go = Grid.Objects[cell, i];
                         if (go == null) continue;
+                        if ((ObjectLayer)i == ObjectLayer.Pickupables)
+                        {
+                            // 层表只展示同格链中第一个明露对象。跳过在途物，不遮住后面的散堆。
+                            var node = go.GetComponent<Pickupable>()?.objectLayerListItem;
+                            go = null;
+                            for (; node != null; node = node.nextItem)
+                            {
+                                var item = node.gameObject;
+                                var pickup = item == null ? null : item.GetComponent<Pickupable>();
+                                if (BuriedMarkers.IsExposed(pickup, cell) && pickup.storage == null && !rails.CellOf(pickup).HasValue)
+                                {
+                                    go = item;
+                                    break;
+                                }
+                            }
+                            if (go == null) continue;
+                        }
                         var prefab = go.GetComponent<KPrefabID>();
                         var utility = go.GetComponent<KAnimGraphTileVisualizer>();
                         objects[((ObjectLayer)i).ToString()] = JObject.FromObject(new {
                             id = prefab == null ? go.GetInstanceID() : prefab.InstanceID,
                             prefab = prefab == null ? go.name : prefab.PrefabTag.Name
                         });
+                        var layer = objects[((ObjectLayer)i).ToString()];
+                        var finished = go.GetComponent<BuildingComplete>();
+                        if (finished != null)
+                        {
+                            layer["complete"] = true;
+                            if (finished.Orientation != Orientation.Neutral)
+                                layer["orientation"] = finished.Orientation.ToString();
+                        }
+                        else if (go.GetComponent<BuildingUnderConstruction>() != null) layer["complete"] = false;
                         if (utility != null)
                         {
-                            var layer = objects[((ObjectLayer)i).ToString()];
                             layer["connections"] = (int)utility.Connections;
                             var planned = SandboxBuild.PlannedMask(utility, cell);
                             if (planned != utility.Connections) layer["plannedConnections"] = (int)planned;
@@ -322,11 +429,26 @@ namespace Lila.OniMcp
                     }
                     row["layers"] = objects;
                 }
-                else row["pipes"] = JObject.FromObject(new {
-                    gas = Pipe(Game.Instance.gasConduitFlow, cell), liquid = Pipe(Game.Instance.liquidConduitFlow, cell)
-                });
+                else
+                {
+                    var pipes = JObject.FromObject(new {
+                        gas = Pipe(Game.Instance.gasConduitFlow, cell, includeFlow), liquid = Pipe(Game.Instance.liquidConduitFlow, cell, includeFlow)
+                    });
+                    LogicPipeSnapshot.AddTo(pipes, ReplayGame.ReadLogic(cell));
+                    var rail = Game.Instance.solidConduitFlow;
+                    if (rail != null && rail.HasConduit(cell))
+                    {
+                        var cargo = ReplayGame.SolidCargo(rail, cell);
+                        pipes["solid"] = cargo == null || cargo.Mass <= 0f
+                            ? new JObject { ["massKg"] = 0f }
+                            : new JObject { ["massKg"] = cargo.Mass, ["element"] = cargo.ElementID.ToString(), ["temperatureK"] = cargo.Temperature };
+                    }
+                    row["pipes"] = pipes;
+                }
             }
-            return new JObject { ["total"] = rows.Count, ["items"] = rows };
+            var result = new JObject { ["total"] = rows.Count, ["items"] = rows };
+            if (moving != null) result["particles"] = moving.Result();
+            return result;
         }
 
         /// <summary>相机和选择工具只能指向有效、已探索的格子。</summary>
@@ -379,7 +501,7 @@ namespace Lila.OniMcp
                     if (action == "pause" && !speed.IsPaused) speed.Pause(false);
                     else if (action == "resume" && speed.IsPaused)
                     {
-                        if ((int)HarmonyLib.AccessTools.Field(typeof(SpeedControlScreen),"pauseCount").GetValue(speed)!=1)
+                        if (PauseLocked(speed))
                             throw new InvalidOperationException("Game pause lock is active");
                         speed.Unpause(false);
                     }

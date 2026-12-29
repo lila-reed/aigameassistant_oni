@@ -28,6 +28,7 @@ namespace Lila.OniMcp
 
             var groups = new Dictionary<string, SeedGroup>(StringComparer.Ordinal);
             var seenItems = new HashSet<int>();
+            var rails = new RailSnapshot();
             PlantSubSpeciesCatalog catalog = PlantSubSpeciesCatalog.Instance;
             // 原生 Pickupable 集合按世界索引，也包含 Storage 内物品。cachedCell 随所属 Storage 位置维护，
             // 因此单次遍历即可避免逐格扫描所有层，也不会把同一件容器物品重复计数。
@@ -35,8 +36,8 @@ namespace Lila.OniMcp
             {
                 if (pickup == null) continue;
                 int cell = pickup.cachedCell;
-                if (!Grid.IsWorldValidCell(cell) || Grid.WorldIdx[cell] != world || !Grid.IsVisible(cell)) continue;
-                AddSeed(groups, seenItems, catalog, pickup.gameObject, seedFilter);
+                if (!BuriedMarkers.IsExposed(pickup, cell) || Grid.WorldIdx[cell] != world) continue;
+                AddSeed(groups, seenItems, catalog, pickup.gameObject, seedFilter, rails);
             }
 
             List<SeedGroup> ordered = groups.Values.OrderBy(g => g.SeedId, StringComparer.Ordinal)
@@ -52,13 +53,13 @@ namespace Lila.OniMcp
                 ["offset"] = offset,
                 ["limit"] = limit,
                 ["items"] = items,
-                ["limitations"] = "Unidentified mutant groups are omitted without IDs or mutation details. Counts include only visible ground or storage instances; hidden world inventory and cross-world stock are not read. Reachability is the native cached Pickupable flag, not per-duplicant eligibility."
+                ["limitations"] = "Buried seeds, rail cargo, sweeper-held seeds and unidentified mutants are omitted. Reachability is cached. Unreserved units count only entire unreserved reachable stacks outside duplicant inventory. Check actual access and delivery before relying on them."
             };
         }
 
         /// <summary>加入一个可见种子实例；未鉴定变异种子不进入结果或泄露其亚种信息。</summary>
         private static void AddSeed(Dictionary<string, SeedGroup> groups, HashSet<int> seenItems,
-            PlantSubSpeciesCatalog catalog, GameObject item, string seedFilter)
+            PlantSubSpeciesCatalog catalog, GameObject item, string seedFilter, RailSnapshot rails)
         {
             if (item == null) return;
             Pickupable pickup = item.GetComponent<Pickupable>();
@@ -66,7 +67,8 @@ namespace Lila.OniMcp
             PrimaryElement primary = item.GetComponent<PrimaryElement>();
             KPrefabID prefab = item.GetComponent<KPrefabID>();
             if (pickup == null || seed == null || primary == null || prefab == null) return;
-            if (prefab.HasTag(GameTags.UnidentifiedSeed)) return;
+            if (prefab.HasTag(GameTags.UnidentifiedSeed) || rails.CellOf(pickup).HasValue ||
+                (pickup.storage != null && pickup.storage.GetComponent<SolidTransferArm>() != null)) return;
             string seedId = prefab.PrefabTag.Name;
             if (seedFilter != null && !string.Equals(seedId, seedFilter, StringComparison.Ordinal)) return;
             int instanceId = prefab.InstanceID > 0 ? prefab.InstanceID : item.GetInstanceID();
@@ -106,7 +108,12 @@ namespace Lila.OniMcp
             group.VisibleUnits += Math.Max(0f, primary.Units);
             try
             {
-                if (pickup.IsReachable()) group.ReachableInstances++;
+                if (pickup.IsReachable())
+                {
+                    group.ReachableInstances++;
+                    if (pickup.ReservedAmount == 0f && (pickup.storage == null || pickup.storage.GetComponent<MinionIdentity>() == null))
+                        group.UnreservedReachableUnits += Math.Max(0f, primary.Units);
+                }
             }
             catch { }
         }
@@ -124,6 +131,7 @@ namespace Lila.OniMcp
                 ["visibleUnits"] = group.VisibleUnits,
                 ["visibleInstances"] = group.VisibleInstances,
                 ["reachableInstances"] = group.ReachableInstances,
+                ["unreservedReachableUnits"] = group.UnreservedReachableUnits,
                 ["canReachAnyVisibleSeed"] = group.ReachableInstances > 0
             };
         }
@@ -138,6 +146,7 @@ namespace Lila.OniMcp
             internal string[] Mutations;
             internal int VisibleInstances;
             internal int ReachableInstances;
+            internal double UnreservedReachableUnits;
             internal double VisibleUnits;
         }
     }

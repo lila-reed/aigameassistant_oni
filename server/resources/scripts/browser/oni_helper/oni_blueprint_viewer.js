@@ -49,7 +49,7 @@ export function setupBlueprint(api,attach) {
     for (const id of ['bp-preview','bp-copy','bp-discuss','bp-import']) get(id).hidden=!preview;
     get('bp-back').hidden=!scene;
     get('bp-title').textContent=preview ? scene.sheet.notes.title || '未命名蓝图' : '蓝图查看器';
-    info.textContent=preview ? scene.sheet.size.join(' × ')+' 格 · '+scene.sheet.items.length+' 条记录 · '+scene.sheet.markers.length+' 个标记' : '导入 oni.blueprint.v1 文本';
+    info.textContent=preview ? scene.sheet.size.join(' × ')+' · 外框 '+(scene.sheet.size[0]*scene.sheet.size[1])+' 格 · '+scene.sheet.items.length+' 条记录 · '+scene.sheet.markers.length+' 个标记' : '导入 oni.blueprint.v1 文本';
     if(atlas?.gameBuild) info.textContent+=' · 图集 '+atlas.gameBuild;
     status();
     if (!dialog.open) dialog.showModal();

@@ -1,0 +1,39 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [8,5],
+  "notes": {
+    "title": "智能电池控煤电备用机",
+    "function": "一台 600 W 煤炭发电机与智能电池的独立支路，靠电池信号减少空烧。",
+    "construction": "放在生活区外能补煤的通风区域。完成精炼金属研究和布线后再接负载。",
+    "startup": "补煤，设电池上下阈值并查看自动化覆盖。让负载拉低电量，确认启机，回充到上限再核实停机。",
+    "remarks": "若电量继续下降先减载。确认有余煤、可达的配送路径和独立黑启动手段。不要把发电废热送进农田。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":1,"prefab":"Generator","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[-1,2],[0,2],[1,2]],"ports":[{"x":0,"y":0,"medium":"power","direction":"output"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":5,"y":1,"prefab":"BatterySmart","orientation":"Neutral","layer":"Building","materials":["Copper"],"footprint":[[0,0],[1,0],[0,1],[1,1]],"ports":[{"x":0,"y":0,"medium":"power","direction":"output"},{"x":0,"y":0,"medium":"logic","direction":"output"}],"state":"planned"},
+    {"kind":"wire","x":2,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":3,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":6,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":7,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1},
+    {"kind":"wire","x":2,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":3,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":1,"prefab":"LogicWire","orientation":"Neutral","layer":"LogicWire","materials":["Copper"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":2,"y":1,"note":"煤炭发电机，燃料配送设置与自动化启停分别检查。二氧化碳下沉要有去处。"},
+    {"number":2,"x":5,"y":1,"note":"智能电池低位开机、高位停机。独立后备支路可从 20% 和 80% 起调。"},
+    {"number":3,"x":7,"y":1,"note":"右端接负载。普通电线按用电设备同时运行的峰值核算，不能只看发电机瓦数。"},
+    {"number":4,"x":2,"y":4,"note":"顶上留出散热管线位置。煤机附近不要紧贴农田或食物仓库。"}
+  ]
+}

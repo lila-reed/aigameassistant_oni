@@ -8,22 +8,14 @@ import type { VerificationPlan } from './verification_rules.js';
 import { assessTimeline, TIMELINE, type Timeline } from './timeline.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { DocumentScripts } from './document_scripts.js';
 import { z } from 'zod';
 import type { OniMemoryStore } from './sqlite/oni_memory_store.js';
-import rawLibrary from '../../../config/agents/game_helper/oni_knowledge.json' with { type: 'json' };
-import { lookup, MAX_CARDS, MAX_CHARS } from './knowledge.js';
 import { DocumentLibrary, LIBRARY_ROOT as ROOT } from './documents.js';
 
-type ManualKnowledgeCard = {
-  id: string; title: string; terms: string[]; text: string; summaryModel: string;
-  category: string; engineering?: Record<string, unknown>;
-};
-const library: { build: string; verified: string; baseline?: unknown; cards: ManualKnowledgeCard[] } = rawLibrary;
-
-const SHARED = ['foundation', 'practice'] as const;
-export const LAYER = z.enum([...SHARED, 'save', 'work']);
+const MAX_CARDS = 2;
+const MAX_CHARS = 520;
+export const LAYER = z.enum(['document','save','work']);
 export const SCRIPT = z.strictObject({
   source: z.string().min(1).max(3200),
   examples: z
@@ -63,7 +55,7 @@ export const STATS = z.strictObject({
 });
 export const EMPTY_STATS = { success: 0, failure: 0, uncertain: 0 };
 export function confidence(card: Pick<Card, 'stats' | 'layer'>) {
-  if (card.layer !== 'practice') return;
+  if (card.layer !== 'document' || ('theory' in card && card.theory)) return;
   const stats = card.stats ?? EMPTY_STATS;
   return { ...stats, score: Math.round((100 * (stats.success + 1)) / (stats.success + stats.failure + 2)) };
 }
@@ -199,81 +191,38 @@ class Index {
   }
 }
 
-/** 共享 JSON 只在首次打开时读取，之后写入同步刷新索引。 */
-export class SharedLibrary extends Index {
-  /** 复用同一配置根目录，文档不进入知识卡的索引、计数或自动上下文。 */
+/** 文档库中的单节短文。此投影仅供适用条件、反馈、引用和审核使用，正文唯一来源是 Markdown。 */
+export class PublishedDocuments extends Index {
   readonly documents: DocumentLibrary;
-  /** 一个文件对应一条知识，提交时可以逐条审阅。 */
-  constructor(
-    private readonly root = ROOT,
-    readonly includesManual = root === ROOT,
-  ) {
+  private readonly scripts: DocumentScripts;
+
+  constructor(root = ROOT) {
     super();
     this.documents = new DocumentLibrary(root);
-    if (includesManual) {
-      // 保留人工原稿，修改和反馈只写同编号的覆盖文件。
-      for (const row of library.cards) {
-        const hex = createHash('sha256')
-          .update('oni-manual:' + row.id)
-          .digest('hex');
-        const id = [
-          hex.slice(0, 8),
-          hex.slice(8, 12),
-          '5' + hex.slice(13, 16),
-          '8' + hex.slice(17, 20),
-          hex.slice(20, 32),
-        ].join('-');
-        this.change(
-          CARD.parse({
-            id,
-            metrics: library.baseline,
-            stats: { ...EMPTY_STATS, success: 1 },
-            title: row.title,
-            summaryModel: row.summaryModel,
-            text: row.text,
-            ...(row.engineering && {engineering:row.engineering}),
-            tags: [...new Set([row.id, ...row.terms])],
-            layer: row.category === '实测' ? 'practice' : 'foundation',
-            environment: [library.build],
-            difficulty: 'all',
-            source: 'oni_knowledge.json#' + row.id,
-            version: 1,
-            updated: library.verified + 'T00:00:00.000Z',
-          }),
-        );
-      }
-    }
-    for (const layer of SHARED) {
-      const directory = join(root, layer);
-      if (!existsSync(directory)) continue;
-      for (const name of readdirSync(directory).filter((name) => name.endsWith('.json'))) {
-        // 仅在读取既有磁盘记录时迁移。新建和审核均无默认值。
-        const raw = JSON.parse(readFileSync(join(directory, name), 'utf8'));
-        const legacy = !Object.hasOwn(raw,'summaryModel');
-        const card = CARD.parse(legacy ? {...raw,summaryModel:'gpt-6.1-terra'} : raw);
-        if (
-          card.layer !== layer ||
-          name !== card.id + '.json' ||
-          (this.cards.has(card.id) && this.cards.get(card.id)?.source !== card.source)
-        )
-          throw new Error('共享知识编号冲突');
-        if (!card.metrics || legacy) this.save(card.metrics ? card : migrate(card), false);
-        else this.change(card);
-      }
+    this.scripts = new DocumentScripts(this.documents.root);
+    for (const entry of this.documents.managed()) {
+      const {scriptHash,bodyHash,...metadata}=entry.metadata;
+      if (bodyHash!==createHash('sha256').update(entry.text).digest('hex')) throw Error('短文档正文与审核版本不匹配');
+      const card=CARD.parse({...metadata,id:entry.id,layer:'document',title:entry.title,tags:entry.keywords,
+        text:entry.text,...(typeof scriptHash==='string' && {script:this.scripts.read(scriptHash)})});
+      if(card.saveId || card.timeline)throw Error('公共文档不能包含存档信息');
+      this.change(card);
     }
   }
-  /** 同目录原子替换，不允许模型决定文件名。 */
+
   save(card: Card, remove: boolean) {
-    CARD.parse(card);
-    const directory = join(this.root, card.layer);
-    mkdirSync(directory, { recursive: true });
-    const file = join(directory, card.id + '.json');
-    if (remove) unlinkSync(file);
-    else {
-      const temp = file + '.' + randomUUID() + '.tmp';
-      writeFileSync(temp, JSON.stringify(card, null, 2) + '\n', { flag: 'wx' });
-      renameSync(temp, file);
-    }
+    const {id,title,tags,text,script,layer,saveId,timeline,...details}=CARD.parse(card);
+    if(layer!=='document'||saveId||timeline)throw Error('只有公共文档可以发布');
+    const prev=this.cards.get(id);
+    const metadata={...details,bodyHash:createHash('sha256').update(text).digest('hex'),
+      ...(!remove && script && {scriptHash:this.scripts.publish(script)})};
+    // 摘要优先给适用条件和主题，不将全文或脚本拼进目录。
+    const category = card.theory ? '理论说明' : script ? '已审核计算脚本' : '实践说明';
+    const terms = engineeringTerms(card.engineering && {dimensions:card.engineering.dimensions});
+    const conditions = [...new Set(terms.filter(word=>word.length<=36))].join('、');
+    const summary = [category, ...card.environment, ...tags.slice(0,4),
+      ...(conditions ? ['工程参数 ' + Array.from(conditions).slice(0,150).join('')] : [])].join(' · ');
+    this.documents.writeManaged(id, remove ? null : {title,keywords:tags,summary,text}, metadata, prev?.version??null);
     this.change(card, remove);
   }
 }
@@ -349,12 +298,25 @@ export class MemoryShelf {
   closed = false;
   /** 助手与审核员只能按关键字查索引及按编号读正文。 */
   get documents(): Pick<DocumentLibrary, 'search' | 'read'> {
-    return this.shared.documents;
+    const reader=this.shared.documents.reader((id,guidance)=>{
+      const card=this.get(id,true);
+      return card?.layer==='document' && card.version===guidance?.version;
+    });
+    return {
+      search:reader.search,
+      read:id=>{
+        const doc=reader.read(id);
+        if(!doc.managed)return doc;
+        const {review,confidence,acceptance,engineering,verification,difficultyPending,unavailableReferences}=
+          this.describe(this.get(doc.id,true)!);
+        return {...doc,guidance:{...doc.guidance!,review,confidence,acceptance,engineering,verification,difficultyPending,unavailableReferences}};
+      },
+    };
   }
   /** 预加载当前存档的存档卡。 */
   constructor(
     readonly scope: Scope,
-    private readonly shared: SharedLibrary,
+    private readonly shared: PublishedDocuments,
     private readonly db: OniMemoryStore,
     private readonly taskId: string,
     private readonly reviewer?: string,
@@ -398,14 +360,13 @@ export class MemoryShelf {
     };
     for (const row of db.list(scope.owner, scope.saveId)) {
       let card = CARD.parse(JSON.parse(row));
+      if (card.layer !== 'save' || !scope.saveId || (card.saveId && card.saveId !== scope.saveId)) continue;
       if (!card.metrics) {
         card = migrate(card);
-        db.put(scope.owner, card.layer === 'save' ? scope.saveId : '', card.id, JSON.stringify(card));
+        db.put(scope.owner, scope.saveId, card.id, JSON.stringify(card));
       }
-      if (card.layer === 'save' && scope.saveId && (!card.saveId || card.saveId === scope.saveId)) {
-        card.saveId = scope.saveId;
-        retain(card);
-      }
+      card.saveId = scope.saveId;
+      retain(card);
     }
   }
   /** 仅允许在当前分区按编号取卡。 */
@@ -424,7 +385,7 @@ export class MemoryShelf {
     )
       return;
     // 尚未选择难度的开局只允许主动检索公开的理论课作对照，不用于执行、脚本或自动修订。
-    if (discussion && card.theory && !card.script && (card.layer === 'practice' || card.layer === 'foundation') &&
+    if (discussion && card.theory && !card.script && (card.layer === 'document') &&
         !this.scope.saveId && this.scope.session.startsWith('new-') && !Object.keys(this.scope.levels).length) return card;
     if (
       card.difficulty !== 'all' &&
@@ -438,7 +399,7 @@ export class MemoryShelf {
   problem(text: string) {
     signalChecks(this.db, this.scope, text);
   }
-  /** 按档位检索，避免将跨档坐标随共享知识下发。 */
+  /** 按档位检索，避免将跨档坐标随公共文档下发。 */
   pending(id: string) {
     const { owner, saveId } = this.scope;
     const row = saveId && this.db.verifications(owner, saveId, id).find((item) => item.pending);
@@ -453,17 +414,17 @@ export class MemoryShelf {
   /** 每次实际检索重新确认卡片目标，停用或不匹配的脚本不能作为可用依赖。 */
   private linked(kind:'knowledge'|'script',id:string) {
     const target=this.get(id);
-    if(kind==='script' && (!target?.script || target.layer!=='practice')) return;
+    if(kind==='script' && (!target?.script || target.layer!=='document')) return;
     return target;
   }
-  /** 写入前校验关系方向，不允许从共享条目暴露私人卡号或借引用执行代码。 */
+  /** 写入前校验关系方向，不允许从公共短文暴露私人卡号或借引用执行代码。 */
   checkEngineering(content:z.infer<typeof CONTENT>, self?:string) {
     if (!content.engineering) return;
     const info=ENGINEERING.parse(content.engineering);
     const text=engineeringTerms(info).join(' ');
     if (/账号密码|密码|令牌|密钥|api[_ -]?key|cookie|bearer\s|https?:|[a-z]:[\\/]|[\w.+-]+@[\w.-]+/i.test(text))
       throw Error('工程信息不能包含凭据或外部路径');
-    const shared=content.layer==='foundation'||content.layer==='practice';
+    const shared=content.layer==='document';
     if (shared && /本档|当前存档|这个档|这座基地|我的|预留给|ONI1\[|\.sav\b|\b[0-9a-f]{24,}\b|\b\d{11}\b|[（(]\s*\d+\s*[,，]\s*\d+\s*[）)]|\b[xy]\s*=\s*\d+/i.test(text))
       throw Error('禁止共享私人工程信息或存档坐标');
     const seen=new Set<string>();
@@ -472,25 +433,23 @@ export class MemoryShelf {
       if (seen.has(key) || ref.id===self) throw Error('工程引用重复或指向自身');
       seen.add(key);
       if (ref.kind==='blueprint') {
-        if (!validBlueprintReference(ref.id)) throw Error('找不到有效的知识库蓝图');
+        if (!validBlueprintReference(ref.id)) throw Error('找不到有效的内置蓝图');
         continue;
       }
       const target=this.linked(ref.kind,ref.id);
       if (!target ||
-        (shared && !['foundation','practice'].includes(target.layer)) ||
+        (shared && target.layer!=='document') ||
         (target.layer==='work' && content.layer!=='work') ||
         (target.layer==='save' && !['save','work'].includes(content.layer)))
         throw Error('知识或脚本引用不存在、不可用或超出当前范围');
     }
   }
-  /** 环境条件未知时只提供带条件的排查线索，禁止推断现场满足条件。 */
+  /** 默认只检索当前存档和工作记忆。仅短文审核或管理显式指定 document，助手读公共资料走 documents。 */
   search(query: string, layer?: Card['layer'], limit = 5, automatic = false, dimensions?:Engineering['dimensions']) {
-    const ranked =
-      (layer || dimensions) && query === '列表'
-        ? [...this.shared.cards.values(),...this.local.cards.values()].map(
-            (card) => ({ card, score: 1 }),
-          )
-        : [...this.local.find(query, automatic), ...this.shared.find(query, automatic)];
+    const scope = layer === 'document' ? this.shared : this.local;
+    const ranked = (layer || dimensions) && query === '列表'
+      ? [...scope.cards.values()].map(card => ({card, score:1}))
+      : scope.find(query, automatic);
     const applicable = ranked.filter(({ card }) => (!layer || card.layer === layer) && this.get(card.id, !automatic) &&
       (!dimensions || matchesDimensions(card.engineering?.dimensions,dimensions)));
     // 精确标题或编号只展开匹配的卡片。同名但范围不同的资料仍一起展示。
@@ -505,22 +464,24 @@ export class MemoryShelf {
           b.card.updated.localeCompare(a.card.updated),
       )
       .slice(0, limit)
-      .map(({ card }) => {
-        const check = card.layer === 'practice' ? this.pending(card.id)?.check : undefined;
-        const unavailable=card.engineering?.references?.filter(ref=>
-          ref.kind!=='blueprint' && !this.linked(ref.kind,ref.id)).map(ref=>ref.id);
-        return {
-          ...summary(card, this.scope.timeline),
-          ...(card.theory && !this.get(card.id) && {difficultyPending:true}),
-          ...(unavailable?.length && {unavailableReferences:unavailable}),
-          review: reviewStatus(card, this.scope).state,
-          verification: check && {
-            state: check.state,
-            goal: check.plan.goal,
-            due: check.origin.cycle + check.plan.afterCycles,
-          },
-        };
-      });
+      .map(({card}) => this.describe(card));
+  }
+
+  private describe(card: Card) {
+    const check = card.layer === 'document' ? this.pending(card.id)?.check : undefined;
+    const unavailable=card.engineering?.references?.filter(ref=>
+      ref.kind!=='blueprint' && !this.linked(ref.kind,ref.id)).map(ref=>ref.id);
+    return {
+      ...summary(card, this.scope.timeline),
+      ...(card.theory && !this.get(card.id) && {difficultyPending:true}),
+      ...(unavailable?.length && {unavailableReferences:unavailable}),
+      review: reviewStatus(card, this.scope).state,
+      verification: check && {
+        state: check.state,
+        goal: check.plan.goal,
+        due: check.origin.cycle + check.plan.afterCycles,
+      },
+    };
   }
   /** 串行审核可能晚于后续任务打开。审核前刷新存档快照，以免覆盖先前结果。 */
   refresh() {
@@ -537,22 +498,22 @@ export class MemoryShelf {
     this.closed = true;
     for (const card of this.local.cards.values()) if (card.layer === 'work') this.local.change(card, true);
   }
-  /** 管理界面可见全部共享条目，私人卡仍严格限定分区。 */
+  /** 管理界面可见全部公共短文，私人卡仍严格限定分区。 */
   catalog() {
     return [...this.shared.cards.values(), ...this.local.cards.values()].filter((card) => card.layer !== 'work');
   }
   /** 仅允许在现有存档或共享空间查阅日志。 */
   history(id: string, layer: string) {
-    const pub = layer === 'foundation' || layer === 'practice';
+    const pub = layer === 'document';
     if (layer === 'save' && !this.scope.saveId) return [];
     return this.db
       .historyRows(pub ? 0 : this.scope.owner, layer === 'save' ? this.scope.saveId : '', id)
       .map(({ historyId, payload }) => ({ historyId, ...JSON.parse(payload) }))
       .filter((row) => row.layer === layer);
   }
-  /** 记录来自 Git 或旧版数据库的可追溯起点，不杜撰历史结论。 */
+  /** 登记首次看到的版本，不杜撰此前的审核结论。 */
   baseline(card: Card) {
-    const owner = card.layer === 'foundation' || card.layer === 'practice' ? 0 : this.scope.owner;
+    const owner = card.layer === 'document' ? 0 : this.scope.owner;
     if (!this.db.hasHistory(owner, card.layer === 'save' ? this.scope.saveId : '', card.id))
       this.record(undefined, card, { actor: 'import', reason: '首次登记已有资料，来源 ' + card.source });
   }
@@ -561,7 +522,7 @@ export class MemoryShelf {
     const card = (after ?? before)!;
     if (card.layer === 'work') return;
     const key = card.layer === 'save' ? this.scope.saveId : '';
-    const pub = card.layer === 'foundation' || card.layer === 'practice';
+    const pub = card.layer === 'document';
     const { timeline, plan, restoreSnapshot, restoreHistoryId, ...detail } = audit;
     this.db.appendHistory(
       pub ? 0 : this.scope.owner,
@@ -637,14 +598,10 @@ export class MemoryShelf {
       this.batch = undefined;
     }
   }
-  /** 正式索引已包含人工稿，不能再拼入被停用的旧版本。 */
-  manual(query: string) {
-    return this.shared.includesManual ? [] : lookup(query);
-  }
   /** 原证据复审不产生第二个实践样本。仅允许纠正同一所有者、同一版本最近一次独立误判。 */
   private checkedFeedbackCorrection(prior: Card | undefined, audit: Audit) {
     if (audit.supersedesFeedbackId === undefined) return false;
-    if (!prior || prior.layer !== 'practice' || prior.script || prior.archived || audit.actor !== 'feedback' ||
+    if (!prior || prior.layer !== 'document' || prior.theory || prior.script || prior.archived || audit.actor !== 'feedback' ||
         !audit.verdict || audit.verdict === 'failure' || audit.verificationId || audit.restoreSnapshot || !audit.evidence?.length)
       throw Error('仅可复核普通实践反馈的最近一次反例');
     const head = this.db.historyRows(0, '', prior.id)[0];
@@ -668,7 +625,7 @@ export class MemoryShelf {
     archive?: boolean,
   ) {
     const { layer } = content;
-    const pub = layer === 'foundation' || layer === 'practice';
+    const pub = layer === 'document';
     const key = layer === 'save' ? this.scope.saveId : '';
     if (layer === 'save' && !key) throw new Error('无法确认存档编号');
     if (layer === 'save' && !remove && archive === undefined && !audit.timeline && !this.scope.timeline)
@@ -677,11 +634,6 @@ export class MemoryShelf {
     if (!content.theory && !remove && archive === undefined && content.text !== prior?.text) plain(520).parse(content.text);
     if (prior && prior.layer !== layer) throw new Error('不能跨层编辑');
     if (prior) this.checkVersion(prior);
-    if (
-      prior?.source.startsWith('oni_knowledge.json#') &&
-      (remove || (audit.actor !== 'admin' && audit.actor !== 'feedback'))
-    )
-      throw new Error('人工资料只允许管理员维护和使用复核');
     if (content.difficulty !== 'all' && !Object.keys(content.difficulty).length) throw new Error('缺少难度条件');
     if (!remove && !archive && (!prior || !isDeepStrictEqual(prior.engineering,content.engineering)))
       this.checkEngineering(content, prior?.id);
@@ -778,12 +730,12 @@ export class MemoryShelf {
     this.batch?.push(() => (pub ? this.shared.save(prior ?? next, !prior) : this.local.change(prior ?? next, !prior)));
     return next;
   }
-  /** 手工基础资料和运行时卡片合并，下发的每条附带作用域和适用条件。 */
+  /** 自动注入仅限本档和任务工作记忆。公共资料通过文档索引按需读取。 */
   context(query: string) {
     const entries = this.search(query, undefined, 5, true).map((card) => {
       const fields = {
         layer: card.layer,
-        id: card.layer === 'practice' || card.engineering ? card.id : undefined,
+        id: card.id,
         title: card.title,
         confidence: card.confidence?.score,
         acceptance: card.acceptance?.score,
@@ -820,12 +772,9 @@ export class MemoryShelf {
         text=JSON.stringify({...fields,engineering:true});
       return { id: card.id, title: card.title, text };
     });
-    const manual = this.manual(query);
-    // 同时命中时至少给人工规则留一个候选位置。
-    const candidates = entries.length ? [entries[0], ...manual, ...entries.slice(1)] : manual;
     const chosen = [];
     let remaining = MAX_CHARS;
-    for (const item of candidates) {
+    for (const item of entries) {
       if (item.text.length + (chosen.length ? 1 : 0) > remaining) continue;
       if (chosen.length) remaining--;
       chosen.push(item);

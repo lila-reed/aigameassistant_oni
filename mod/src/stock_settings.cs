@@ -22,14 +22,12 @@ namespace Lila.OniMcp
         /// <summary>通过原生 TreeFilterable 和容量接口，只增删指定过滤项或修改 UI 支持的设置。</summary>
         internal static JObject Set(JObject args)
         {
-            McpInput.Only(args, "world", "x", "y", "layer", "id", "addTags", "removeTags", "capacityKg", "onlyFetchMarkedItems");
+            McpInput.Only(args, "world", "x", "y", "layer", "id", "addTags", "removeTags", "capacityKg", "creatureLimit", "onlyFetchMarkedItems");
             StorageTarget target = FindStorage(args);
             JArray addValues = ParseTagList(args, "addTags");
             JArray removeValues = ParseTagList(args, "removeTags");
-            if (addValues == null && removeValues == null && args["capacityKg"] == null && args["onlyFetchMarkedItems"] == null)
+            if (addValues == null && removeValues == null && args["capacityKg"] == null && args["creatureLimit"] == null && args["onlyFetchMarkedItems"] == null)
                 throw new ArgumentException("Specify at least one setting to change");
-            if (args["capacityKg"] != null && !IsNumber(args["capacityKg"]))
-                throw new ArgumentException("capacityKg must be a finite number");
             if (args["onlyFetchMarkedItems"] != null && args["onlyFetchMarkedItems"].Type != JTokenType.Boolean)
                 throw new ArgumentException("onlyFetchMarkedItems must be boolean");
 
@@ -37,22 +35,18 @@ namespace Lila.OniMcp
             HashSet<Tag> remove = ResolveAndValidateTags(target, removeValues);
             if (add.Overlaps(remove)) throw new ArgumentException("A tag cannot be added and removed in the same request");
 
-            IUserControlledCapacity capacity = target.GameObject.GetComponent<IUserControlledCapacity>();
+            var tracker = target.GameObject.GetComponent<BaggableCritterCapacityTracker>();
+            IUserControlledCapacity capacity = tracker;
+            if (capacity == null) capacity = target.GameObject.GetComponent<IUserControlledCapacity>();
             if (capacity == null) capacity = target.GameObject.GetSMI<IUserControlledCapacity>();
-            float capacityValue = 0f;
-            if (args["capacityKg"] != null)
-            {
-                if (capacity == null || !capacity.ControlEnabled()) throw new InvalidOperationException("This storage has no native capacity control");
-                capacityValue = (float)args["capacityKg"];
-                if (float.IsNaN(capacityValue) || float.IsInfinity(capacityValue) || capacityValue < capacity.MinCapacity || capacityValue > capacity.MaxCapacity)
-                    throw new ArgumentOutOfRangeException("capacityKg", "capacityKg must be within the native capacity control range");
-            }
+            float? capacityValue = StockQuantity.Read(args, tracker != null, capacity != null && capacity.ControlEnabled(),
+                capacity?.MinCapacity ?? 0f, capacity?.MaxCapacity ?? 0f);
             if (args["onlyFetchMarkedItems"] != null && !target.Storage.allowSettingOnlyFetchMarkedItems)
                 throw new InvalidOperationException("The native filter screen does not expose sweep-only mode for this storage");
 
             foreach (Tag tag in add) target.Filterable.AddTagToFilter(tag);
             foreach (Tag tag in remove) target.Filterable.RemoveTagFromFilter(tag);
-            if (args["capacityKg"] != null) capacity.UserMaxCapacity = capacityValue;
+            if (capacityValue.HasValue) capacity.UserMaxCapacity = capacityValue.Value;
             if (args["onlyFetchMarkedItems"] != null) target.Storage.SetOnlyFetchMarkedItems((bool)args["onlyFetchMarkedItems"]);
 
             JObject result = Snapshot(target);
@@ -138,7 +132,9 @@ namespace Lila.OniMcp
         {
             KPrefabID prefab = target.GameObject.GetComponent<KPrefabID>();
             Grid.CellToXY(target.Cell, out int x, out int y);
-            IUserControlledCapacity capacity = target.GameObject.GetComponent<IUserControlledCapacity>();
+            var tracker = target.GameObject.GetComponent<BaggableCritterCapacityTracker>();
+            IUserControlledCapacity capacity = tracker;
+            if (capacity == null) capacity = target.GameObject.GetComponent<IUserControlledCapacity>();
             if (capacity == null) capacity = target.GameObject.GetSMI<IUserControlledCapacity>();
             var categories = new HashSet<Tag>(target.Storage.storageFilters ?? new List<Tag>());
             var discovered = new HashSet<Tag>();
@@ -151,7 +147,7 @@ namespace Lila.OniMcp
                     foreach (Tag item in DiscoveredResources.Instance.GetDiscoveredResourcesFromTag(category)) discovered.Add(item);
                 }
             }
-            return new JObject
+            var snapshot = new JObject
             {
                 ["group"] = GROUP_ID,
                 ["id"] = prefab == null ? -1 : prefab.InstanceID,
@@ -160,13 +156,19 @@ namespace Lila.OniMcp
                 ["acceptedTags"] = new JArray(target.Filterable.AcceptedTags.OrderBy(tag => tag.Name).Select(tag => tag.Name)),
                 ["availableTags"] = new JArray(discovered.OrderBy(tag => tag.Name).Select(tag => tag.Name)),
                 ["capacityControl"] = capacity != null && capacity.ControlEnabled(),
-                ["capacityKg"] = capacity == null ? (JToken)JValue.CreateNull() : new JValue(capacity.UserMaxCapacity),
-                ["minCapacityKg"] = capacity == null ? (JToken)JValue.CreateNull() : new JValue(capacity.MinCapacity),
-                ["maxCapacityKg"] = capacity == null ? (JToken)JValue.CreateNull() : new JValue(capacity.MaxCapacity),
-                ["amountStoredKg"] = target.Storage.MassStored(),
                 ["onlyFetchMarkedItemsSupported"] = target.Storage.allowSettingOnlyFetchMarkedItems,
                 ["onlyFetchMarkedItems"] = target.Storage.GetOnlyFetchMarkedItems()
             };
+            if (tracker != null)
+                StockQuantity.DescribeCreatures(snapshot, tracker.creatureLimit, tracker.maximumCreatures, tracker.storedCreatureCount);
+            else
+            {
+                snapshot["capacityKg"] = capacity == null ? JValue.CreateNull() : new JValue(capacity.UserMaxCapacity);
+                snapshot["minCapacityKg"] = capacity == null ? JValue.CreateNull() : new JValue(capacity.MinCapacity);
+                snapshot["maxCapacityKg"] = capacity == null ? JValue.CreateNull() : new JValue(capacity.MaxCapacity);
+                snapshot["amountStoredKg"] = target.Storage.MassStored();
+            }
+            return snapshot;
         }
 
         /// <summary>只允许目录中已发现且属于设备原生存储分类的 Tag。</summary>
@@ -207,9 +209,6 @@ namespace Lila.OniMcp
             if (array == null || array.Count == 0 || array.Count > 256) throw new ArgumentException(key + " must be an array with 1..256 tag IDs");
             return array;
         }
-
-        /// <summary>检查 JSON 数字类型。</summary>
-        private static bool IsNumber(JToken token) => token.Type == JTokenType.Float || token.Type == JTokenType.Integer;
 
         /// <summary>只接受有效 ObjectLayer 枚举名称。</summary>
         private static ObjectLayer ParseLayer(string value)

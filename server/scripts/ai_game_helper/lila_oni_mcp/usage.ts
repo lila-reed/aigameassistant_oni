@@ -1,3 +1,19 @@
+/** 每次委派独立计费，未收到的用量字段保留为空。 */
+export interface JobUsage {
+  id: number;
+  role: string;
+  status: 'done' | 'failed' | 'cancelled' | 'timeout';
+  input?: number;
+  output?: number;
+  cached?: number;
+  calls: number;
+  elapsedMs: number;
+  sections: number;
+  via?: number[];
+  reused: number;
+  repeated: number;
+}
+
 /** 可供 Codex / Mastra usage 事件读取的 token 计数格式。 */
 export interface OniUsageSnapshot {
   /** 累计输入 token；从未收到有效字段时为 undefined。 */
@@ -12,6 +28,8 @@ export interface OniUsageSnapshot {
   searchCalls: number;
   /** 搜索及筛选模型的独立 token 统计，不计入主模型 input/cached/output。 */
   searchUsage?: Pick<OniUsageSnapshot, 'input' | 'cached' | 'output'>;
+  /** 子助手的独立会话，不与主线程的累计用量相互覆盖。 */
+  jobs?: JobUsage[];
   /** 从统计器创建起经过的毫秒数。 */
   elapsedMs: number;
 }
@@ -52,6 +70,11 @@ export class OniUsage {
   private readonly startedAt: number;
   private readonly now: () => number;
   private calls = 0;
+  private readonly jobs: JobUsage[] = [];
+
+  addJob(job: JobUsage) {
+    this.jobs.push({...job,...(job.via&&{via:[...job.via]})});
+  }
   private searchCalls = 0;
   private readonly searchTotals: Pick<OniUsageSnapshot, 'input' | 'cached' | 'output'> = {};
   private readonly totals: Pick<OniUsageSnapshot, 'input' | 'cached' | 'output'> = {};
@@ -113,6 +136,7 @@ export class OniUsage {
     return {
       ...this.totals,
       calls: this.calls,
+      ...(this.jobs.length && {jobs:this.jobs.map(j=>({...j,...(j.via&&{via:[...j.via]})})).sort((a,b)=>a.id-b.id)}),
       searchCalls: this.searchCalls,
       ...(Object.keys(this.searchTotals).length > 0 && { searchUsage: { ...this.searchTotals } }),
       elapsedMs: Math.max(0, this.now() - this.startedAt),

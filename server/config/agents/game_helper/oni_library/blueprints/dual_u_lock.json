@@ -1,0 +1,48 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [11,6],
+  "notes": {
+    "title": "双 U 形深液封与中间真空段",
+    "function": "两座互不连液的深液封，中间留三格宽的抽气室。用于不同气氛或不同温带的步行出入口。",
+    "construction": "先接上下隔墙，检查双向退路。分槽加液，覆盖两边悬垂砖下方的关键格。需要真空时先在中室预留抽气路径、供电和室外排气。",
+    "startup": "分别检查两槽三格液面和底格质量、相变裕量。两侧密封后抽空中室，收走临时设备。往返、搬运、升降温后复测真空和液位。",
+    "remarks": "只有框架。没有液体、抽气机、服柜或外接墙。常温水可能冻裂或沸腾，按两端条件分别选液。真空不能阻止热货、管线、桥和地板绕行。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":5,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":2,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":2,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":9,"y":2,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":10,"y":2,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":2,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":3,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":4,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":1,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":3,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":4,"prefab":"InsulationTile","orientation":"Neutral","layer":"Building","materials":["IgneousRock"],"footprint":[[0,0]],"ports":[],"state":"planned"}
+  ],
+  "markers": [
+    {"number":1,"x":3,"y":1,"note":"左侧深槽。液体覆盖槽底和上方三格，浸到悬垂砖下沿。先验单门。"},
+    {"number":2,"x":5,"y":3,"note":"中间 3×2 净空，双侧都封住后再抽气。检查真空、掉落物和跨接建筑。"},
+    {"number":3,"x":7,"y":1,"note":"右槽可选另一种适合外侧温区的液体。不要让两槽越过中央踏步连起来。"},
+    {"number":4,"x":5,"y":0,"note":"向下续接隔墙，顶也要接入外壳。检查上、下、背后管桥和门外绕路。"},
+    {"number":5,"x":1,"y":3,"note":"两侧留两格净高。气压服检查点放到门外干燥区，先确认返回路线。"}
+  ]
+}

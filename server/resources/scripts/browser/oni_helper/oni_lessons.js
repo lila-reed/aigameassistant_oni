@@ -14,9 +14,9 @@ export function lessonStatus(lessons,task) {
 /** 全平台计数不随搜索、存档和条目筛选改变。 */
 export function warnKnowledge(count) {
   const el=get('knowledge-warning');
-  if(count===null){el.hidden=false;el.textContent='暂时无法统计知识库，请检查条目和数据库。';return;}
+  if(count===null){el.hidden=false;el.textContent='暂时无法统计公共短文，请检查文档索引。';return;}
   el.hidden=!(count>=LIMIT);
-  el.textContent=el.hidden?'':'知识库已有 '+count+' 条基础知识和实践经验，建议检查重复或过时条目。此统计不含存档知识。';
+  el.textContent=el.hidden?'':'文档库已有 '+count+' 篇公共短文，建议检查重复或过时条目。';
 }
 
 /** 保留本任务的评价草稿，切换任务或读档后清空授权。 */

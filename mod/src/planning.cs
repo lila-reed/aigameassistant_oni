@@ -45,13 +45,14 @@ namespace Lila.OniMcp
             string prefab = Text(args, "prefab");
             var def = Assets.BuildingDefs.FirstOrDefault(b => b.PrefabID == prefab);
             if (def == null || def.Deprecated || !def.ShowInBuildMenu || !Game.IsCorrectDlcActiveForCurrentSave(def) ||
-               def.BuildingPreview == null || def.BuildingUnderConstruction == null)
+               def.BuildingPreview == null || def.BuildingUnderConstruction == null || def.BuildingComplete == null)
                 throw new ArgumentException("Building not in current build menu");
             Orientation orientation = BuildOrientation.Parse(def, args["orientation"]);
             var valid = def.MaterialCategory.Select(category => MaterialSelector.GetValidMaterials(new Tag(category), true).ToList()).ToList();
             var logicOffsets = BuildOrientation.LogicPortOffsets(def, out bool logicPortsReliable);
+            var wireLink = def.BuildingComplete.GetComponent<WireUtilityNetworkLink>();
             bool techComplete = Db.Get().TechItems.IsTechItemComplete(prefab);
-            return JObject.FromObject(new
+            var result = JObject.FromObject(new
             {
                 inventoryReady = SystemData.InventoryReady,
                 world = ClusterManager.Instance.activeWorldId,
@@ -74,6 +75,7 @@ namespace Lila.OniMcp
                 powerOut = BuildOrientation.Offset(def.PowerOutputOffset, orientation),
                 utilityIn = BuildOrientation.Offset(def.UtilityInputOffset, orientation),
                 utilityOut = BuildOrientation.Offset(def.UtilityOutputOffset, orientation),
+                ports = BlueprintCapture.Ports(def, def.BuildingComplete, orientation),
                 logicPortsReliable,
                 logicInputPorts = BuildOrientation.Offsets(logicOffsets[0], orientation),
                 logicOutputPorts = BuildOrientation.Offsets(logicOffsets[1], orientation),
@@ -81,6 +83,13 @@ namespace Lila.OniMcp
                 available = valid.Select(list => list.Select(t => SystemData.Resource(t.Name, true)).Where(r => (float)r["amount"] > 0)),
                 choices = valid.Select(list => list.Select(t => t.Name))
             });
+            if (wireLink != null)
+            {
+                CellOffset[] terminals = BuildOrientation.Rotate(new[] { wireLink.link1, wireLink.link2 }, orientation);
+                result["wireBridge"] = WireBridgeBlueprint.Describe(def.BuildLocationRule.ToString(),
+                    terminals[0].x, terminals[0].y, terminals[1].x, terminals[1].y);
+            }
+            return result;
         }
 
         /// <summary>查询合法建材，或按同一朝向通过原生位置与科技检查后下达施工计划。</summary>
@@ -137,6 +146,7 @@ namespace Lila.OniMcp
             string prefab = def.PrefabID;
             CellOffset[] offsets = BuildOrientation.Rotate(def.PlacementOffsets, orientation);
             bool allowed = def.IsValidPlaceLocation(preview, cell, orientation, out var reason);
+            if (allowed && !BuildingWorldCompatibility.IsCompatible(def, cell, out reason)) allowed = false;
             foreach (var offset in offsets)
             {
                 if (!Grid.IsCellOffsetValid(cell, offset))

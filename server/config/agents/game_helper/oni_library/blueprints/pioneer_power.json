@@ -1,0 +1,42 @@
+{
+  "format": "oni.blueprint.v1",
+  "size": [9,4],
+  "notes": {
+    "title": "手摇起步科研与扩散供氧",
+    "function": "人力发电、储电、初阶研究和单台氧气扩散器共线。适用于有可采藻类和金属矿的起点。",
+    "construction": "先建人力发电机、蓄电池和普通电线，按缺氧紧迫性决定先接扩散器还是研究站。左右保持通行。",
+    "startup": "检查藻类、研究用泥土、个人操作偏好及当前研究目标。观察用电时电池走势和呼吸高度氧压。",
+    "remarks": "小电网不接金属精炼器或液温调节器。蓄电池、电解和照明会增加热量，农田离远些。"
+  },
+  "items": [
+    {"kind":"building","x":0,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":1,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":2,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":3,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":4,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":5,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":6,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":7,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":8,"y":0,"prefab":"Tile","orientation":"Neutral","layer":"Building","materials":["SandStone"],"footprint":[[0,0]],"ports":[],"state":"planned"},
+    {"kind":"building","x":0,"y":1,"prefab":"ManualGenerator","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[1,0],[0,1],[1,1]],"ports":[{"x":0,"y":0,"medium":"power","direction":"output"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":2,"y":1,"prefab":"Battery","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1]],"ports":[{"x":0,"y":0,"medium":"power","direction":"output"}],"state":"planned"},
+    {"kind":"building","x":4,"y":1,"prefab":"ResearchCenter","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[1,0],[0,1],[1,1]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":0,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"building","x":8,"y":1,"prefab":"MineralDeoxidizer","orientation":"Neutral","layer":"Building","materials":["Cuprite"],"footprint":[[0,0],[0,1]],"ports":[{"x":0,"y":0,"medium":"power","direction":"input"},{"x":0,"y":1,"medium":"logic","direction":"input"}],"state":"planned"},
+    {"kind":"wire","x":0,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":2},
+    {"kind":"wire","x":1,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":2,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":3,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":4,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":5,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":6,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":7,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":3},
+    {"kind":"wire","x":8,"y":1,"prefab":"Wire","orientation":"Neutral","layer":"Wire","materials":["Cuprite"],"footprint":[[0,0]],"ports":[],"state":"planned","connections":1}
+  ],
+  "markers": [
+    {"number":1,"x":0,"y":1,"note":"人力发电机。确认有人愿意操作且能抵达，留出开采、供料和维护人力。"},
+    {"number":2,"x":2,"y":1,"note":"蓄电池只管缓冲。不要因电量未满而把唯一的建造者锁在跑轮上。"},
+    {"number":3,"x":4,"y":1,"note":"研究站接泥土。可利用打印舱照明，但不可占用已有建筑。缺氧时先暂停研究。"},
+    {"number":4,"x":8,"y":1,"note":"氧气扩散器要有藻类和气体扩散空间。无藻地图换氧源。"},
+    {"number":5,"x":7,"y":3,"note":"上方与居住层连通供氧。机器持续产热时，先把发热设备和种植层分开。"}
+  ]
+}
