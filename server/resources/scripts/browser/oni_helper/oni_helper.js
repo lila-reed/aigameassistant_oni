@@ -220,18 +220,40 @@ function saveSearch(){
   else if(state.platform?.mode==='training' && state.game?.state==='playing')void configure({searchLimit:field.valueAsNumber});
 }
 /** 设置按存档保存，双人训练也要拦住已展开的旧消息。 */
-function describeCluster(changes,names={}) {
+function describeCluster(changes,names={},pins) {
   const name=id=>Object.hasOwn(names,id)&&names[id]?names[id]+' ('+id+')':id;
   const lines=[];
   const list=values=>values.length?values.join('、'):'清空';
+  if(changes.rings!==undefined)lines.push('星图大小　'+changes.rings+' 环（缩小时，超出范围的星球和资源点会移至边界内）');
+  for(const [id,level] of Object.entries(changes.mixing??{})){
+    const label={Disabled:'关闭',TryMixing:'允许混搭',GuranteeMixing:'保证混搭'}[level]??level;
+    lines.push('混搭　'+name(id)+'　'+label);
+  }
+  if(changes.mixing)lines.push('同时启用混搭所需的 DLC 内容。本次只设置档位，保留当前星球配对。');
+  if(changes.rerollFragments)lines.push('按当前种子重抽碎片。可能替换已选星球，改变地形、泉位和资源。');
+  if(pins?.length||changes.removePois?.length)lines.push('将使用 CGM 手动布局，保留未删除的点。重置星图会丢失固定位置。');
+  else if(changes.addPois?.length)lines.push('由 CGM 自动排布。当前只核对了参数，放不下时将回退。');
+  for(const poi of changes.removePois??[])lines.push('删除　'+name(poi.id)+'　坐标 ('+poi.r+', '+poi.q+')');
+  if(changes.removePois?.some(p=>p.id==='TemporalTear')&&!changes.addPois?.some(p=>p.id==='TemporalTear'))
+    lines.push('删除时空裂口后，必须重新添加才能生成地图。');
+  for(const [index,poi] of (changes.addPois??[]).entries()){
+    const pin=pins?.find(p=>!p.planet&&p.id===poi.id&&(p.index===undefined||p.index===index));
+    const location=pin?'，预排第 '+pin.ring+' 环，距'+(poi.near==='warp'?'传送星':'主星')+' '+pin.distance+' 格，坐标 ('+pin.r+', '+pin.q+')':'';
+    lines.push((poi.id==='TemporalTear'||poi.id.startsWith('ArtifactSpacePOI_')?'新增星图目标　':'新增采集点　')+name(poi.id)+'　第 '+poi.minRing+' 至 '+poi.maxRing+' 环'+location);
+  }
   if(changes.starterPlanet)lines.push('起始星球　'+name(changes.starterPlanet));
   if(changes.warpPlanet)lines.push('传送目标　'+name(changes.warpPlanet));
   if(changes.outerPlanets)lines.push('外围星球全部改为　'+list(changes.outerPlanets.map(name)));
   for(const planet of changes.planets??[]){
     lines.push('【'+name(planet.id)+'】');
+    if(planet.sunlight)lines.push('  光照　'+name(planet.sunlight));
+    if(planet.radiation)lines.push('  辐射　'+name(planet.radiation));
     if(planet.size)lines.push('  大小　'+planet.size);
     if(planet.ratio)lines.push('  宽高比　'+planet.ratio);
-    if(planet.minRing!=null)lines.push('  距离　第 '+planet.minRing+' 至 '+planet.maxRing+' 环');
+    if(planet.minRing!=null){
+      const pin=pins?.find(p=>p.planet&&p.id===planet.id);
+      lines.push('  距离　第 '+planet.minRing+' 至 '+planet.maxRing+' 环'+(pin?'，预排第 '+pin.ring+' 环':''));
+    }
     if(planet.traits)lines.push('  特质全部改为　'+list(planet.traits));
     if(planet.geysers)lines.push('  指定泉种全部改为　'+list(planet.geysers));
   }
@@ -264,7 +286,7 @@ function renderPlatform(p) {
   get('cgm-plan').hidden=!offer;
   if(offer){
     get('cgm-reason').textContent=offer.reason;
-    const details=describeCluster(offer.changes,offer.names);
+    const details=describeCluster(offer.changes,offer.names,offer.pins);
     if(get('cgm-changes').textContent!==details)get('cgm-changes').textContent=details;
   }
   for(const id of ['cgm-start','cgm-open','cgm-apply','cgm-drop'])get(id).disabled=changing||!!p?.replying||!p?.online;
@@ -963,6 +985,52 @@ function renderHistory(history, selected) {
   }
 }
 
+const toolLabels={
+  oni_query:'现场查询',oni_catalog:'工具目录',oni_execute:'执行操作',oni_documents:'文档查询',
+  oni_reference:'图鉴查询',oni_search:'联网搜索',oni_search_read:'读取网页',oni_blueprint:'蓝图',
+  oni_range:'区域查看',oni_knowledge:'知识检索',oni_save_note:'存档笔记',oni_history:'历史记录',
+  oni_plan:'制定计划',oni_commit:'提交计划',oni_delegate:'子助手任务',oni_budget:'预算核算',
+  oni_messages:'读取消息',oni_send_message:'发送消息',oni_draft:'工程草稿',oni_get_status:'游戏状态',
+  oni_script_submit:'提交脚本',oni_script_run:'运行脚本',oni_feedback:'知识反馈',oni_report:'提交报告',
+  oni_events:'事件记录',oni_watches:'查看监测',oni_watch:'添加监测',oni_unwatch:'取消监测',
+  oni_alert:'提醒',oni_work:'运行游戏',oni_follow:'跟进任务',oni_record:'记录',oni_reflect:'学习复盘',
+};
+const docLabels={search:'搜索',quick:'速查',overview:'概览',outline:'目录',read_section:'阅读章节',read:'阅读全文',calculate:'计算',other:'其他'};
+let lastCounts;
+function renderToolCounts(stats){
+  const box=get('save-tools');
+  box.hidden=stats===undefined;
+  const key=JSON.stringify(stats);
+  if(lastCounts===key)return;
+  lastCounts=key;
+  const list=get('save-tool-list'),note=get('save-tool-note'),total=get('save-tool-count');
+  list.replaceChildren();
+  if(!stats){
+    total.textContent='统计暂不可用';
+    note.textContent='请检查本地统计文件的读取权限。';
+    return;
+  }
+  const {methods,documents}=stats;
+  const fmt=n=>(n??0).toLocaleString('zh-CN');
+  total.textContent='工具 '+fmt(stats.total)+' 次 · 文档查询 '+fmt(methods.oni_documents)+' 次';
+  function group(title,rows,labels){
+    const heading=document.createElement('h3'),dl=document.createElement('dl');
+    heading.textContent=title;
+    for(const [name,value] of rows){
+      const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=labels[name]??name;
+      dt.title=name;
+      dd.textContent=fmt(value);
+      item.append(dt,dd);
+      dl.append(item);
+    }
+    list.append(heading,dl);
+  }
+  group('文档查询明细',Object.keys(docLabels).filter(k=>k!=='other'||documents[k]).map(k=>[k,documents[k]]),docLabels);
+  if(stats.total)group('各工具调用次数',Object.entries(methods).sort((a,b)=>b[1]-a[1]),toolLabels);
+  note.textContent=(stats.partial?'部分记录缺失。':'')+'按本档已记录的调用计数，含失败和子助手调用（'+fmt(stats.team)+' 次）。合批算一次。文档查询已计入总数，图鉴和联网搜索另列。';
+}
+
 /** 单次轮询仅应用最新请求的响应。后台标签页仅在自动收件或语音播放需要时继续轮询。 */
 async function refresh() {
   clearTimeout(state.timer);
@@ -971,6 +1039,7 @@ async function refresh() {
     const result = await api(ONI_API.state + '?task=' + encodeURIComponent(state.selected) + speech.query());
     if (version !== state.revision) return;
     state.busy = result.busy;
+    renderToolCounts(result.toolStatistics);
     speech.sync(result.platform?.saveId,result.speech);
     if(!savingTools)state.toolSettings=result.toolSettings;
     state.searchMaxCalls=result.searchMaxCalls??2;
@@ -1025,6 +1094,7 @@ async function refresh() {
     if (version === state.revision) {
       stopRangeInbox();
       state.platform=undefined;
+      renderToolCounts(undefined);
       renderGame({ state: 'offline', message: error.message });
       void syncChat();
     }

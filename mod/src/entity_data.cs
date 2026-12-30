@@ -242,7 +242,7 @@ namespace Lila.OniMcp
                     AddAmount(row, modifiers.amounts, "Bladder", "bladder");
                     AddAmount(row, modifiers.amounts, "RadiationBalance", "radiationBalance");
                     AddAmount(row, modifiers.amounts, "BionicOxygenTank", "bionicOxygenTank");
-                    AddAmount(row, modifiers.amounts, "Stamina", "stamina");
+                    AddStamina(row, modifiers.amounts.Get("Stamina"));
                 }
                 var resume = go.GetComponent<MinionResume>();
                 if (resume != null)
@@ -329,6 +329,17 @@ namespace Lila.OniMcp
             {
                 row["autoHarvest"] = harvest.HarvestWhenReady;
                 row["markedForHarvest"] = harvest.MarkedForHarvest;
+                // 野生植株没有种植箱，仍需用和收获订单相同的原生条件判断现在能否下单。
+                var readyCrop = go.GetComponent<Harvestable>();
+                row["canHarvest"] = readyCrop != null && readyCrop.CanBeHarvested;
+                var uprootable = go.GetComponent<Uprootable>();
+                if (uprootable != null) row["markedForUproot"] = uprootable.IsMarkedForUproot;
+                var growth = go.GetComponent<Growing>();
+                if (growth != null)
+                {
+                    row["grown"] = growth.IsGrown();
+                    row["growthPercent"] = growth.PercentGrown();
+                }
             }
             var building = go.GetComponent<Building>();
             if (building != null)
@@ -359,6 +370,31 @@ namespace Lila.OniMcp
             Generator generator = go.GetComponent<Generator>();
             if (generator != null) { row["joules"] = generator.JoulesAvailable; row["wattage"] = generator.WattageRating; }
             return row;
+        }
+
+        // 仅展示当前数值与原生速率。附加修正可能随工作或环境切换，不能把瞬时速率当成全天均值。
+        private static void AddStamina(JObject row, AmountInstance stamina)
+        {
+            if (stamina == null) return;
+            row["stamina"] = stamina.value;
+            var attribute = stamina.deltaAttribute;
+            if (attribute == null) return;
+            var rate = stamina.GetDelta();
+            if (HabitatMath.Finite(rate)) row["staminaDeltaPerSecond"] = rate;
+            if (attribute.Modifiers.Count < 2) return;
+            var modifiers = new JArray();
+            for (var i = 0; i < attribute.Modifiers.Count && modifiers.Count < 12; i++)
+            {
+                var modifier = attribute.Modifiers[i];
+                if (modifier.UIOnly || !HabitatMath.Finite(modifier.Value) || modifier.Value == 0) continue;
+                var item = new JObject { ["value"] = modifier.Value, ["multiplier"] = modifier.IsMultiplier };
+                // 动态本地化回调可能依赖 UI，上报已有文本即可。
+                var source = modifier.Description;
+                if (!string.IsNullOrEmpty(source)) item["source"] = source.Length <= 96 ? source : source.Substring(0, 96);
+                modifiers.Add(item);
+            }
+            if (modifiers.Count > 0) row["staminaModifiers"] = modifiers;
+            if (modifiers.Count == 12 && attribute.Modifiers.Count > 12) row["staminaModifiersMayBePartial"] = true;
         }
 
         /// <summary>按游戏内 Amount 标识读取复制人状态；不存在的可选数值会被略过。</summary>

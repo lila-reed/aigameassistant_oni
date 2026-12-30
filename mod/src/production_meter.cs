@@ -13,6 +13,7 @@ namespace Lila.OniMcp
     internal static class ProductionMeter
     {
         private const string HarmonyId = "Lila.OniMcp.ProductionMeter";
+        private const string RefineryHarmonyId = "Lila.OniMcp.ProductionMeter.RefineryOutput";
         private const int MaxRegionCells = 256;
         private static readonly Dictionary<MeterHandle, Binding> Handles = new Dictionary<MeterHandle, Binding>();
         private static readonly Dictionary<int, List<MeterHandle>> OwnerHandles = new Dictionary<int, List<MeterHandle>>();
@@ -22,8 +23,12 @@ namespace Lila.OniMcp
         private static readonly Dictionary<string, FoodCounter> Food = new Dictionary<string, FoodCounter>(StringComparer.Ordinal);
         private static readonly HashSet<int> FoodCoverageIncompleteWorlds = new HashSet<int>();
         private static readonly Dictionary<object, PowerTarget> PowerTargets = new Dictionary<object, PowerTarget>();
+        private static readonly RefineryOutputLedger RefineryOutputs = new RefineryOutputLedger();
         private static bool foodCoverageUnknownWorld;
         private static bool installed;
+        private static bool refineryOutputInstalled;
+        private static bool refineryOutputInstallAttempted;
+        private static string refineryOutputInstallFault;
         private static string generation = Guid.NewGuid().ToString("N");
         private static string generationReason = "install";
 
@@ -65,8 +70,9 @@ namespace Lila.OniMcp
         /// <summary>安装独立补丁；缺少预期游戏 API 时完全撤销本计量器补丁。</summary>
         internal static bool Install(Harmony harmony)
         {
-            if (installed) return true;
+            if (installed) { InstallRefineryOutput(); return true; }
             if (harmony == null) return false;
+            InstallRefineryOutput();
             var owner = new Harmony(HarmonyId);
             try
             {
@@ -138,6 +144,7 @@ namespace Lila.OniMcp
             FoodCoverageIncompleteWorlds.Clear();
             foodCoverageUnknownWorld = false;
             PowerTargets.Clear();
+            RefineryOutputs.Reset();
             generation = Guid.NewGuid().ToString("N");
             generationReason = reason ?? "unspecified";
             // 调用方须在读档切换前重置；新档组件 OnSpawn 将重新建立映射。
@@ -185,13 +192,33 @@ namespace Lila.OniMcp
             var sources = new JArray();
             foreach (JObject source in Sources.Values.OrderBy(s => (int)s["world"]).ThenBy(s => (int)s["buildingId"]))
                 if ((!world.HasValue || (int)source["world"] == world.Value) && IsVisible((int)source["world"], (int)source["x"], (int)source["y"])) sources.Add((JObject)source.DeepClone());
+            var refineryOutput = new JArray();
+            foreach (RefineryOutputLedger.Row meter in RefineryOutputs.ReadRows(world))
+            {
+                if (!IsVisible(meter.World, meter.X, meter.Y)) continue;
+                refineryOutput.Add(new JObject {
+                    ["world"] = meter.World, ["buildingId"] = meter.BuildingId,
+                    ["x"] = meter.X, ["y"] = meter.Y, ["prefab"] = meter.Prefab,
+                    ["flow"] = "recipe_output", ["element"] = meter.Element,
+                    ["actualSinceResetKg"] = meter.Kg,
+                    ["source"] = "ComplexFabricator.SpawnOrderProduct actual returned product entity",
+                    ["meaning"] = "actual PrimaryElement mass from completed MetalRefinery product entities"
+                });
+            }
             return new JObject {
                 ["generation"] = generation, ["installed"] = installed,
+                ["recipeOutputInstalled"] = refineryOutputInstalled,
+                ["recipeOutputFaults"] = RefineryOutputs.Faults + (String.IsNullOrEmpty(refineryOutputInstallFault) ? 0 : 1),
+                ["recipeOutputLastFault"] = RefineryOutputs.LastFault ?? refineryOutputInstallFault,
+                ["recipeOutputCoverageComplete"] = refineryOutputInstalled && RefineryOutputs.CoverageComplete(world),
+                ["recipeOutputCoverageMeaning"] = "false when the independent hook is unavailable, a product event failed, or a refinery product spawned while its source cell was not visible",
+                ["recipeOutputMeaning"] = "recipeOutput counts completed MetalRefinery Steel/Iron entities only; an empty array is not proof of zero output when recipeOutputInstalled or recipeOutputCoverageComplete is false",
                 ["foodCountersComplete"] = world.HasValue && FoodCountersComplete(world.Value),
                 ["generationReason"] = generationReason,
                 ["scope"] = "RAM since last ProductionMeter.Reset; reset on save/session change",
                 ["meteringVisibility"] = "live converter, power and food events are counted only while their source cell is visible",
-                ["actualCounters"] = counters, ["powerJoules"] = jouleRows, ["foodKcal"] = foodRows, ["sources"] = sources,
+                ["actualCounters"] = counters, ["recipeOutput"] = refineryOutput,
+                ["powerJoules"] = jouleRows, ["foodKcal"] = foodRows, ["sources"] = sources,
                 ["limitations"] = "Counters are returned only for currently visible source cells. Unmapped virtual power consumers are omitted. Converter accumulator masses are actual simulation-tick inputs/outputs. Consumer power is delivered circuit allocation, not proof the appliance completed work; generator totals are pre-cap native generation. No historical data before installation."
             };
         }
@@ -322,6 +349,105 @@ namespace Lila.OniMcp
             int value = (int)query[key];
             if (value < min || value > max) throw new ArgumentOutOfRangeException(key);
             return value;
+        }
+
+        /// <summary>Independently installs one base-method hook for actual MetalRefinery recipe entities.</summary>
+        private static void InstallRefineryOutput()
+        {
+            if (refineryOutputInstalled || refineryOutputInstallAttempted) return;
+            refineryOutputInstallAttempted = true;
+            Harmony owner = new Harmony(RefineryHarmonyId);
+            try
+            {
+                Type fabricator = AccessTools.TypeByName("ComplexFabricator");
+                Type recipe = AccessTools.TypeByName("ComplexRecipe");
+                MethodInfo spawn = fabricator == null || recipe == null ? null :
+                    AccessTools.Method(fabricator, "SpawnOrderProduct", new[] { recipe });
+                if (spawn == null) throw new MissingMethodException("ComplexFabricator.SpawnOrderProduct(ComplexRecipe) is unavailable");
+                owner.Patch(spawn, postfix: new HarmonyMethod(AccessTools.Method(typeof(ProductionMeter), nameof(RefineryProductPostfix))));
+                refineryOutputInstalled = true;
+            }
+            catch (Exception error)
+            {
+                try { owner.UnpatchAll(RefineryHarmonyId); } catch { }
+                refineryOutputInstallFault = "Refinery output hook unavailable: " + error.Message;
+                Debug.LogWarning("[Lila.OniMcp] Refinery product metering unavailable: " + error.Message);
+            }
+        }
+
+        /// <summary>Counts only actual product entities returned from the single base spawn path.</summary>
+        private static void RefineryProductPostfix(object __instance, object __0, object __result)
+        {
+            int world = -1;
+            try
+            {
+                Component component = __instance as Component;
+                if (component == null) return;
+                if (component.GetComponent<LiquidCooledRefinery>() == null) return;
+                KPrefabID buildingPrefab = component.GetComponent<KPrefabID>();
+                if (buildingPrefab == null)
+                {
+                    RefineryOutputs.Fault(-1, "LiquidCooledRefinery has no KPrefabID");
+                    return;
+                }
+                string prefabName = buildingPrefab.PrefabTag.Name;
+                if (!String.Equals(prefabName, "MetalRefinery", StringComparison.Ordinal)) return;
+                int cell = Grid.PosToCell(component.transform.position);
+                if (!Grid.IsWorldValidCell(cell))
+                {
+                    RefineryOutputs.Fault(-1, "MetalRefinery source cell is invalid after product spawn");
+                    return;
+                }
+                world = Grid.WorldIdx[cell];
+                int x, y;
+                Grid.CellToXY(cell, out x, out y);
+                int buildingId = buildingPrefab.InstanceID;
+                ComplexRecipe completedRecipe = __0 as ComplexRecipe;
+                if (completedRecipe == null || completedRecipe.results == null)
+                {
+                    RefineryOutputs.Fault(world, "MetalRefinery completed recipe is unavailable");
+                    return;
+                }
+                var expected = new HashSet<string>(StringComparer.Ordinal);
+                foreach (ComplexRecipe.RecipeElement result in completedRecipe.results)
+                {
+                    string name = result == null || result.material == null ? null : result.material.Name;
+                    if (name == "Steel" || name == "Iron") expected.Add(name);
+                }
+                if (expected.Count == 0) return;
+                List<GameObject> products = __result as List<GameObject>;
+                if (products == null)
+                {
+                    RefineryOutputs.Fault(world, "MetalRefinery returned no product entity list for a Steel/Iron recipe");
+                    return;
+                }
+                var observed = new HashSet<string>(StringComparer.Ordinal);
+                var seen = new HashSet<int>();
+                bool visible = IsVisible(world, x, y);
+                foreach (GameObject product in products)
+                {
+                    if (product == null || !seen.Add(product.GetInstanceID())) continue;
+                    PrimaryElement primary = product.GetComponent<PrimaryElement>();
+                    KPrefabID productPrefab = product.GetComponent<KPrefabID>();
+                    string prefabProduct = productPrefab == null ? null : productPrefab.PrefabTag.Name;
+                    string element = primary == null || primary.Element == null ? prefabProduct : primary.Element.id.ToString();
+                    if (element != "Steel" && element != "Iron") continue;
+                    if (primary == null)
+                    {
+                        RefineryOutputs.Fault(world, "MetalRefinery Steel/Iron product entity has no PrimaryElement");
+                        continue;
+                    }
+                    observed.Add(element);
+                    RefineryOutputs.Record(world, buildingId, x, y, prefabName, element, primary.Mass, visible);
+                }
+                foreach (string element in expected)
+                    if (!observed.Contains(element))
+                        RefineryOutputs.Fault(world, "Completed MetalRefinery recipe did not return its " + element + " product entity");
+            }
+            catch (Exception error)
+            {
+                RefineryOutputs.Fault(world, "MetalRefinery product accounting fault: " + error.Message);
+            }
         }
 
         private static void ConverterSpawnPostfix(object __instance)

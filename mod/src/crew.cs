@@ -48,11 +48,15 @@ namespace Lila.OniMcp
                 var blocks = new JArray();
                 if (schedule != null)
                     foreach (var block in schedule.GetBlocks()) blocks.Add(block.GroupId);
+                var bed = identity.GetSoleOwner()?.GetAssignable(Db.Get().AssignableSlots.Bed);
+                var sleep = go.GetSMI<SleepChoreMonitor.Instance>();
                 items.Add(new JObject {
                     ["id"] = go.GetComponent<KPrefabID>()?.InstanceID ?? -1,
                     ["name"] = identity.GetProperName(), ["prefab"] = go.PrefabID().Name, ["skills"] = skills, ["attributes"] = attributes,
                     ["schedule"] = schedule == null ? (JToken)JValue.CreateNull() : new JObject { ["name"] = schedule.name, ["blocks"] = blocks },
-                    ["workPriorities"] = priorities
+                    ["workPriorities"] = priorities,
+                    ["bedId"] = bed == null ? (int?)null : bed.GetComponent<KPrefabID>()?.InstanceID,
+                    ["bedReachable"] = bed == null || sleep == null ? (bool?)null : sleep.IsBedReachable()
                 });
             }
             return new JObject { ["total"] = items.Count, ["items"] = items };
@@ -114,36 +118,43 @@ namespace Lila.OniMcp
             return new JObject { ["id"] = item.GetComponent<KPrefabID>().InstanceID, ["workPriorities"] = result };
         }
 
-        /// <summary>将原日程整体轮转指定小时，基于原始日程复制并按内容去重。</summary>
+        /// <summary>将原日程轮转指定小时，可按标准日程扩展休闲和睡眠，并基于原始表复制。</summary>
         private static JObject SetSchedule(JObject args)
         {
-            McpInput.Only(args, "id", "offset");
+            McpInput.Only(args, "id", "offset", "recreationBlocks", "sleepBlocks");
             var item = Find(McpInput.Int(args, "id", 0, int.MaxValue));
             int offset = McpInput.Int(args, "offset", 0, 23);
+            bool extended = args.Property("recreationBlocks") != null || args.Property("sleepBlocks") != null;
+            int recreationBlocks = args.Property("recreationBlocks") == null ? 2 : McpInput.Int(args, "recreationBlocks", 2, 8);
+            int sleepBlocks = args.Property("sleepBlocks") == null ? 3 : McpInput.Int(args, "sleepBlocks", 3, 8);
             var schedulable = item.GetComponent<Schedulable>();
             var source = schedulable == null ? null : schedulable.GetSchedule();
             if (source == null || source.GetBlocks().Count < 24 || source.GetBlocks().Count % 24 != 0) throw new InvalidOperationException("Duplicant schedule unavailable");
             // 已由本工具轮转的日程回溯到命名记录的原始日程，避免重复设置时累加偏移。
             if (source.name.StartsWith(SCHEDULE_PREFIX, StringComparison.Ordinal))
             {
-                string marker = source.name.Substring(SCHEDULE_PREFIX.Length).TrimEnd(']');
-                int split = marker.LastIndexOf(':');
-                if (split > 0 && int.TryParse(marker.Substring(split + 1), out _))
-                {
-                    string sourceSignature = marker.Substring(0, split);
-                    var original = ScheduleManager.Instance.GetSchedules().FirstOrDefault(s => s != source && s.GetBlocks().Count == source.GetBlocks().Count && Signature(s) == sourceSignature);
-                    if (original != null) source = original;
-                }
+                string sourceSignature;
+                if (!CrewScheduleLayout.TryTaggedOrigin(source.name, SCHEDULE_PREFIX, out sourceSignature))
+                    throw new InvalidOperationException("Managed schedule metadata is invalid; refusing cumulative rotation");
+                var original = ScheduleManager.Instance.GetSchedules().FirstOrDefault(s => s != source &&
+                    s.GetBlocks().Count == source.GetBlocks().Count && Signature(s) == sourceSignature);
+                if (original == null) throw new InvalidOperationException("Original schedule is unavailable; refusing cumulative rotation");
+                source = original;
             }
-            var rotated = source.GetBlocks().Select((_, i) => source.GetBlock((i / 24) * 24 + ((i % 24 - offset + 24) % 24)).GroupId).ToArray();
+            var originalGroups = source.GetBlocks().Select(block => block.GroupId).ToArray();
+            var rotated = extended
+                ? CrewScheduleLayout.ExpandAndRotate(originalGroups, offset, recreationBlocks, sleepBlocks)
+                : originalGroups.Select((_, i) => originalGroups[(i / 24) * 24 + ((i % 24 - offset + 24) % 24)]).ToArray();
             var manager = ScheduleManager.Instance;
             string originalSignature = Signature(source);
-            var target = manager.GetSchedules().FirstOrDefault(s => s.GetBlocks().Count == rotated.Length && s.GetBlocks().Select(b => b.GroupId).SequenceEqual(rotated));
+            var target = manager.GetSchedules().FirstOrDefault(s => (!extended || s != source) && s.GetBlocks().Count == rotated.Length &&
+                s.GetBlocks().Select(b => b.GroupId).SequenceEqual(rotated));
             if (target == null)
             {
                 target = manager.DuplicateSchedule(source);
                 for (int i = 0; i < rotated.Length; i++) target.SetBlockGroup(i, Db.Get().ScheduleGroups.Get(rotated[i]));
-                target.name = SCHEDULE_PREFIX + originalSignature + ":" + offset.ToString("D2") + "]";
+                target.name = SCHEDULE_PREFIX + originalSignature + ":" + offset.ToString("D2") +
+                    (extended ? ":R" + recreationBlocks.ToString("D1") + ":S" + sleepBlocks.ToString("D1") : "") + "]";
             }
             // Schedule.Assign 只会增加成员，旧表未移除时 GetSchedule 仍返回旧表。
             target.Assign(schedulable);

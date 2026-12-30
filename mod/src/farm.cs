@@ -342,8 +342,30 @@ namespace Lila.OniMcp
             string selectedSeed = plot.requestedEntityTag.IsValid ? plot.requestedEntityTag.Name : null;
             var result = new JObject { ["group"] = "farm", ["world"] = world, ["x"] = x, ["y"] = y,
                 ["exists"] = true, ["building"] = plot.GetComponent<KPrefabID>()?.PrefabTag.Name,
+                ["acceptedSeedCategories"] = new JArray((plot.possibleDepositObjectTags ?? Array.Empty<Tag>()).Select(t => t.Name)),
                 ["selectedSeed"] = selectedSeed, ["ordered"] = plot.GetActiveRequest != null,
                 ["occupied"] = occupant != null };
+            // 透明的梯子和工地也会占用建筑层。这里给出朝上两格的现场信息，具体作物仍由原生系统判断。
+            if (occupant == null && (string)result["building"] == "PlanterBox")
+            {
+                var above = new JArray();
+                for (int dy = 1; dy <= 2; dy++)
+                {
+                    int target = Grid.OffsetCell(cell, 0, dy);
+                    bool visible = Grid.IsValidCell(target) && Grid.IsWorldValidCell(target) &&
+                        Grid.WorldIdx[target] == world && Grid.IsVisible(target);
+                    var item = new JObject { ["y"] = y + dy, ["visible"] = visible };
+                    if (visible)
+                    {
+                        GameObject building = Grid.Objects[target, (int)ObjectLayer.Building];
+                        item["solid"] = Grid.Solid[target];
+                        item["building"] = building == null ? null : building.GetComponent<KPrefabID>()?.PrefabTag.Name;
+                        item["underConstruction"] = building != null && building.GetComponent<BuildingUnderConstruction>() != null;
+                    }
+                    above.Add(item);
+                }
+                result["above"] = above;
+            }
             if (occupant != null)
             {
                 result["plant"] = occupant.GetComponent<KPrefabID>()?.PrefabTag.Name;

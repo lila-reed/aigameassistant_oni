@@ -69,6 +69,15 @@ small, #empty, #history { color: var(--muted); font-size: 13px; }
 #history button span { overflow: hidden; flex: 1; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 #history button:hover { background: #eef7f4; }
 .trace { min-height: 290px; overflow-wrap: anywhere; }
+#save-tools { margin:12px 0; background:#eff8f5; border:1px solid #cee7de; border-radius:10px; padding:10px 14px; }
+#save-tools summary { cursor:pointer; color:var(--green); font-size:13px; }
+#save-tool-count { display:inline-block; margin-left:8px; font-variant-numeric:tabular-nums; }
+#save-tool-list dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:6px 18px; margin:6px 0 12px; }
+#save-tool-list h3 { font-size:13px; margin:12px 0 0; border-top:1px solid var(--line); padding-top:9px; }
+#save-tool-list dl div { display:flex; align-items:baseline; justify-content:space-between; gap:6px; padding:0; border:0; }
+#save-tool-list dt { color:#385e58; }
+#save-tool-list dd { font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+#save-tool-note { display:block; font-size:12px; }
 #speech { margin:14px 0; padding:12px 14px; background:#f3f8f6; border:1px solid var(--line); border-radius:12px; }
 #speech .row { gap:8px; }
 #speech .permission { margin:0 auto 0 0; font-weight:600; }

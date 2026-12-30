@@ -142,7 +142,7 @@ namespace Lila.OniMcp
         {
             switch ((string)input["op"])
             {
-                case "dss_read": case "dss_edit": case "cgm_read": case "cgm_apply": case "cgm_open":
+                case "dss_read": case "dss_edit": case "cgm_read": case "cgm_validate": case "cgm_apply": case "cgm_open":
                     return optional.Request(input);
             }
             lock (this)

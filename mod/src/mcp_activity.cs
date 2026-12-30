@@ -34,6 +34,13 @@ namespace Lila.OniMcp
         /// <summary>动作名来自 GameApi 及 OrderActions。</summary>
         private static readonly Dictionary<string, string> names = new Dictionary<string, string> {
             ["dss_edit"]="定制候选属性", ["manual_delivery"]="调整人工运送",
+            ["suit_request"]="调整气压服运送", ["printing_open"]="打开打印舱", ["printing_close"]="关闭打印舱",
+            ["uproot_wild"]="标记铲除野生植物",
+            ["generator_setting"]="调整发电机电量阈值",
+            ["bottle_emptier_setting"]="调整空瓶器取水许可",
+            ["suit_marker_setting"]="调整气压服检查站通行条件",
+            ["printing_accept"]="招募复制人", ["capture"]="标记捕捉哈奇", ["cancel_capture"]="取消捕捉哈奇",
+            ["attack"]="标记攻击哈奇", ["cancel_attack"]="取消攻击哈奇",
             ["sandbox_paint"]="沙盒绘制", ["sandbox_heat"]="沙盒调温", ["sandbox_flood"]="沙盒填充",
             ["sandbox_sprinkle"]="沙盒喷洒", ["sandbox_destroy"]="沙盒擦除", ["sandbox_clear"]="沙盒清理地面",
             ["sandbox_debris"]="沙盒投放资源", ["sandbox_reveal"]="沙盒揭示地图", ["sandbox_story"]="沙盒放置故事",
@@ -62,6 +69,7 @@ namespace Lila.OniMcp
         /// <summary>给玩家显示参数的中文含义。目标标识与坐标沿用原值，方便核对。</summary>
         private static readonly Dictionary<string, string> labels = new Dictionary<string, string> {
             ["element"]="元素", ["massKg"]="质量(kg)", ["temperatureK"]="温度(K)", ["width"]="宽", ["height"]="高", ["name"]="新名字", ["offset"]="错峰小时", ["categories"]="工作类别",
+            ["recreationBlocks"]="休闲时段数", ["sleepBlocks"]="睡眠时段数",
             ["x"]="X", ["y"]="Y", ["world"]="世界", ["priority"]="优先级", ["zoom"]="缩放",
             ["layer"]="图层", ["enabled"]="启用", ["level"]="速度档位", ["mode"]="视图",
             ["duplicantId"]="复制人", ["id"]="目标", ["techId"]="科技", ["prefab"]="建筑", ["materials"]="材料"

@@ -3,7 +3,7 @@ import { ONI_API } from '../../common/oni_helper/oni_helper_protocol.js';
 const get=name=>document.getElementById('speech-'+name);
 const models={elevenlabs:['eleven_multilingual_v2','eleven_flash_v2_5','eleven_v3'],qwen:['qwen-audio-3.1-tts-flash']};
 
-/** 每个页面串行播放。首次同步只记录位置，不重播以前的对话。 */
+/** 首次同步只记录位置。自动朗读在音频上下文就绪后跨页面领取，手动重播独立读取。 */
 export function setupSpeech(api) {
   const enabled=get('enabled'),provider=get('provider'),model=get('model'),voice=get('voice'),custom=get('custom');
   const options=get('options'),fields=get('fields'),note=get('note'),status=get('status');
@@ -43,7 +43,8 @@ export function setupSpeech(api) {
     const clip=queue.shift();
     describe();
     try {
-      const {parts}=typeof clip==='string'?await api(ONI_API.audio+'?id='+encodeURIComponent(clip)):clip;
+      const {parts}=clip.autoId?await api(ONI_API.audio,{id:clip.autoId}):
+        typeof clip==='string'?await api(ONI_API.audio+'?id='+encodeURIComponent(clip)):clip;
       for(const part of parts) {
         if(token!==generation)return;
         const bytes=Uint8Array.from(atob(part),c=>c.charCodeAt(0));
@@ -198,8 +199,10 @@ export function setupSpeech(api) {
       if(!saving&&!loading&&!enabled.disabled)enabled.checked=data.enabled;
       if(progress?.enabled&&!data.enabled)stop();
       progress=data;
-      if(data.enabled&&cursor!==undefined&&data.cursor>cursor)queue.push(...data.ready);
-      cursor=data.cursor;
+      if(data.enabled&&cursor!==undefined&&data.cursor>cursor){
+        for(const autoId of new Set(data.ready))queue.push({autoId});
+      }
+      cursor=Math.max(cursor??0,data.cursor);
       describe();
       if(queue.length)unlock();
     },

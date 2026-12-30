@@ -1,4 +1,4 @@
-import { CLUSTER, clusterNames, COMPATIBILITY, DSS_EDIT, OPENING_HINT, PROPOSAL, modArgs, openingTools, type Proposal } from './optional_mods.js';
+import { CLUSTER, clusterFailure, clusterNames, VALIDATION, COMPATIBILITY, DSS_EDIT, OPENING_HINT, PROPOSAL, modArgs, openingTools, type Proposal } from './optional_mods.js';
 import { DEFAULT_TOOLS, toolRestrictions, type ToolSettings } from './tool_settings.js';
 import { REFERENCE_TOOL, referenceResult } from './reference_tools.js';
 import { DOCUMENT_TOOL, documentResult } from './document_tools.js';
@@ -85,6 +85,9 @@ const REROLL=z.strictObject({revision:REVISION,slot:z.int().min(0).max(2)});
 const AUTO=z.object({running:z.boolean(),rolls:z.int(),timeoutSeconds:z.int(),reason:z.string(),remaining:z.array(z.int())});
 const UNTIL=REROLL.extend({criteriaJson:z.string().min(2).max(4096)});
 const DRAFT=z.object({compatibility:COMPATIBILITY.optional(),ready:z.boolean(),auto:AUTO.optional(),manual:z.boolean().optional(),revision:REVISION.optional(),screen:z.record(z.string(),z.unknown()).optional()});
+/** 只携带经过筛选、可直接显示的星图诊断，允许包含实际 ID、数字和字母。 */
+export class ClusterApplyError extends Error {}
+
 /** 独立于任何旧档的开局上下文，切档后立即废止操作权。 */
 export class NewGame {
   /** 当前开局会话的模式，不沿用上次打开的存档。 */
@@ -136,10 +139,15 @@ export class NewGame {
       if(!pending || pending.id!==input.id)throw Error('星图方案已变化，请重新核对。');
       this.proposal=undefined;
       if(input.op==='cgm_drop'){this.configurationResult='已放弃本次星图方案。';return;}
-      const result=await this.game.setup('oni_starting_crew',{op:'cgm_apply',args:pending.changes},this.cancel.signal);
+      const result=await this.game.setup('oni_starting_crew',{op:'cgm_apply',args:pending.changes},this.cancel.signal)
+        .catch(()=>({ok:false,data:undefined}));
       const applied=result.ok && z.object({applied:z.literal(true),revision:z.string().min(1)}).safeParse(result.data).success;
-      this.configurationResult=applied?'星图已应用。请在游戏内核对，确认生成由你决定。':'星图应用未获确认，请检查当前配置，重新读取后再提案。';
-      if(!applied)throw Error(this.configurationResult);
+      if(!applied){
+        this.configurationResult=clusterFailure(result.data,pending)??'星图应用未获确认。请先检查游戏配置并重新读取，避免重复应用。';
+        console.warn('开局星图应用失败',this.configurationResult);
+        throw new ClusterApplyError(this.configurationResult);
+      }
+      this.configurationResult='星图已应用。请在游戏内核对，确认生成由你决定。';
       return;
     }
     if(input.op==='cgm_open'||input.op==='cgm_start'){
@@ -230,14 +238,31 @@ export class NewGame {
         await this.check();
         signal.throwIfAborted();
         if(version!==this.stopVersion)return {ok:false,error:'玩家已停止'};
-        if(name==='cgm_propose'){
-          const proposal=PROPOSAL.parse(args);
+        if(name==='cgm_propose'||name==='cgm_preview'){
+          const preview=name==='cgm_preview';
+          if(!preview)this.proposal=undefined;
+          const proposal=PROPOSAL.parse(preview?{...args,reason:'试算'}:args);
+          let capacities:z.infer<typeof VALIDATION>['capacities'];
+          let pins:Proposal['pins'];
           if(!observed || observed.revision!==proposal.changes.revision)return {ok:false,error:'请先读取当前可见星图'};
           const names=clusterNames(observed,proposal.changes);
-          if(!names)return {ok:false,error:'请核对所选星球、分类、混合状态、尺寸、环带和可用资源 ID。必要时重读完整星图。'};
-          this.proposal={id:randomUUID(),names,...proposal};
+          if(!names)return {ok:false,error:'请核对所选星球、分类、混合状态、尺寸、环带、光照辐射、混搭档位和资源 ID。必要时重读完整星图。'};
+          if(observed.canValidate){
+            const reply=await this.game.setup('oni_starting_crew',{op:'cgm_validate',args:proposal.changes},signal);
+            if(signal.aborted || version!==this.stopVersion)return {ok:false,error:'玩家已停止'};
+            const checked=VALIDATION.safeParse(reply.data).data;
+            if(!reply.ok || !checked?.validated || checked.revision!==proposal.changes.revision || checked.issues.length){
+              const error=clusterFailure(reply.data,{...proposal,names})??'CGM 预检未通过，请重新读取星图后修订。';
+              if(!preview)this.configurationResult=error;
+              return {ok:false,applied:false,error,issues:checked?.issues,capacities:checked?.capacities};
+            }
+            capacities=checked.capacities;
+            pins=checked.pins??undefined;
+          }
+          if(preview)return capacities?{ok:true,applied:false,capacities,pins}:{ok:false,error:'泉位试算需要 0.39.0 或更新的桥接。'};
+          this.proposal={id:randomUUID(),names,...proposal,pins};
           this.configurationResult=undefined;
-          return {ok:true,pendingPlayerConfirmation:true,applied:false};
+          return {ok:true,pendingPlayerConfirmation:true,applied:false,capacities,pins};
         }
         if(name==='dss_edit'){
           if(!allow||remaining<1||this.draft?.auto?.running)return {ok:false,error:'未获选人授权、次数用尽或正在重抽'};

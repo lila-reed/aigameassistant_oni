@@ -9,8 +9,8 @@ namespace Lila.OniMcp
     /// <summary>无会话 MCP 子集，提供状态查询与继续游戏。</summary>
     internal static class McpProtocol
     {
-        /// <summary>保存退出或主菜单退出。</summary>
-        internal const string MOD_VERSION = "0.37.0";
+        /// <summary>宿主用此版本识别可用的桥接操作。</summary>
+        internal const string MOD_VERSION = "0.48.0";
         /// <summary>仅本机开发宿主可调用原生开局选择。</summary>
         private const string DRAFT = "oni_starting_crew";
         internal const string NEW = "oni_new_game";
@@ -116,7 +116,7 @@ namespace Lila.OniMcp
                             Extended(NEW, "Local operator only. Start a new colony from the main menu.",
                                 "{difficulty:{enum:['survival','no_sweat']},world:{enum:['terra','cgm']},draft:{type:'boolean'}}", "difficulty"),
                             Extended(DRAFT, "Inspect the native starting crew, reroll selected slots, or use until with one slot, revision, timeoutSeconds and recursive criteria (all/any/not, sibling fields AND). Optional adapters require args. Read compatibility before use. Player confirms the exact CGM proposal and launches manually.",
-                                "{op:{enum:['reroll','accept','until','stop','dss_read','dss_edit','cgm_read','cgm_apply','cgm_open']},args:{type:'object'},revision:{type:'string'},slots:{type:'array',minItems:1,maxItems:3,uniqueItems:true,items:{type:'integer',minimum:0,maximum:2}},slot:{type:'integer',minimum:0,maximum:2},timeoutSeconds:{type:'integer',minimum:1,maximum:600},criteria:{type:'object',properties:{all:{type:'array',items:{type:'object'}},any:{type:'array',items:{type:'object'}},not:{type:'object'},interestCount:{type:'integer'},excludedInterests:{type:'array',items:{type:'string'}},minAttributes:{type:'object',additionalProperties:{type:'number'}},interests:{type:'array',items:{type:'string'}},requiredTraits:{type:'array',items:{type:'string'}},excludedTraits:{type:'array',items:{type:'string'}},excludedDisabled:{type:'array',items:{type:'string'}}}}}"),
+                                "{op:{enum:['reroll','accept','until','stop','dss_read','dss_edit','cgm_read','cgm_validate','cgm_apply','cgm_open']},args:{type:'object'},revision:{type:'string'},slots:{type:'array',minItems:1,maxItems:3,uniqueItems:true,items:{type:'integer',minimum:0,maximum:2}},slot:{type:'integer',minimum:0,maximum:2},timeoutSeconds:{type:'integer',minimum:1,maximum:600},criteria:{type:'object',properties:{all:{type:'array',items:{type:'object'}},any:{type:'array',items:{type:'object'}},not:{type:'object'},interestCount:{type:'integer'},excludedInterests:{type:'array',items:{type:'string'}},minAttributes:{type:'object',additionalProperties:{type:'number'}},interests:{type:'array',items:{type:'string'}},requiredTraits:{type:'array',items:{type:'string'}},excludedTraits:{type:'array',items:{type:'string'}},excludedDisabled:{type:'array',items:{type:'string'}}}}}"),
                             Extended(NAMED, "Local operator only. Load an exact, unique compatible save basename from the menu.",
                                 "{name:{type:'string'}}", "name"),
                             Tool(PAUSE, "Pause the loaded game. Verify paused via oni_get_status."),

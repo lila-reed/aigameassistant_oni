@@ -229,7 +229,7 @@ namespace Lila.OniMcp
             }
         }
 
-        private static IEnumerable<Pickupable> GroundStacks(int target, RailSnapshot rails)
+        internal static IEnumerable<Pickupable> GroundStacks(int target, RailSnapshot rails)
         {
             if (!Visible(target)) yield break;
             var first = Grid.Objects[target, (int)ObjectLayer.Pickupables];
@@ -246,7 +246,7 @@ namespace Lila.OniMcp
         }
 
         /// <summary>按脚下坐标和实例双重核实地面散件，不把储存或搬运前的旧坐标当成交互点。</summary>
-        private static Pickupable FindGroundStack(int target, int pickupId)
+        internal static Pickupable FindGroundStack(int target, int pickupId)
         {
             Pickupable found = null;
             foreach (var pickup in GroundStacks(target, new RailSnapshot()))
@@ -422,7 +422,9 @@ namespace Lila.OniMcp
             if (b is BuildingComplete && b.Def.PrefabID=="LiquidPumpingStation")
             {
                 row["intakeDepth"] = PumpingStationGuide.GetDepthAvailable(b.GetCell(),b.gameObject);
-                row["waterKg"] = b.GetComponent<Storage>().GetAmountAvailable(new Tag("Water"));
+                Storage storage = b.GetComponent<Storage>();
+                row["waterKg"] = storage.GetAmountAvailable(new Tag("Water"));
+                row["dirtyWaterKg"] = storage.GetAmountAvailable(new Tag("DirtyWater"));
                 bool reachable=false;
                 foreach (var d in Components.LiveMinionIdentities)
                     if (d != null && d.GetComponent<Navigator>()?.CanReach(Grid.CellAbove(b.GetCell())) == true) { reachable=true; break; }

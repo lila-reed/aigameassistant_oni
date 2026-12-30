@@ -14,6 +14,8 @@ const incident = z.object({
 });
 /** 主线程确认后的实时状态。模式、批准、玩家暂停次数均以此为准。 */
 export const DUTY_STATE = z.object({
+  busy: z.boolean().optional(),
+  taskActive: z.boolean().optional(),
   session: z.string().min(1),
   saveId: z.string().nullable(),
   revision: z.number().int(),

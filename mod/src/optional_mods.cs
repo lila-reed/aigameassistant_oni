@@ -73,7 +73,8 @@ namespace Lila.OniMcp
                         if (UnityEngine.Object.FindFirstObjectByType<ColonyDestinationSelectScreen>() == null)
                             throw new InvalidOperationException("Open the world selection screen first");
                         return CompatCgm.Open(Require("cgm"));
-                    case "cgm_apply": return CompatCgm.Apply(Require("cgm"), args);
+                    case "cgm_validate": return CompatCgm.CheckOrApply(Require("cgm"), args, apply:false);
+                    case "cgm_apply": return CompatCgm.CheckOrApply(Require("cgm"), args, apply:true);
                     default: throw new ArgumentException("Unsupported opening operation");
                 }
             });

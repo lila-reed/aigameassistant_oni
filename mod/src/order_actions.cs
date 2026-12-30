@@ -125,34 +125,76 @@ namespace Lila.OniMcp
         /// <summary>对有清扫组件的物件调整标记。</summary>
         private static JObject Sweep(JObject args, bool mark)
         {
-            McpInput.Only(args, "x", "y", "world"); int cell = Cell(args); int changed = 0;
-            for (int layer = 0; layer < Grid.ObjectLayers.Length; layer++)
+            McpInput.Only(args, "x", "y", "world", "pickupId");
+            int cell = Cell(args);
+            int? pickupId = args["pickupId"] == null ? (int?)null : McpInput.Int(args, "pickupId", 1, int.MaxValue);
+            var targets = new List<Clearable>();
+            var seen = new HashSet<int>();
+
+            if (pickupId.HasValue)
             {
-                var go = Grid.Objects[cell, layer]; var clearable = go == null ? null : go.GetComponent<Clearable>();
-                if (clearable == null) continue;
-                var prefabId = go.GetComponent<KPrefabID>(); bool before = prefabId != null && prefabId.HasTag(GameTags.Garbage);
+                var pickup = Survey.FindGroundStack(cell, pickupId.Value);
+                var clearable = pickup.GetComponent<Clearable>();
+                if (clearable == null)
+                    throw new InvalidOperationException("Ground pickup is not natively clearable");
+                targets.Add(clearable);
+            }
+            else
+            {
+                // ObjectLayers exposes only a head for the pickup layer. Walk the native ground stack for every exposed loose item.
+                foreach (var pickup in Survey.GroundStacks(cell, new RailSnapshot()))
+                {
+                    var clearable = pickup == null ? null : pickup.GetComponent<Clearable>();
+                    if (clearable != null && seen.Add(pickup.GetInstanceID())) targets.Add(clearable);
+                }
+
+                // Preserve the existing action for non-pickup clearables at the cell.
+                for (int layer = 0; layer < Grid.ObjectLayers.Length; layer++)
+                {
+                    var go = Grid.Objects[cell, layer];
+                    var clearable = go == null ? null : go.GetComponent<Clearable>();
+                    if (go == null || go.GetComponent<Pickupable>() != null || clearable == null) continue;
+                    if (seen.Add(go.GetInstanceID())) targets.Add(clearable);
+                }
+            }
+
+            if (targets.Count == 0) throw new InvalidOperationException("No native clearable target at cell");
+            int changed = 0, alreadySet = 0;
+            foreach (var clearable in targets)
+            {
+                var prefabId = clearable.GetComponent<KPrefabID>();
+                bool before = prefabId != null && prefabId.HasTag(GameTags.Garbage);
+                if (before == mark) { alreadySet++; continue; }
                 if (mark) clearable.MarkForClear(); else clearable.CancelClearing();
                 bool after = prefabId != null && prefabId.HasTag(GameTags.Garbage);
                 if (after != before && after == mark) changed++;
+                else throw new InvalidOperationException("Native sweep order did not reach the requested state");
             }
-            if (changed == 0) throw new InvalidOperationException("No sweep order state changed at cell");
-            var result = Result(mark ? "sweep" : "cancel_sweep", cell); result["affected"] = changed; return result;
+            var result = Result(mark ? "sweep" : "cancel_sweep", cell);
+            result["affected"] = changed;
+            result["alreadySet"] = alreadySet;
+            if (pickupId.HasValue) result["pickupId"] = pickupId.Value;
+            return result;
         }
 
         /// <summary>收获已成熟的作物。</summary>
         private static JObject Harvest(JObject args)
         {
             McpInput.Only(args, "x", "y", "world"); int cell = Cell(args);
+            bool plantFound = false;
             for (int layer = 0; layer < Grid.ObjectLayers.Length; layer++)
             {
                 var go = Grid.Objects[cell, layer]; var h = go == null ? null : go.GetComponent<Harvestable>();
                 var designation = go == null ? null : go.GetComponent<HarvestDesignatable>();
+                if (h != null && designation != null) plantFound = true;
                 if (h == null || designation == null || !h.CanBeHarvested) continue;
                 bool before = designation.MarkedForHarvest; designation.MarkForHarvest();
                 if (!designation.MarkedForHarvest && !before) throw new InvalidOperationException("Game did not mark harvest order");
                 var result = Result("harvest", cell); result["marked"] = designation.MarkedForHarvest; return result;
             }
-            throw new InvalidOperationException("No harvestable plant at cell");
+            throw new InvalidOperationException(plantFound
+                ? "Plant is not ready to harvest. Check plants.canHarvest, grown and growthPercent."
+                : "No harvestable plant at cell");
         }
 
         /// <summary>核实是否已有符合条件的拆除标记。</summary>
@@ -186,8 +228,8 @@ namespace Lila.OniMcp
             cancel_deconstruct = "x,y,world：取消该格所有已标记拆除对象。",
             move_duplicant = "x,y,world,duplicantId：将复制人移动目标设为可达格；duplicantId 与 EntityData.id 对齐。",
             priority = "x,y,world,priority(1..9)：设置该格可优先对象的基础优先级。",
-            sweep = "x,y,world：标记该格可清扫物品。",
-            cancel_sweep = "x,y,world：取消该格清扫标记。",
+            sweep = "x,y,world[,pickupId]：标记该格可清扫物品。指定 pickupId 时只处理该格对应的地面散件，省略时处理全部可见可清扫地面散件和其他 Clearable 对象。",
+            cancel_sweep = "x,y,world[,pickupId]：取消该格清扫标记。指定 pickupId 时只处理该格对应的地面散件，省略时处理全部可见可清扫地面散件和其他 Clearable 对象。",
             harvest = "x,y,world：对可收获植物设置原生收获标记。"
         });
     }

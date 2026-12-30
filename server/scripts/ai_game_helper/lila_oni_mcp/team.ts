@@ -159,6 +159,7 @@ export function createTeam(host:Host) {
     if(allocated+pending.length>maxJobs)return fail('本轮还可委派 '+(maxJobs-allocated)+' 项，已完成或失败的调用均计入上限。请自行判断或合并问题。');
     if(pending.length && remainingTime()<5_000)return fail('主任务即将结束，请按已有证据汇总，列出待核实项。');
     host.started?.();
+    await host.record?.({kind:'team-delegate',jobs:entries.length});
     const output=new Map<string,Report>();
     // 同一目标小节的指针分批处理，已完成的报告可供下一位按需复用。
     let group:typeof pending=[];

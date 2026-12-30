@@ -10,7 +10,7 @@ import { reflectionMessage, reflectionPrompt, type ReflectionDecision } from './
 import { ASSESSMENT, lessonMessage, lessonPrompt, type Assessment } from './lesson.js';
 import { type AgentContext, type HTTPResponse } from '@aigameassistant/sdk';
 import type { Lesson } from './sqlite/oni_lesson_store.js';
-import { DEFAULT_SECONDS, FILTER_SECONDS, CALL_LIMIT, SETUP_REQUEST, ENABLED_MODE } from './new_game.js';
+import { DEFAULT_SECONDS, FILTER_SECONDS, CALL_LIMIT, SETUP_REQUEST, ENABLED_MODE, ClusterApplyError } from './new_game.js';
 import { ChannelPlatform, PLATFORM_CHANGE, TRAINING_ERROR, TRAINING_DEVELOPER_ERROR } from './platform.js';
 import { developerOnline } from './developer_presence.js';
 import type { Listener } from './sqlite/oni_channel_store.js';
@@ -37,6 +37,7 @@ import { MemoryShelf, PublishedDocuments } from './memory_store.js';
 import { ReviewQueue, TaskMemory } from './memory.js';
 import { OniUsage, type OniUsageSnapshot } from './usage.js';
 import { randomUUID } from 'node:crypto';
+import { ToolStatistics, taskStatistics } from './tool_statistics.js';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LessonJournals, lessonPath } from './lesson_journal.js';
@@ -54,6 +55,24 @@ const BODY_LIMIT = 16 * 1024;
 const DOCUMENT_BODY_LIMIT = 192 * 1024;
 const TIMEOUT_MS = 180_000;
 const SECOND_MS = 1000;
+
+/** 仅识别已知的 Codex 响应格式契约错误，不向日志或客户端暴露原始异常。 */
+const SCHEMA_REJECTION = z.object({error:z.object({
+  code:z.literal('invalid_json_schema'), param:z.literal('text.format.schema'),
+  message:z.string().regex(/^Invalid schema for response_format ['"]codex_output_schema['"]:/),
+})});
+export function isStructuredOutputContractError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const start = error.message.indexOf('{');
+  const end = error.message.lastIndexOf('}');
+  if (start < 0 || end < start) return false;
+  try {
+    return SCHEMA_REJECTION.safeParse(JSON.parse(error.message.slice(start, end + 1))).success;
+  } catch {
+    return false;
+  }
+}
+
 const START = z.strictObject({
   maxCalls:CALL_LIMIT.optional(),timeoutSeconds:FILTER_SECONDS.optional(),
   chat: z.literal(true).optional(),
@@ -212,6 +231,7 @@ export class OniHelper {
   private readonly platform?:ChannelPlatform;
   /** 审核队列与前台任务分开调度。 */
   private readonly archives:LessonJournals;
+  private readonly statistics:ToolStatistics;
   private readonly reviews = new ReviewQueue();
   /** 仅正式 MOD 支持持续值守。 */
   private readonly duty?: DutyController;
@@ -247,6 +267,7 @@ export class OniHelper {
     this.shared = library;
     this.documents = library?.documents ?? new DocumentLibrary();
     this.archives=new LessonJournals(journalRoot);
+    this.statistics=new ToolStatistics(journalRoot);
     if (transport.platform) {
       this.teamSettings = TEAM_SETTINGS.safeParse(agentSettings().read(TEAM_SETTING)).data ?? DEFAULT_TEAM;
       this.toolSettings = TOOL_SETTINGS.safeParse(agentSettings().read(TOOL_SETTING)).data ?? DEFAULT_TOOLS;
@@ -664,6 +685,7 @@ export class OniHelper {
       settings,deadline:Date.now()+duration-25_000,runtime:()=>this.models.createRuntime(settings.model),
     };
     const journal = new OniJournal(task.id, this.transport, this.journalRoot,solo);
+    const count=taskStatistics(this.journalRoot,task.id);
     const baseline = new TaskBaseline(journal);
     const assistantRuntime=async()=>{
       const runtime=await this.models.createRuntime(modelId);
@@ -872,6 +894,7 @@ export class OniHelper {
         searchConfig: searchSettings(),
         record: async (entry) => {
           await journal.write(entry);
+          await count(saveId||task.duty?.guard?.saveId||undefined,entry);
           // 已批准的固定批次不再打开模型或记忆库。
           if (
             task.duty?.phase === 'approved' &&
@@ -899,14 +922,18 @@ export class OniHelper {
         task.phase='blocked';
         task.text='未确认原区域引用，已停止自动回信。';
       }
-    } catch {
+    } catch (error) {
       task.phase = cancel.signal.aborted ? 'cancelled' : 'failed';
+      const schemaRejected = !cancel.signal.aborted && !signal.aborted && isStructuredOutputContractError(error);
+      if (schemaRejected) await journal.write({kind:'model-error',code:'invalid_json_schema',param:'text.format.schema'});
       task.text =
         (cancel.signal.aborted
           ? (task.interruption ?? '已停止任务。')
           : signal.aborted
             ? '任务已超时。'
-            : '任务失败，请检查模型连接、额度或工具回执。') +
+            : schemaRejected
+              ? 'Codex 拒绝了助手的工具参数格式。请检查助手版本，若问题持续请提供任务编号。'
+              : '任务失败，请检查模型连接、额度或工具回执。') +
         (task.control ? '已提交给游戏的操作不会撤销，请核对游戏状态。' : '');
     } finally {
       // 取消、超时也要汇报。发送时独立限时并绑定最初会话，绝不转投新档。
@@ -1010,6 +1037,15 @@ export class OniHelper {
       try {return reply(200,await this.speech.change(input.data));}
       catch {return reply(502,{error:'语音服务不可用，请检查系统密钥、模型 ID、音色和服务额度。'});}
     }
+    if(path===ONI_API.audio && request.method==='POST') {
+      if(type?.split(';')[0]!=='application/json')return reply(415,{error:'请发送 JSON 请求。'});
+      const input=z.strictObject({id:z.uuid()}).safeParse(await readBody(request).catch(()=>null));
+      if(!input.success)return reply(400,{error:'请检查录音编号。'});
+      const state=this.platform?.state();
+      const parts=state && this.speech?.enabled
+        ?getOniStore().channels.claimSpeech(state.saveId,input.data.id,soloTraining(state)):[];
+      return reply(200,{parts});
+    }
     if(path===ONI_API.audio && request.method==='GET') {
       const state=this.platform?.state();
       const id=z.uuid().safeParse(url.searchParams.get('id'));
@@ -1045,6 +1081,7 @@ export class OniHelper {
         await this.platform.setup(owner,input.data);
         return reply(200,{ok:true});
       } catch(error) {
+        if(error instanceof ClusterApplyError)return reply(409,{error:error.message});
         return reply(409,{error:error instanceof Error && /^[一-龥，。]+$/.test(error.message)
           ? error.message : '请确认新版 MOD 已启动，且处于主菜单或新游戏设置界面。'});
       }
@@ -1216,6 +1253,7 @@ export class OniHelper {
         toolSettings:this.toolSettings,
         searchMaxCalls:this.platform?searchSettings().maxCalls:undefined,
         managedDocumentCount:this.managedDocumentCount(),
+        toolStatistics:context?.saveId?await this.statistics.read(context.saveId):undefined,
         pendingReviewCount:this.transport.memoryContext?getOniStore().memory.pendingReviewCount(owner):0,
         platform:this.platform?.state(),
         setupNotice:this.platform?.notice,

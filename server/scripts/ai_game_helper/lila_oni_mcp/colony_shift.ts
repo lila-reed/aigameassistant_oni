@@ -257,7 +257,11 @@ export function compactShiftData(group: string, data: any) {
         r.count,r.remainingCount,r.inProgress,r.canQueue,r.blockedBy,r.requiredTechUnlocked??null,...(coolant?[r.coolantHeatKDTU??null]:[])])};
   }
   if (group==='production_meter' && data?.actualCounters) {
-    return {generation:data.generation,installed:data.installed,scope:'可见源会话累计，求差测速，发电截断前，勿算交付',
+    return {generation:data.generation,installed:data.installed,foodCountersComplete:data.foodCountersComplete,
+      recipeOutputInstalled:data.recipeOutputInstalled,recipeOutputCoverageComplete:data.recipeOutputCoverageComplete,
+      recipeOutputFaults:data.recipeOutputFaults,recipeOutputLastFault:data.recipeOutputLastFault,
+      recipeOutput:data.recipeOutput,
+      scope:'可见源会话累计，求差测速，发电截断前，勿算交付。recipeOutput 是精炼器成品，先核覆盖和代次。',
       columns:'世界,id,x,y,来源,流向,元素或通道,量',
       kg:data.actualCounters.map((r:any)=>[r.world,r.buildingId,r.x,r.y,r.prefab,r.flow,r.element,r.actualSinceResetKg]),
       J:data.powerJoules.map((r:any)=>[r.world,r.deviceId,r.x,r.y,r.prefab,'电',r.channel,r.joulesSinceReset]),
@@ -308,8 +312,10 @@ export function compactShiftData(group: string, data: any) {
       id,name,prefab,attributes,skills:skills.map((s:any)=>s.id),workPriorities,
       schedule:schedule && {name:schedule.name,daysByStartBlock0:scheduleDays(schedule.blocks)},
     }));
-    case 'duplicants': return items.map(({id,name,prefab,x,y,world,temperatureK,suitTanks,health,breath,stress,stamina,bladder,bionicOxygenTank,infected,sicknesses,surfaceGermCount,calories,skillPoints,chore})=>({
+    case 'duplicants': return items.map(({id,name,prefab,x,y,world,temperatureK,suitTanks,health,breath,stress,stamina,bladder,bionicOxygenTank,infected,sicknesses,surfaceGermCount,calories,skillPoints,chore,
+      staminaDeltaPerSecond,staminaModifiers,staminaModifiersMayBePartial})=>({
       id,name,prefab,x,y,world,temperatureK,suitTanks,health,breath,stress,stamina,bladder,bionicOxygenTank,infected,sicknesses,surfaceGermCount,
+      staminaDeltaPerSecond,staminaModifiers,staminaModifiersMayBePartial,
       kcal:Number.isFinite(calories)?Math.floor(calories/1000):null,skillPoints,chore,
     }));
     case 'food': {

@@ -61,13 +61,23 @@ namespace Lila.OniMcp
             actions["compost_food"] = "world,x,y,id, storageId required if stored in RationBox or Refrigerator: compost unreserved contaminated food";
             actions["diet"] = "world,id,prefab,permitted: adjust a live duplicant’s personal food or medicine permission";
             actions["uproot"] = "world,x,y,plantId: mark only the matching occupant of a completed plot for native uprooting";
+            actions["uproot_wild"] = "world,x,y,id: mark exactly one visible wild plant by its plants id and root cell for native uprooting. Harvest ripe food first.";
             actions["connect"] = "world,x,y,x2,y2,layer,connected: join or snip two adjacent planned or completed utility segments";
             actions["rename"] = "id,name (1..40)";
-            actions["schedule"] = "id,offset (0..23 hours from source schedule)";
+            actions["schedule"] = "id,offset (0..23 hours from source schedule). Default schedule only: optional recreationBlocks (2..8) and sleepBlocks (3..8) preserve start of sleep, move hygiene after sleep.";
+            actions["generator_setting"] = "world,x,y,id,percent: native whole battery refill percentage (0..100), ManualGenerator or coal Generator only. Read generator_settings first.";
+            actions["bottle_emptier_setting"] = "world,x,y,id,allowManualPump (boolean): set ordinary BottleEmptier manual-pump delivery permission. Read bottle_emptier_settings first. Does not set filters or limit delivered mass.";
+            actions["suit_marker_setting"] = "world,x,y,id,requireVacancy (boolean): set the native SuitMarker vacancy-only return option. Read suit_marker_settings and verify return capacity first.";
             actions["work_priority"] = "id,categories: array of crew workPriorities keys,priority 0..5";
             actions["learn_skill"] = "id,skillId: spend a naturally acquired skill point when native requirements and morale allow";
             actions["manual_delivery"] = "No Manual Delivery: read manual_delivery first. world,x,y,layer,id,direction (store or pickup),allowManual (boolean), optional hold (true: allow manual after automation timeout).";
             actions["dss_edit"] = "Visible DSS candidate only. Read dss_candidates first. candidateId,fingerprint, either attributes (preserve total) or interests (same count). Never prints or accepts.";
+            actions["suit_request"] = "world,x,y,id,request (boolean): order or cancel a normal delivery to an empty atmo suit dock. Read suit_dock first.";
+            actions["printing_open"] = "No arguments. Open a ready native printing pod in the active world. Inspect printing_pod first.";
+            actions["printing_close"] = "No arguments. Close the displayed offer without accepting or rejecting it.";
+            actions["printing_accept"] = "candidateId,fingerprint from dss_candidates. Accept one visible duplicant through the native pod.";
+            actions["capture"] = actions["cancel_capture"] = "world,id from ranch_order. Mark or unmark a visible Hatch for native wrangling.";
+            actions["attack"] = actions["cancel_attack"] = "world,id from ranch_order. Mark or unmark one visible Hatch for native attack.";
             actions["device_setting"] = "world,x,y, optional layer and supported native filter/valve/sensor/battery parameters, critter_count_sensor uses thresholdCount (integer), activateAboveThreshold, countCritters, countEggs, plus washDirection (Any, Left, Right) only for WashBasin and WashSink, or signalGreen (boolean) only for LogicSwitch. Ambient gas/liquid element sensors accept filterElementId, FILTER/BUFFER gates accept delaySeconds (layer LogicGate). RemoteWorkTerminal accepts only remoteDock {x,y} in the same world or {clear:true} while paused and idle. Read remoteController.dock and machine.details.remoteDock on the dock. IceMachine uses iceProduct (one of iceProducts; read processing/output iceStage in machine.inventory). Inspect device_settings first.";
             actions["disinfection"] = "enabled (boolean): set the global automatic disinfection switch. Read back with query group disinfection.";
             actions["duplicant_default_priority"] = "choreGroup,priority 0..5: set the native per-colony default personal priority used for new duplicants";
@@ -96,6 +106,8 @@ namespace Lila.OniMcp
             actions["overlay"] = string.Join(", ", overlays.Keys) + " (argument: mode)";
             return JObject.FromObject(new {
                 groups = new[] { "blueprint","oxygen_report","farm","plant_seeds","crop_meter","pickup_stacks","room","habitat","pond","critter_diet","room_heat","pipe_route","pipe_meter","rail_meter","droplet_meter","fall_column","sweeper_reach","machine","difficulty","sandbox", "sandbox_sample", "sandbox_entities", "status", "view", "cells", "layers", "pipes", "elements", "building_defs", "recipes", "technologies", "notifications", "power", "build_check", "survey", "facility", "crew", "crew_skills", "consumable_rules", "food_access", "navigation", "mop_status", "disinfection", "duplicant_defaults", "door_settings", "device_settings", "production_meter", "conduit_meter", "recipe_orders", "stock_settings", "mods", "mod_data", "compatibility", "manual_delivery", "dss_candidates" }
+                    .Concat(new[] { "crew_audit", "suit_dock", "ranch_order", "printing_pod", "generator_settings",
+                        "bottle_emptier_settings", "suit_marker_settings" })
                     .Concat(EntityData.GROUPS).Concat(SystemData.GROUPS),
                 actions, providers = OniDataProviders.Names(),
                 query = "group, optional offset (0), limit (50, max 200) for paged groups. cells/layers/pipes: global x,y and optional width,height (max 256 cells). cells: optional backwall=true adds only each visible cell natural BackwallManager material, or explicit null when empty. It remains separate from foreground mass and ObjectLayer backwall buildings. Also adds openToSpace and spaceBiome booleans for that visible cell. reports navigableLiquid on visible liquids with known cover. Optional particles=true (max 128 cells) lists visible falling droplets and moving bubbles apart from grid masses. Optional falling temperatureK needs a matching native mass. This is inventory, not a flow rate. pipes: optional flow=true for outgoing direction masks and last transfer with no timestamp; power: x,y; build_check: x,y,world,prefab, optional orientation; blueprint: prefab, optional orientation (rotated offsets and ports, cost, power and layer). consumable_rules: prefab, optional world. If inventoryReady=false, stock and material checks are pending the game inventory scan; oxygen_report: previous/current kg; survey: optional center x,y,width,height,element; fluidsOnly=true requires center x,y,width,height (max 64x48), no element; reports visible grid gas/liquid incl. airflow/mesh, excludes pipes and machine storage. With fluidsOnly=true, connected=true adds centerFluid, same element via four neighbors inside this view (subset, partial at unknown or view edge, not flow); facility: x,y,world; navigation: world,x,y (foot position per duplicant), optional positive pickupId of an exposed ground stack here for pickupReachable and pickupFromX/Y; crew, difficulty, disinfection, duplicant_defaults: no additional parameters; farm,room,machine: world,x,y. farm: compare plantAtmosphere.currentArea accepted cells and meanAcceptedKg with nativeSmoothedPressureKg, nativeState and actual growth. machine: optional layer (Building, AttachableBuilding, FoundationTile, LogicGate) for overlapping devices; critter_diet: active world,x,y and positive critterId from habitat, one visible critter, optional offset,limit (8/24), diet tags and native rates, not confirmed intake. pond: active world,x,y water cell or station=true at FishPickUp/FishDeliveryPoint, optional toX,toY water target. Check complete, connected, liquids vs inStartRoomLiquids and visibleRequiredCells vs nativeRequiredCells. Match station counts separately. Water connections do not prove swim paths. habitat and room_heat: active world,x,y, optional offset,limit (default 8, max 24). Visible room, bounded near point in large caverns. habitat: critters (foodEnergy in kcal, signed rawDeltaKcalPerSecond at current metabolism, careEffects), plants (vine / towerKelp with branchGrown and fruitReady), flueCoral.bubbleMeter (emission), surfaceAir.requestMeter (request only), oxygenPool (grid and bubble stock), exposed ground eggs. sweeper_reach: active world,x,y,toX,toY, visible Auto-Sweepers covering both cells (cached). fall_column: active world,x,y and optional toY (up to 64 cells inclusive). Hypothetical clearing, only contiguous unstable solids directly above and first visible solid below. droplet_meter: active world,x,lower y,upper toY incl. (max 128),liquid element. Compare same meterId before/after, requested vs submitted masses and inFlight change, not delivery. rail_meter: active world,x,y,toX,toY, exact prefab. Compare unchanged meterId after play. Matched cargo visits only, not delivered mass or proof of route. pipe_meter: active world,x,y, optional layer liquid/gas. First read starts a passive per-cell meter. Compare matched meterId deltas after normal play. Optional meterId and afterStep (prior steps) together, plus optional thresholdK, return a window of up to 2048 updates, with extrema and first below/above times. Check window.available and ambiguousSteps. Adjacent outgoing transfers only. Ambiguous or split steps excluded. pipe_route: active world,x,y, optional layer liquid (default), gas or solid, paired toX,toY and/or avoidX,avoidY, offset,limit (default 8, max 24). Visible pipes and directed bridges. Optional flow=true on liquid/gas adds permitted directions to compare flow.route with structural route. Neither proves transfer. room_heat: side temperature contrasts and groups of pipe/rail contents in room and rim, temperatureOrder compares packet/pipe/cell at the same coordinate, not heat flux; door_settings and device_settings: required world,x,y, optional layer, no offset/limit; machine.details and device_settings: sensor outputGreen is local, ambient sampleMeanKelvin / pressure sampleMeanKg are cached (check cell and logicPorts); plant_seeds: optional world,seed,offset,limit; pickup_stacks: optional world,prefab,offset,limit; crop_meter: optional world,offset,limit; sandbox: no args, sandbox_sample: world,x,y, sandbox_entities: search,offset,limit. Sandbox writes require enabled+paused, optional session from sandbox; mod_data: provider. Entity groups allow id. items/food/eggs/critters/plants also allow exact prefab and world before paging. food is Edible only. Use items or pickup_stacks with prefab for feed such as Nori. Filtered pickup_stacks.inventory.byLocation covers all pages. resources/world_resources allow tag to read amount.",
@@ -214,6 +226,17 @@ namespace Lila.OniMcp
                 case "sandbox_sample": return SandboxCommands.Sample(query);
                 case "sandbox_entities": return SandboxEntities.Read(query);
                 case "crew": return Crew.Read(query);
+                case "crew_audit": return CrewAudit.Read(query);
+                case "suit_dock": return SuitDock.Inspect(query, false);
+                case "generator_settings": return GeneratorSettings.Read(query);
+                case "bottle_emptier_settings": return BottleEmptierSettings.Read(query);
+                case "suit_marker_settings": return SuitMarkerSettings.Read(query);
+                case "printing_pod":
+                    Only(query, "group", "offers");
+                    if (query["offers"] != null && query["offers"].Type != JTokenType.Boolean)
+                        throw new ArgumentException("Expected boolean offers");
+                    return (bool?)query["offers"] == true ? PrintingPod.ReadVisible(OptionalMods.Require("dss"), new JObject()) : PrintingPod.Readiness();
+                case "ranch_order": return RanchOrders.Read(query);
                 case "crew_skills": return CrewSkills.Read(query);
                 case "food_access": return FoodAccess.Read(query);
                 case "consumable_rules": return ConsumableRules.Read(query);
@@ -475,6 +498,7 @@ namespace Lila.OniMcp
             {
                 case "plant": return Farm.Plant(args);
                 case "uproot": return Farm.Uproot(args);
+                case "uproot_wild": return WildUproot.Order(args);
                 case "compost_food": return PickupStacks.CompostFood(args);
                 case "diet": return ConsumableRules.Apply(args);
                 case "connect":
@@ -486,6 +510,15 @@ namespace Lila.OniMcp
                 case "learn_skill": return CrewSkills.Learn(args);
                 case "manual_delivery": return JObject.FromObject(CompatDelivery.Apply(OptionalMods.Require("delivery"), args));
                 case "dss_edit": return JObject.FromObject(CompatDss.Apply(OptionalMods.Require("dss"), args));
+                case "suit_request": return SuitDock.Inspect(args, true);
+                case "generator_setting": return GeneratorSettings.Set(args);
+                case "bottle_emptier_setting": return BottleEmptierSettings.Set(args);
+                case "suit_marker_setting": return SuitMarkerSettings.Set(args);
+                case "printing_open": return PrintingPod.Open(args);
+                case "printing_close": return PrintingPod.Cancel(args);
+                case "printing_accept": return PrintingPod.Accept(OptionalMods.Require("dss"), args);
+                case "capture": case "cancel_capture": case "attack": case "cancel_attack":
+                    return RanchOrders.Execute(action, args);
                 case "device_setting": return DeviceSettings.Set(args);
                 case "disinfection":
                     if (SaveGame.Instance == null) throw new InvalidOperationException("Colony settings are unavailable");

@@ -29,6 +29,8 @@ export class OniSpeech {
     private readonly create:(id:SpeechProvider)=>SpeechService=id=>id==='elevenlabs'
       ?speechService(id,{client:{timeoutInSeconds:40,maxRetries:0}}):speechService(id)) {}
 
+  get enabled(){return !!this.settings?.enabled;}
+
   options() {
     return {providers:configuredSpeechProviders(),settings:this.settings};
   }
@@ -62,7 +64,7 @@ export class OniSpeech {
   }
 
   status(saveId:string|undefined,solo:boolean,after?:number) {
-    return {enabled:!!this.settings?.enabled,pending:this.pending,failed:this.failed,
+    return {enabled:this.enabled,pending:this.pending,failed:this.failed,
       ...(saveId?this.store.speechFeed(saveId,solo,after):{cursor:0,ready:[]})};
   }
 

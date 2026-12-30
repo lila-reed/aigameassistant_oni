@@ -274,6 +274,7 @@ namespace Lila.OniMcp
                     if (server.load.Phase == "playing" && clock != null && speed != null)
                     {
                         GameApi.ObserveClock(clock.GetTimeAsDouble());
+                        CrewAudit.Observe(clock.GetTimeAsDouble());
                         if (server.bridge.replay.log.Session == null) ReplayGame.Tick();
                         if (RollbackGame.Tick()) return;
                         SampleIncidents(server.bridge);
@@ -331,7 +332,12 @@ namespace Lila.OniMcp
         {
             private static void Postfix(DeathMonitor.Instance __instance)
             {
-                try { if (Game.Instance!=null) crew.Death(__instance.gameObject.GetComponent<MinionIdentity>()); }
+                try
+                {
+                    if (Game.Instance == null) return;
+                    CrewAudit.Record("death", __instance.gameObject, "ApplyDeath");
+                    crew.Death(__instance.gameObject.GetComponent<MinionIdentity>());
+                }
                 catch (Exception e) { UnityEngine.Debug.LogWarning("[Lila.OniMcp] Death signal: "+e.Message); }
             }
         }
@@ -450,6 +456,7 @@ namespace Lila.OniMcp
                 RollbackGame.Clear();
                 ChatWindow.Reset();
                 crew = new CrewSignals();
+                CrewAudit.Reset();
                 colony = new ColonySignals();
                 server.bridge.Clear();
                 server.load.Reset("starting");

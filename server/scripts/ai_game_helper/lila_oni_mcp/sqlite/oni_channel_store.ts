@@ -50,7 +50,7 @@ export class OniChannelStore {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS oni_speech (
         seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, saveId TEXT NOT NULL,
-        channel TEXT NOT NULL, messageId TEXT, parts TEXT, UNIQUE(saveId,messageId)
+        channel TEXT NOT NULL, messageId TEXT, parts TEXT, autoClaimed INTEGER NOT NULL DEFAULT 0, UNIQUE(saveId,messageId)
       );
       CREATE INDEX IF NOT EXISTS oni_speech_feed ON oni_speech(saveId,seq);
       DELETE FROM oni_speech WHERE parts IS NULL;
@@ -79,6 +79,9 @@ export class OniChannelStore {
       CREATE INDEX IF NOT EXISTS oni_channel_feed ON oni_channels(saveId,channel,stamp,seq);
       CREATE INDEX IF NOT EXISTS oni_channel_page ON oni_channels(saveId,stamp,seq);
     `);
+    const speechColumns=this.db.prepare('PRAGMA table_info(oni_speech)').all() as {name:string}[];
+    if(!speechColumns.some(column=>column.name==='autoClaimed'))
+      this.db.exec('ALTER TABLE oni_speech ADD COLUMN autoClaimed INTEGER NOT NULL DEFAULT 0');
     const columns=this.db.prepare('PRAGMA table_info(oni_platform)').all() as {name:string}[];
     if(!columns.some(column=>column.name==='developerParticipation'))
       this.db.exec('ALTER TABLE oni_platform ADD COLUMN developerParticipation INTEGER NOT NULL DEFAULT 1');
@@ -170,12 +173,20 @@ export class OniChannelStore {
     return row?.parts ? JSON.parse(row.parts) as string[] : undefined;
   }
 
+  /** 所有页面共享同一次自动朗读。只在音频可播放时领取，整条录音的分段归同一页面。 */
+  claimSpeech(saveId:string,id:string,solo:boolean) {
+    const row=this.db.prepare(`UPDATE oni_speech SET autoClaimed=1
+      WHERE saveId=? AND id=? AND autoClaimed=0 AND parts IS NOT NULL AND (?=0 OR channel!='group')
+      RETURNING parts`).get(saveId,id,Number(solo)) as {parts:string}|undefined;
+    return row ? JSON.parse(row.parts) as string[] : [];
+  }
+
   speechFeed(saveId:string,solo:boolean,after?:number) {
     const latest=this.db.prepare('SELECT MAX(seq) AS seq FROM oni_speech WHERE saveId=? AND parts IS NOT NULL')
       .get(saveId) as {seq:number|null};
     const cursor=latest.seq??0;
     const rows=after===undefined||after>=cursor ? [] : this.db.prepare(
-      "SELECT id FROM oni_speech WHERE saveId=? AND seq>? AND parts IS NOT NULL AND (?=0 OR channel!='group') ORDER BY seq"
+      "SELECT id FROM oni_speech WHERE saveId=? AND seq>? AND autoClaimed=0 AND parts IS NOT NULL AND (?=0 OR channel!='group') ORDER BY seq"
     ).all(saveId,after,Number(solo)) as {id:string}[];
     return {cursor,ready:rows.map(row=>row.id)};
   }

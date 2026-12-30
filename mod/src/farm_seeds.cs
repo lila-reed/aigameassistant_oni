@@ -101,6 +101,8 @@ namespace Lila.OniMcp
             if (!groups.TryGetValue(groupKey, out group))
             {
                 group = new SeedGroup { SeedId = seedId, PlantId = plantId, Kind = kind,
+                    KnownSeedCategories = new[] { GameTags.CropSeed, GameTags.WaterSeed, GameTags.LargeSeed, GameTags.BackwallSeed }
+                        .Where(tag => prefab.HasTag(tag)).Select(tag => tag.Name).ToArray(),
                     SubspeciesId = subspeciesId, Mutations = mutations };
                 groups.Add(groupKey, group);
             }
@@ -125,6 +127,7 @@ namespace Lila.OniMcp
             {
                 ["seedId"] = group.SeedId,
                 ["plantId"] = group.PlantId,
+                ["knownSeedCategories"] = new JArray(group.KnownSeedCategories),
                 ["kind"] = group.Kind,
                 ["subspeciesId"] = group.SubspeciesId == null ? (JToken)JValue.CreateNull() : new JValue(group.SubspeciesId),
                 ["mutationIds"] = group.Kind == "mutant" ? new JArray(group.Mutations) : new JArray(),
@@ -141,6 +144,7 @@ namespace Lila.OniMcp
         {
             internal string SeedId;
             internal string PlantId;
+            internal string[] KnownSeedCategories;
             internal string Kind;
             internal string SubspeciesId;
             internal string[] Mutations;

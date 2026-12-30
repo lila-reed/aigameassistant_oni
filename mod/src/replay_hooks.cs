@@ -90,6 +90,8 @@ namespace Lila.OniMcp
         {
             private static void Prefix(Workable __instance, WorkerBase worker_to_start)
                 => EmitWork("work_started", __instance, worker_to_start, null);
+            private static void Postfix(Workable __instance, WorkerBase worker_to_start)
+                => CrewAudit.Work(__instance, worker_to_start);
         }
 
         [HarmonyPatch(typeof(Workable), nameof(Workable.StopWork))]
