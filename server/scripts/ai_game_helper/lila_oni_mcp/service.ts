@@ -10,14 +10,17 @@ import { reflectionMessage, reflectionPrompt, type ReflectionDecision } from './
 import { ASSESSMENT, lessonMessage, lessonPrompt, type Assessment } from './lesson.js';
 import { type AgentContext, type HTTPResponse } from '@aigameassistant/sdk';
 import type { Lesson } from './sqlite/oni_lesson_store.js';
-import { DEFAULT_SECONDS, FILTER_SECONDS, CALL_LIMIT, SETUP_REQUEST, ENABLED_MODE, ClusterApplyError } from './new_game.js';
+import { DEFAULT_CALLS, DEFAULT_SECONDS, FILTER_SECONDS, CALL_LIMIT, SETUP_REQUEST, ENABLED_MODE, ClusterApplyError } from './new_game.js';
 import { ChannelPlatform, PLATFORM_CHANGE, TRAINING_ERROR, TRAINING_DEVELOPER_ERROR } from './platform.js';
 import { developerOnline } from './developer_presence.js';
 import type { Listener } from './sqlite/oni_channel_store.js';
 import type { ChannelMessage } from './channels.js';
 import { directTrainingChat, messageParts, soloTraining, trainingChannel, deliver, DISPATCH, PLAYER_CHANNEL, playerChat, type Inbox } from './channels.js';
 import { draftUsage } from './plan_versions.js';
+import { readOnlyGoal } from './decision.js';
 import { mapQuestion } from '../../../resources/scripts/common/oni_helper/oni_range.js';
+import { supplyQuestion } from './material_advice.js';
+import { Dashboard } from './dashboard.js';
 import { libraryBlueprint } from './blueprint_library.js';
 import { blueprintFootprint } from '../../../resources/scripts/common/oni_helper/oni_footprint.js';
 import { blueprintProfile } from './content_packs.js';
@@ -102,14 +105,14 @@ const MODEL_SELECTION = z.strictObject({ model: z.string().max(128), screener: z
 const TOOL_SETTING = 'oni.tools';
 const TEAM_SETTING = 'oni.team';
 const MODEL_SETTING = 'oni.models';
-const MESSAGE = z.strictObject({ maxCalls:CALL_LIMIT.optional(),timeoutSeconds:FILTER_SECONDS.optional(), allowReroll:z.boolean().optional(), channel: PLAYER_CHANNEL.default('player-ai'),
+const MESSAGE = z.strictObject({ maxCalls:CALL_LIMIT.optional(),timeoutSeconds:FILTER_SECONDS.optional(), channel: PLAYER_CHANNEL.default('player-ai'),
   session: z.string().min(1).max(80).optional(), text: z.string().trim().min(1).max(ONI_API.maxMessage) });
 
 /** 只保存在进程内的单次任务，不记录授权令牌或 SDK 原始事件。 */
 interface Task {
   /** 仅游戏助手主线程拥有压缩控制，历史记录保留最后一次采样。 */
   context?:AgentContext;
-  /** 开局任务仅可在绑定的临时分区内使用本轮授权。 */
+  /** 开局会话内选人操作的调用上限。 */
   maxCalls?:number;
   /** 每次筛选的墙钟时限。 */
   timeoutSeconds?:number;
@@ -117,12 +120,14 @@ interface Task {
   requestModel?:string;
   /** 只有明确投递到存档信道的任务才发送回信。 */
   channel?: 'player-ai'|'ai-dev'|'group'|'dispatch';
-  /** 只读收件唤醒，模型须明确调用发信工具。 */
+  /** 收件触发的任务。普通存档信道需明确调用发信工具。 */
   incoming?: boolean;
   /** 当前来信由开发者发出，不能替玩家提交或确认知识。 */
   developerMessage?: boolean;
   /** 玩家明确请求将答复投回信道。 */
   publishReply?: boolean;
+  /** 单一材料咨询由宿主投递最终回答，仍使用原存档的游戏信道。 */
+  advice?: boolean;
   /** 派发给开发者的独立职责。 */
   developer?: string;
   /** 派发时的训练模式，最终控制权仍由 MOD 逐条核对。 */
@@ -227,6 +232,7 @@ async function readBody(request: IncomingMessage, limit = BODY_LIMIT) {
 
 /** 一台游戏同一时间只执行一个任务。不同管理员不共享对话。 */
 export class OniHelper {
+  private readonly dashboard:Dashboard;
   /** 独立于值守、网页和模型会话的信道同步。 */
   private readonly platform?:ChannelPlatform;
   /** 审核队列与前台任务分开调度。 */
@@ -256,7 +262,7 @@ export class OniHelper {
   constructor(
     private readonly transport: Pick<OniTransport, 'status' | 'call'> &
       Partial<
-        Pick<OniTransport, 'setup' | 'taskStatus' | 'memoryContext' | 'training' | 'assist' | 'listen' | 'rollback' | 'platform'>
+        Pick<OniTransport, 'setup' | 'stockMonitor' | 'taskStatus' | 'memoryContext' | 'training' | 'assist' | 'listen' | 'rollback' | 'platform'>
       > = new OniTransport(),
     private readonly models = { listModels, createRuntime },
     private readonly journalRoot = JOURNAL_ROOT,
@@ -265,6 +271,7 @@ export class OniHelper {
     speech?:OniSpeech,
   ) {
     this.shared = library;
+    this.dashboard=new Dashboard(transport);
     this.documents = library?.documents ?? new DocumentLibrary();
     this.archives=new LessonJournals(journalRoot);
     this.statistics=new ToolStatistics(journalRoot);
@@ -461,6 +468,12 @@ export class OniHelper {
     void this.platform?.publish(item.saveId,message);
   }
 
+  /** 私聊委托只在本轮生效。区域提问、讲解和显式只读请求不能触发游戏操作。 */
+  private privateChatControl(channel:string,text:string,defer:boolean){
+    return channel==='player-ai' && !!this.transport.assist && !defer && !mapQuestion(text) &&
+      !readOnlyGoal(text) && !/先别动|(?:不要|先不|暂不|别)(?:直接|实际)?(?:动手|改动|修改|调整|操作)|只(?:给|提)(?:建议|方案)/.test(text);
+  }
+
   /** 新消息复用互斥任务槽，只给当前信道上下文，不继承上一轮操作权限。 */
   private wake(binding:Listener,session:string,row:ChannelMessage) {
     if(this.active) return false;
@@ -471,10 +484,12 @@ export class OniHelper {
     if(soloTraining(state) && !trainingChannel(channel))return false;
     if(channel==='player-dev'||channel==='dispatch') return false;
     const defer=this.deferring(binding.owner,state.saveId);
-    const direct=state.mode==='training' && channel==='player-ai' && playerChat(row) && !mapQuestion(row.text) && !defer && !!this.transport.assist;
+    const advice=!defer && state.mode!=='training' && channel==='player-ai' && playerChat(row) && !!supplyQuestion(row.text);
+    const direct=!advice && ENABLED_MODE.safeParse(state.mode).success && playerChat(row) &&
+      this.privateChatControl(channel,row.text,defer);
     const task:Task={id:randomUUID(),owner:binding.owner,time:Date.now(),prompt:row.text,
       developerMessage: row.sender === 'developer',
-      publishReply:directTrainingChat(state) || direct || playerChat(row) && (requestsKnowledge(row.text) || knowledgeReply(row.text)),
+      advice,publishReply:advice || directTrainingChat(state) || (state.mode==='training' && direct) || playerChat(row) && (requestsKnowledge(row.text) || knowledgeReply(row.text)),
       channel,training:false,teaching:state.mode==='training',deferReport:defer,incoming:true,messageId:row.id,messageSession:session,
       thread:new BlueprintThread(session),control:direct,scripts:false,
       model:binding.model,librarian:binding.librarian,screener:binding.screener,phase:'running',text:'',reviews:[],events:[]};
@@ -587,10 +602,10 @@ export class OniHelper {
       return reply(409,{error:'请等待会话结束，并确认原存档处于训练模式。'});
     if(!p.ai||p.model!==input.model)return reply(409,{error:TRAINING_ERROR});
     if((!soloTraining(p)&&!p.developer)||soloTraining(p)===!!item.developer)return reply(409,{error:TRAINING_DEVELOPER_ERROR});
-    if(p.newGame && (input.scripts||input.librarian!==p.librarian))return reply(409,{error:'请核对开局授权和管理员。'});
-    const control=input.control??(item.type==='practice');
-    if(input.maxCalls&&(!control||!p.newGame))return reply(400,{error:'请核对重抽授权。'});
-    if(item.type==='theory' && (input.control||input.scripts))return reply(400,{error:'理论问答只允许只读操作。'});
+    if(p.newGame && (input.scripts||input.librarian!==p.librarian))return reply(409,{error:'请核对开局设置和管理员。'});
+    const control=p.newGame || (input.control??(item.type==='practice'));
+    if(input.maxCalls&&!p.newGame)return reply(400,{error:'选人次数上限只适用于开局。'});
+    if(!p.newGame && item.type==='theory' && (input.control||input.scripts))return reply(400,{error:'理论问答只允许只读操作。'});
     const model=models.find(m=>m.id===input.model);
     const reviewer=models.find(m=>m.id===(input.librarian??input.model));
     if(!model||!reviewer)return reply(409,{error:'请重新核对模型选择。'});
@@ -677,7 +692,7 @@ export class OniHelper {
     // 只使用服务器已核对的存档。读档连接号变化不改变长期会话的归属。
     let saveId=task.verifiedSaveId??(platformState?.session && platformState.session===task.messageSession ? platformState.saveId : undefined);
     const rollbackTask = !task.teaching && !lobby && !task.reflectionId && !dispatched && !task.duty && task.control && playerRollback(task.prompt);
-    const duration=TIMEOUT_MS + (rollbackTask ? 90_000 : lobby ? (task.maxCalls??1)*(task.timeoutSeconds??DEFAULT_SECONDS)*SECOND_MS : 0);
+    const duration=TIMEOUT_MS + (rollbackTask ? 90_000 : lobby ? (task.maxCalls??DEFAULT_CALLS)*(task.timeoutSeconds??DEFAULT_SECONDS)*SECOND_MS : 0);
     const signal = AbortSignal.any([cancel.signal,AbortSignal.timeout(duration)]);
     const usage = new OniUsage();
     const settings={...this.teamSettings};
@@ -731,13 +746,14 @@ export class OniHelper {
       });
       if(lobby){
         await lobby.check();
+        // 按本轮候选界面的 DSS 状态注册工具，不能依赖上一次心跳。
+        if(!task.reflectionId)await lobby.read();
         if(directChat&&!task.messageId)task.messageId=lobby.append('player',task.prompt)[0];
         if(dispatched&&!task.messageId)
           task.messageId=lobby.append('player',task.prompt,'dispatch',task.lessonId??task.id)[0];
-        const calls=task.control?(task.maxCalls??1):0;
         task.text=await lobby.answer('玩家',
           assistantRuntime,{
-            prompt:task.prompt,signal,usage,calls,theoryLesson:task.theoryLesson,timeoutSeconds:task.timeoutSeconds??DEFAULT_SECONDS,defer:!!task.lessonId||task.deferReport,
+            prompt:task.prompt,signal,usage,calls:task.maxCalls,theoryLesson:task.theoryLesson,timeoutSeconds:task.timeoutSeconds??DEFAULT_SECONDS,defer:!!task.lessonId||task.deferReport,
             toolSettings:this.toolSettings,team,record:entry=>journal.write(entry),
             studyLibrary:task.reflectionId?this.documents:undefined,
             reflect:task.reflectionId?decision=>{task.decision=decision;}:undefined,
@@ -871,7 +887,7 @@ export class OniHelper {
         onSent:this.speech && saveId ? (id,channel,text)=>{
           this.speech?.enqueue(saveId!,channel,text,id);
         } : undefined,
-        communication: task.channel && task.messageSession ? {channel:task.channel,solo,direct:directChat,
+        communication: task.channel && task.messageSession ? {channel:task.channel,solo,direct:directChat || task.advice,
           session:task.messageSession, taskId:task.reflectionId??task.lessonId??task.id, teaching:task.teaching, training:!!task.training,incoming:task.incoming && !task.publishReply} : undefined,
         discussionBlueprint: task.thread?.input,
         onBlueprint: task.duty ? undefined : (sheet) => {
@@ -1029,6 +1045,17 @@ export class OniHelper {
     const owner=SHARED_SCOPE;
 
     const path = url.pathname.slice(ONI_API.root.length);
+    if(path===ONI_API.stockMonitor){
+      if(request.method!=='POST')return reply(405,{error:'请通过看板设置监控。'});
+      if(url.search || type?.split(';')[0]!=='application/json')return reply(415,{error:'请使用 JSON 提交设置。'});
+      const result=await this.dashboard.change(await readBody(request,4096).catch(()=>null));
+      return reply(result.status,result.body);
+    }
+    if(path===ONI_API.dashboard){
+      if(request.method!=='GET')return reply(405,{error:'看板只允许读取。'});
+      const result=await this.dashboard.read(url.searchParams);
+      return reply(result.status,result.body);
+    }
     if(path===ONI_API.speech && this.speech) {
       if(request.method==='GET')return reply(200,this.speech.options());
       if(request.method!=='POST'||type?.split(';')[0]!=='application/json')return reply(415,{error:'请发送 JSON 请求。'});
@@ -1337,7 +1364,7 @@ export class OniHelper {
         }
         if(platform?.newGame && input.success){
           if(input.data.channel!=='player-ai')return reply(409,{error:'开局期间仅支持与助手私聊。'});
-          const {session,text,allowReroll,maxCalls,timeoutSeconds}=input.data;
+          const {session,text,maxCalls,timeoutSeconds}=input.data;
           const lobby=this.platform!.opening(owner,session);
           if(!lobby||!platform.online)return reply(409,{error:'请核对开局会话。'});
           await lobby.check();
@@ -1346,17 +1373,16 @@ export class OniHelper {
           const {model,librarian,screener}=lobby.listener;
           const learning=this.waitingForAnswer();
           const defer=this.deferring(owner,lobby.id);
-          if(allowReroll&&(learning||defer))return reply(409,{error:'讲解、验收和文档整理期间不允许私聊重抽。'});
           const messageId=lobby.append('player',text)[0];
           const id=randomUUID();
           if(learning)this.study(lobby.listener,lobby.id,lobby.id);
           else void this.launch({id,owner,time:Date.now(),prompt:text,messageId,messageSession:lobby.id,
             channel:'player-ai',publishReply:true,teaching:lobby.mode==='training',deferReport:defer,
-            control:allowReroll??(lobby.mode==='training'&&!learning&&!defer),maxCalls,timeoutSeconds,scripts:false,model,librarian,screener,incoming:true,
+            control:true,maxCalls,timeoutSeconds,scripts:false,model,librarian,screener,incoming:true,
             phase:'running',text:'',events:[],reviews:[]},model,librarian);
           return reply(200,{...this.platform!.state(),id:this.history.get(owner)?.[0]?.id,messages:this.platform!.history(platform.saveId)});
         }
-        if(input.data?.allowReroll||input.data?.maxCalls)return reply(409,{error:'新建会话已结束。'});
+        if(input.data?.maxCalls||input.data?.timeoutSeconds)return reply(409,{error:'新建会话已结束。'});
         const game = await this.transport.status();
         if (game.state !== 'playing') return reply(409, { error: game.message });
         if(platform && directTrainingChat(platform) && input.success) {
@@ -1469,7 +1495,7 @@ export class OniHelper {
     let messageSession: string | undefined;
     let verifiedSaveId:string|undefined;
     let channel:Task['channel'];
-    let training=false,teaching=false;
+    let training=false,teaching=false,advice=false;
     let recent:string|undefined;
     if(connection?.newGame){
       const lobby=this.platform!.opening(owner,session??dispatch?.session);
@@ -1483,11 +1509,8 @@ export class OniHelper {
       if(dispatch && !['assist','training'].includes(lobby.mode))return reply(409,{error:'仅辅助或训练模式可派发任务。'});
       teaching=lobby.mode==='training';
       training=!!dispatch&&teaching;
-      const direct=teaching&&!dispatch&&!this.deferring(owner,lobby.id);
-      control=input.data.control??(direct||training&&!dispatch?.wait&&dispatch?.type!=='theory');
+      control=true;
       if(!teaching&&(dispatch?.type||dispatch?.wait))return reply(400,{error:'仅训练支持选择题型和等待讲解。'});
-      if((input.data.maxCalls&&!control)||(control&&teaching&&!direct&&(!dispatch||dispatch.wait||dispatch.type==='theory')))
-        return reply(400,{error:'请通过实践任务明确授权重抽。'});
       if(this.waitingForAnswer())return reply(409,{error:'请先回复学习问题。'});
       messageSession=lobby.id;
       channel=dispatch?'dispatch':directTrainingChat(connection)?'player-ai':undefined;
@@ -1537,11 +1560,13 @@ export class OniHelper {
         if ([...this.history.values()].some(tasks=>tasks.some(task=>task.messageId===messageId)))
           return reply(409,{error:'此消息已经提交过，请核对执行记录。'});
       }
-      if(teaching && !dispatch) {
-        const direct=channel==='player-ai' && !rangeReplySession && !mapQuestion(prompt??'') && !this.deferring(owner,context.saveId);
+      if(!dispatch && (teaching || chat)) {
+        const defer=this.deferring(owner,context.saveId);
+        advice=!!chat && !rangeReplySession && !teaching && !defer && channel==='player-ai' &&
+          !input.data.control && !sheet && !!supplyQuestion(prompt??'');
+        const direct=!advice && !rangeReplySession && this.privateChatControl(channel,prompt??'',defer);
         if((control&&!direct)||scripts)return reply(409,{error:'当前信道或教学阶段不允许操作，脚本请通过实践任务授权。'});
         control=input.data.control??direct;
-        if(control&&!this.transport.assist)return reply(409,{error:'无法确认训练模式，请检查 MOD 连接。'});
       }
       const solo=soloTraining(this.platform?.state());
       if(solo && !trainingChannel(channel))return reply(409,{error:'双人训练不开放群聊。'});
@@ -1600,6 +1625,7 @@ export class OniHelper {
       time: Date.now(),
       prompt,
       control,
+      advice,
       scripts,
       messageId,
       deferReport:teaching && this.deferring(owner,this.platform!.state()!.saveId),

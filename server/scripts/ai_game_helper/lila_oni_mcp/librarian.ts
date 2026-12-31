@@ -167,7 +167,7 @@ export async function review(shelf: MemoryShelf, report: Report, runtime: AgentR
   const candidateIds = new Set(candidates.map(row => row.id));
   const documentMatches = searchDocuments(documentQuery, shelf.documents, row =>
     relevantHandbookMatch(documentQuery, row) || (row.blueprints ?? []).some(id => documentQuery.toLowerCase().includes(id)),
-  ).filter(row => !candidateIds.has(row.id));
+  'review').filter(row => !candidateIds.has(row.id));
   const matched = new Set(documentMatches.map(row => row.id));
   const read = new Set<string>();
   const agent = await runtime.createSession(

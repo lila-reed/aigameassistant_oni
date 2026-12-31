@@ -45,7 +45,7 @@ namespace Lila.OniMcp
         private RectTransform communication;
         private Button chatTab;
         private const int LAUNCH_HEIGHT = 28;
-        private const int TAB_WIDTH = 105;
+        private const int TAB_WIDTH = 85;
         private static readonly string[] Pages = { "chat", "events", "history", "blueprint" };
         private static readonly string[] Titles = { "通讯", "事件设置", "数据复盘", "构建蓝图" };
         private static int channelIndex;
@@ -265,6 +265,7 @@ namespace Lila.OniMcp
             settingsTab = PageButton(panel, 1);
             historyTab = PageButton(panel, 2);
             blueprintLauncher = PageButton(panel, 3);
+            MakeButton(panel, "一键开局", 380, 10, 90, 36, ACCENT, RequestOpening);
             InstallBlueprint(panel,shade);
             connection = TextAt(panel, "", 14, 476, 0, 128, 56, GREEN, TextAnchor.MiddleRight);
             trainingButton = MakeButton(panel, "训练反馈：关", 612, 10, 130, 36, DARK, ToggleTraining);
@@ -531,6 +532,7 @@ namespace Lila.OniMcp
         internal static JObject Command(string method, JObject args)
         {
             if (method == "oni_blueprint") return ReadShared(args);
+            if (method == "oni_stock_monitor") return StockMonitor.Command(args);
             if (method == "oni_test_blueprint") return TestBlueprint(args);
             if (method == "oni_rollback") return RollbackGame.Command(args);
             if (method == "oni_screenshot") { McpInput.Only(args); return Capture.Request(); }
@@ -588,7 +590,7 @@ namespace Lila.OniMcp
         /// <summary>保留输入法和文本编辑，Esc 关闭。</summary>
         public override void OnKeyDown(KButtonEvent e)
         {
-            if (e.TryConsume(Action.Escape)) { if(blueprintDialog!=null)CloseDialog();else if(canvasMap!=null)CloseBlueprint();else Deactivate(); }
+            if (e.TryConsume(Action.Escape)) { if (openingDialog != null) CloseOpening(); else if(blueprintDialog!=null)CloseDialog();else if(canvasMap!=null)CloseBlueprint();else Deactivate(); }
             e.Consumed = true;
         }
         /// <summary>释放窗口引用。</summary>

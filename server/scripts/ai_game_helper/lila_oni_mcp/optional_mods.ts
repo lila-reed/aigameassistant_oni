@@ -9,6 +9,11 @@ export const DSS_EDIT=z.strictObject({
   attributes:z.record(ID,z.int().min(0).max(100)).optional(),
   interests:z.array(ID).min(1).max(8).optional(),
 }).refine(p=>!!p.interests !== !!p.attributes && (p.interests?.length || Object.keys(p.attributes??{}).length));
+// 特质操作仅用于开局，档内打印舱沿用 DSS_EDIT。
+export const OPENING_DSS_EDIT=z.union([DSS_EDIT,z.strictObject({
+  candidateId:z.int().min(0).max(32),fingerprint:ID,
+  trait:z.strictObject({from:ID,to:ID}).refine(t=>t.from!==t.to),
+})]);
 const PLANET=z.strictObject({
   id:ID, traits:z.array(ID).max(48).refine(ids=>new Set(ids).size===ids.length).optional(), geysers:z.array(ID).max(48).optional(),
   sunlight:ID.optional(), radiation:ID.optional(),
@@ -150,15 +155,15 @@ export function clusterNames(snapshot:z.infer<typeof CLUSTER>,changes:z.infer<ty
   return Object.fromEntries(names);
 }
 
-export function openingTools(mods:z.infer<typeof COMPATIBILITY>|undefined,write:boolean) {
+export function openingTools(mods:z.infer<typeof COMPATIBILITY>|undefined) {
   const tools:Record<string,AgentTool>={};
   function add(handler:string,description:string) {
     tools[handler]={handler,description,inputSchema:{type:'object',properties:{argumentsJson:{type:'string'}},
       required:['argumentsJson'],additionalProperties:false},outputSchema:{}};
   }
   if(mods?.dss.state==='ready'){
-    add('dss_read','传 argumentsJson 为 {}。查 DSS 可见候选、实际兴趣和属性点。操作后重读。');
-    if(write)add('dss_edit','定制当前一名候选，argumentsJson 传 {candidateId,fingerprint,attributes:{属性ID:等级}}。以 dss_read 为准，保留总点数并遵守 interestAttributeFloors。也可单独用 interests:[兴趣ID] 替代 attributes，等量换兴趣后先重读。消耗一次选人额度，绝不启程。');
+    add('dss_read','传 argumentsJson 为 {}。查 DSS 候选、兴趣数、主岗属性、禁工和特质。普通开局先筛单兴趣，再优化特质和点数。traitOptions 按旧特质列出可替换 ID。每次操作后重读。');
+    add('dss_edit','定制当前一名候选，argumentsJson 传 {candidateId,fingerprint,attributes:{属性ID:等级}}。以 dss_read 为准，保留总点数并遵守 interestAttributeFloors。也可单独用 interests:[兴趣ID] 替代 attributes，传目标完整兴趣列表，canResizeInterests=true 可直接增减至 1–3 项，否则只能等量替换。开局有 traitOptions 时可单独传 trait:{from:旧ID,to:新ID} 替代 attributes，仅选该候选 traitOptions[from] 内的值。三种操作互斥，换兴趣或特质后重读指纹、预算、禁工和实值。消耗一次选人额度，绝不启程。');
   }
   if(mods?.cgm.state==='ready'){
     add('cgm_read','argumentsJson 传 {}。查看 CGM 当前星图与可选 ID。availableTraits 是全局目录。若有 traitPools，每颗星球可单独选择的特质见 traitPools[planet.traitPool]（从 0 计），组合仍须预检。两个浮土星按 ID 区分，MiniRegolithMoonlet 不加特质，两个版本均不指定泉。旧配置有冲突时先说明并提案清空相应数组。复查已选星球可传 {"action":"state"}。未初始化时请玩家点击进入星图设置并打开编辑器。');
@@ -173,7 +178,11 @@ export function modArgs(input:unknown){
   return z.record(z.string(),z.unknown()).parse(JSON.parse(argumentsJson));
 }
 
-export const OPENING_HINT='先看 crew.compatibility。只有 ready 才有相应功能。DSS 可用且获授权选人时优先按难度、禁工、兴趣和分工定制再复核，不能满足时说明限制再考虑原生重抽。'+
+export const DSS_HINT='DSS 已启用。只用 dss_read 和 dss_edit 原位调整当前人选，禁止重抽，即使操作失败也不得换人。先读候选。canResizeInterests=true 时用 interests 直接提交完整目标列表，例如 ["Research"] 即可把三兴趣改为单研究。旧桥接或设置不允许增减时只等量换兴趣。'+
+  '受托选人或优化特质时优先正面收益，建造 ConstructionUp、研究 FastLearner、挖掘 MoleHands。长途可选 Twinkletoes，缺氧可选 DiversLung。避开负面冲突，按 traitOptions 直接换特质。每步重读 fingerprint、预算与下限，最后调点。缺能力或候选不可编辑时保留原人，说明限制。';
+export const NATIVE_HINT='DSS 未启用。用原生筛选，先看兴趣、主岗能力和必要禁工。特质只需没有明显短板，普通特质即可接受，不因缺少优质特质而继续重抽。除非玩家明确点名，不指定 requiredTraits 或正面特质组合，不强求游泳等赠送技能。仅排除确实妨碍当前岗位或生存的少量特质。';
+
+export const OPENING_HINT='先看 crew.compatibility。只有 ready 才有相应功能。选人先核对难度、禁工、特质和主岗属性。普通复制人开局默认单兴趣挖掘、建造、研究各一名，确有兼岗需求可选挖建双兴趣。不要为备用工种凑三兴趣，玩家指定或特殊路线例外，说明代价。仿生人另算。'+
   '仅当玩家要求 CGM 开局时，结合玩家对地图大小、资源丰度、温区、星际交通和挑战的偏好给方案。未说明的偏好注明假设。先 cgm_read。同时改特质和指定泉时先 cgm_preview 按变更后容量配泉，再 cgm_propose。逐项对照玩家需求，不要把旧容量当作上限。只有玩家在页面确认才写入，绝不声称已应用或生成。关闭时给原生替代。';
 
 export const PLAY_HINT='打印、招人或自动物流问题先用 oni_query 查询 compatibility，仅 state=ready 才可用。查文档“增员时机”“打印物资”“人工运送”。'+

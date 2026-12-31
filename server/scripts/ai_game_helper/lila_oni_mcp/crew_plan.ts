@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { schedulePlan } from './opening_settings.js';
 
 /** 新成员的默认值与已有复制人的个人设置使用不同参数。 */
 const ID=z.string().trim().min(1).max(160);
 const DEFAULT_SETTINGS={
+  schedule_plan:schedulePlan,
   duplicant_default_priority:z.strictObject({choreGroup:ID,priority:z.int().min(0).max(5)}),
   duplicant_default_diet:z.strictObject({tag:ID,permitted:z.boolean()}),
   door_default_permission:z.strictObject({world:z.int().nonnegative(),x:z.int().nonnegative(),y:z.int().nonnegative(),
@@ -100,7 +102,7 @@ export async function previewManagement(input:JsonObject,call:Parameters<typeof 
   const rows=input.actions.map((item,index)=>{
     if(!isObject(item))throw new Error('第 '+(index+1)+' 项须为动作对象。');
     if(!['rename','schedule','work_priority','disinfection',...Object.keys(DEFAULT_SETTINGS)].includes(String(item.type??item.action)))
-      throw new Error('第 '+(index+1)+' 项不支持。管理预检支持 rename、schedule、work_priority、disinfection 和新复制人默认设置。建造和挖掘请传 {op:"validate",world,steps}。');
+      throw new Error('第 '+(index+1)+' 项不支持。管理预检支持 rename、schedule、schedule_plan、work_priority、disinfection 和新复制人默认设置。建造和挖掘请传 {op:"validate",world,steps}。');
     if('type' in item){
       const {type,...args}=item;
       return {action:type,args};

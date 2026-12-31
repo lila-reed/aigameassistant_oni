@@ -13,7 +13,7 @@ using UnityEngine;
 namespace Lila.OniMcp
 {
     /// <summary>读取和定制当前可见的 DSS 复制人候选，打印物资仅供查询。</summary>
-    internal static class CompatDss
+    internal static partial class CompatDss
     {
         private const BindingFlags INSTANCE = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags STATIC = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -64,11 +64,13 @@ namespace Lila.OniMcp
         internal static object Apply(Assembly mod, JObject args)
         {
             if (mod == null) throw new ArgumentNullException(nameof(mod));
-            McpInput.Only(args, "candidateId", "fingerprint", "attributes", "interests");
+            McpInput.Only(args, "candidateId", "fingerprint", "attributes", "interests", "trait");
             int id = McpInput.Int(args, "candidateId", 0, 32);
             string expectedFingerprint = McpInput.Text(args, "fingerprint");
             JObject requested = args["attributes"] as JObject;
-            if (args["interests"] == null && (requested == null || requested.Count == 0)) throw new ArgumentException("attributes must be a non-empty object of attribute IDs and integer levels");
+            if (new[] { "attributes", "interests", "trait" }.Count(key => args[key] != null) != 1)
+                throw new ArgumentException("Choose exactly one of attributes, interests or trait");
+            if (args["attributes"] != null && (requested == null || requested.Count == 0)) throw new ArgumentException("attributes must be a non-empty object of attribute IDs and integer levels");
 
             VisibleCandidate target = GetVisibleCandidates(mod).SingleOrDefault(item => item.Id == id);
             if (target == null) throw new InvalidOperationException("Candidate is no longer visible");
@@ -79,6 +81,7 @@ namespace Lila.OniMcp
 
             var manager = Manager(mod, target.Stats);
             if (manager == null || IsBionic(manager)) throw new InvalidOperationException("DSS editing unavailable for this candidate");
+            if (args["trait"] != null) return ChangeTrait(mod, target, manager, args["trait"] as JObject);
             if (args["interests"] != null)
             {
                 if (args["attributes"] != null || !(args["interests"] is JArray values))
@@ -185,7 +188,8 @@ namespace Lila.OniMcp
                     ["writeable"] = false
                 };
             }
-            return new JObject
+            var manager = Manager(mod, item.Stats);
+            var result = new JObject
             {
                 ["candidateId"] = item.Id,
                 ["kind"] = "duplicant",
@@ -198,8 +202,14 @@ namespace Lila.OniMcp
                 ["interestAttributeFloors"] = JObject.FromObject(InterestAttributeFloors(mod, item.Stats)),
                 ["traits"] = new JArray(item.Stats.Traits.Where(trait => trait != null).Select(trait => trait.Id)),
                 ["interests"] = new JArray(item.Stats.skillAptitudes.Where(p=>p.Value>0).Select(p=>p.Key).Where(skill => skill != null).Select(skill => skill.Id)),
-                ["writeable"] = Manager(mod,item.Stats) is object manager && !IsBionic(manager)
+                ["writeable"] = manager != null && !IsBionic(manager)
             };
+            if (item.IsStarter && (bool)result["writeable"])
+            {
+                result["traitOptions"] = TraitOptions(item);
+                result["canResizeInterests"] = CanResizeInterests(mod, item, manager);
+            }
+            return result;
         }
 
         private static void RefreshCandidate(Assembly mod, CharacterContainer container)
@@ -242,14 +252,30 @@ namespace Lila.OniMcp
         private static bool IsBionic(object manager) =>
             (bool)manager.GetType().GetMethod("IsBionicMinion", INSTANCE).Invoke(manager, null);
 
+        private static MethodInfo InterestEditor(object manager, bool add) =>
+            manager.GetType().GetMethod(add ? "AddInterest" : "RemoveInterest", INSTANCE, null,
+                add ? new[] { typeof(SkillGroup), typeof(bool), typeof(int) } : new[] { typeof(SkillGroup), typeof(bool) }, null);
+
+        private static bool CanResizeInterests(Assembly mod, VisibleCandidate item, object manager)
+        {
+            if (!item.IsStarter || item.Stats.personality?.model.Name != "Minion" ||
+                InterestEditor(manager, true) == null || InterestEditor(manager, false) == null) return false;
+            // Respect the same setting as the DSS add/remove buttons. Unknown versions keep equal-count editing.
+            var config = mod.GetType("SetStartDupes.Config", false);
+            var settings = config?.BaseType?.GetProperty("Instance", STATIC)?.GetValue(null);
+            return settings != null && config.GetProperty("AddAndRemoveTraitsAndInterests", INSTANCE)?.GetValue(settings) is bool enabled && enabled;
+        }
+
         private static object ChangeInterests(Assembly mod, VisibleCandidate target, object manager, JArray ids)
         {
             var stats = target.Stats;
             var old = stats.skillAptitudes.ToArray();
             var points = stats.StartingLevels.ToArray();
             var active = old.Where(p => p.Value > 0).Select(p => p.Key).ToList();
-            if (active.Count == 0 || ids.Count != active.Count || ids.Any(v => v.Type != JTokenType.String))
-                throw new ArgumentException("Keep the current interest count");
+            if (ids.Count == 0 || ids.Any(v => v.Type != JTokenType.String))
+                throw new ArgumentException("Provide the complete non-empty list of interest IDs");
+            if (ids.Count != active.Count && (ids.Count > 3 || !CanResizeInterests(mod, target, manager)))
+                throw new ArgumentException("Interest count change unavailable or outside the starting range 1..3");
             var groups = ids.Select(v => Db.Get().SkillGroups.resources.SingleOrDefault(g => g.allowAsAptitude && g.Id == (string)v)).ToList();
             if (groups.Contains(null) || groups.Distinct().Count() != groups.Count)
                 throw new ArgumentException("Unknown or duplicate interest");
@@ -259,7 +285,13 @@ namespace Lila.OniMcp
             if (replace == null) throw new MissingMethodException("DSS ReplaceInterest");
             try
             {
-                for (int i = 0; i < remove.Length; i++) replace.Invoke(manager,new object[]{remove[i],add[i]});
+                // Replace matching pairs first so a 3 → 1 change never passes through an empty crew interest list.
+                int pairs = Math.Min(remove.Length, add.Length);
+                for (int i = 0; i < pairs; i++) replace.Invoke(manager, new object[] { remove[i], add[i] });
+                for (int i = pairs; i < remove.Length; i++)
+                    InterestEditor(manager, false).Invoke(manager, new object[] { remove[i], i == remove.Length - 1 });
+                for (int i = pairs; i < add.Length; i++)
+                    InterestEditor(manager, true).Invoke(manager, new object[] { add[i], i == add.Length - 1, 1 });
                 RecalculateDss(mod,stats);
                 RefreshCandidate(mod,target.Container);
                 if (!new HashSet<SkillGroup>(stats.skillAptitudes.Where(p=>p.Value>0).Select(p=>p.Key)).SetEquals(groups))
@@ -283,6 +315,11 @@ namespace Lila.OniMcp
             FieldInfo managersField = assets.GetField("DupeTraitManagers", STATIC);
             IDictionary managers = managersField == null ? null : managersField.GetValue(null) as IDictionary;
             return managers == null ? null : managers[stats];
+        }
+
+        internal static void RefreshStartingStats(Assembly mod, MinionStartingStats stats)
+        {
+            if (Manager(mod, stats) != null) RecalculateDss(mod, stats);
         }
 
         private static void RecalculateDss(Assembly mod, MinionStartingStats stats)

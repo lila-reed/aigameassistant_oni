@@ -23,8 +23,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Mod build failed.' }
 $output = Join-Path $PSScriptRoot 'bin\Release\net48'
 Write-Host "Built $output"
 $files = @('Lila.OniMcp.dll', 'mod.yaml', 'mod_info.yaml') | ForEach-Object { Join-Path $output $_ }
+$native = & (Join-Path $PSScriptRoot 'build_windows_exit.ps1') -OutputDir $output
 $archive = Join-Path $PSScriptRoot 'bin\Lila.OniMcp.zip'
-Compress-Archive -LiteralPath $files -DestinationPath $archive -Force
+$package = @($files)
+if ($native) { $package += $native }
+Compress-Archive -LiteralPath $package -DestinationPath $archive -Force
 Write-Host "Packaged $archive"
 if ($Install) {
     if (Get-Process -Name OxygenNotIncluded -ErrorAction SilentlyContinue | Where-Object { $_.HasExited -ne $true -and $_.Threads.Count -gt 0 }) {
@@ -33,5 +36,10 @@ if ($Install) {
     $target = Join-Path $ModsDir 'Local\Lila.OniMcp'
     New-Item -ItemType Directory -Path $target -Force | Out-Null
     Copy-Item -LiteralPath $files -Destination $target -Force
+    if ($native) {
+        $targetNative = Join-Path $target 'native'
+        New-Item -ItemType Directory -Force -Path $targetNative | Out-Null
+        Copy-Item -LiteralPath (Join-Path $native 'Lila.OniExit.dll') -Destination $targetNative -Force
+    }
     Write-Host "Installed $target"
 }

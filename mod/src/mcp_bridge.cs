@@ -207,6 +207,7 @@ namespace Lila.OniMcp
                     activity.Record("弹窗提醒", (string)args["text"]);
                     return shown;
                 case "oni_test_confirm":
+                case "oni_stock_monitor":
                 case "oni_blueprint":
                 case "oni_test_blueprint":
                 case "oni_screenshot":

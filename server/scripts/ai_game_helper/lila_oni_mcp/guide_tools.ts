@@ -65,7 +65,7 @@ export function guideTools(options: GuideToolsOptions): {
   const searchInput = z.strictObject({
     query: z.string().trim().min(2).max(searchConfig.provider === 'glm' ? 67 : 120)
       .regex(/^[\p{L}\p{N} +.,，。?？()（）-]+$/u)
-      .refine(value => !/https?|www\.|[a-z0-9]{24}|密码|密钥|存档号|token|api.key/i.test(value)),
+      .refine(value => !/https?|www\.|[a-z0-9]{24}|密码|密钥|存档(?:号|名|id)|玩家(?:名|id)|坐标|\d+\s*[,，]\s*-?\d+|\b\d{8,}\b|token|api.key/i.test(value)),
   });
 
   /** 只把公开关键词交给隔离线程，失败不重试、不更换账户。 */
@@ -74,14 +74,16 @@ export function guideTools(options: GuideToolsOptions): {
     onCall?.();
     const parsed = searchInput.safeParse(input);
     if (!parsed.success || !search) return {ok:false,result:'只允许简短公开的游戏关键词。'};
-    const {query} = parsed.data;
-    if (isFinished() || queries.size >= maxCalls || queries.has(query))
+    // 宿主会统一添加游戏名。模型带上中英文前缀时仍按同一组公开关键词计次。
+    const query=parsed.data.query.replace(/\s+/g,' ').replace(/^(?:(?:oxygen not included|缺氧) )+/i,'');
+    const key=query.toLowerCase();
+    if (isFinished() || queries.size >= maxCalls || queries.has(key))
       return {ok:false,result:'本轮搜索额度已用完或重复查询，请依据已有证据作答。'};
     if (!await check()) throw signal.reason;
     // 并行调用可能同时通过首次检查，扣减前再次核对本轮额度。
-    if (isFinished() || queries.size >= maxCalls || queries.has(query))
+    if (isFinished() || queries.size >= maxCalls || queries.has(key))
       return {ok:false,result:'本轮搜索额度已用完或重复查询，请依据已有证据作答。'};
-    queries.add(query);
+    queries.add(key);
     const method = 'oni_search';
     await progress('正在搜索攻略');
     emit({time:Date.now(),kind:'call',title:method,detail:query});
@@ -175,5 +177,5 @@ export function guideTools(options: GuideToolsOptions): {
 
 /** 开局与读档使用相同的本地检索约束，优先于搜索偏好。 */
 export function localSearchOnly(prompt:string) {
-  return /(?:不(?:要|许|能|必|用|得|可|需要)?|禁止|无需|避免|别)(?:再|使用|进行)?(?:联网|上网|外网|网络|搜索|查攻略)|仅限本地|仅查本地|只查本地|仅查知识|只查知识/.test(prompt);
+  return /(?:不(?:要|许|能|必|用|得|可|需要)?|禁止|无需|避免|别)(?:再|使用|进行)?(?:联网|上网|外网|网络|搜索|查攻略)|(?:仅|只)(?:限|用|查阅?|看|根据|依据|使用)(?:本地|离线|知识库?|图鉴|手册|文档)|离线回答/.test(prompt);
 }

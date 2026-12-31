@@ -31,7 +31,7 @@ export interface ChannelSettings {
   searchLimit?: number;
   /** 是否在资料稀少时优先执行公开搜索，默认关闭。 */
   preferSearch?: boolean;
-  /** 是否参与本档训练中的开发者交流，旧档默认为 true。 */
+  /** 是否参与本档训练中的开发者交流，默认关闭。 */
   developerParticipation: boolean;
   /** 双人训练默认允许发布任务。 */
   dispatchEnabled?:boolean;
@@ -69,7 +69,7 @@ export class OniChannelStore {
       );
       CREATE TABLE IF NOT EXISTS oni_platform (
         saveId TEXT PRIMARY KEY, mode TEXT NOT NULL, listener TEXT, touched INTEGER NOT NULL,
-        developerParticipation INTEGER NOT NULL DEFAULT 1, searchLimit INTEGER,
+        developerParticipation INTEGER NOT NULL DEFAULT 0, searchLimit INTEGER,
         preferSearch INTEGER NOT NULL DEFAULT 0, dispatchEnabled INTEGER NOT NULL DEFAULT 1
       );
       CREATE TABLE IF NOT EXISTS oni_channels (
@@ -84,7 +84,7 @@ export class OniChannelStore {
       this.db.exec('ALTER TABLE oni_speech ADD COLUMN autoClaimed INTEGER NOT NULL DEFAULT 0');
     const columns=this.db.prepare('PRAGMA table_info(oni_platform)').all() as {name:string}[];
     if(!columns.some(column=>column.name==='developerParticipation'))
-      this.db.exec('ALTER TABLE oni_platform ADD COLUMN developerParticipation INTEGER NOT NULL DEFAULT 1');
+      this.db.exec('ALTER TABLE oni_platform ADD COLUMN developerParticipation INTEGER NOT NULL DEFAULT 0');
     if(!columns.some(column=>column.name==='searchLimit'))
       this.db.exec('ALTER TABLE oni_platform ADD COLUMN searchLimit INTEGER');
     if(!columns.some(column=>column.name==='dispatchEnabled'))
@@ -204,7 +204,7 @@ export class OniChannelStore {
       if(mode!==row.mode) this.db.prepare('UPDATE oni_platform SET mode=?,touched=? WHERE saveId=?').run(mode,Date.now(),row.saveId);
       const searchLimit=Number.isInteger(row.searchLimit)&&row.searchLimit!>=0&&row.searchLimit!<=16
         ? row.searchLimit??undefined : undefined;
-      return {saveId:row.saveId,mode,searchLimit,developerParticipation:row.developerParticipation!==0,
+      return {saveId:row.saveId,mode,searchLimit,developerParticipation:row.developerParticipation===1,
         preferSearch:row.preferSearch===1,dispatchEnabled:row.dispatchEnabled!==0,
         listener:row.listener ? JSON.parse(row.listener) : undefined};
     }
@@ -215,7 +215,7 @@ export class OniChannelStore {
     const searchLimit=Number.isInteger(value.searchLimit)&&value.searchLimit!>=0&&value.searchLimit!<=16
       ? value.searchLimit??null : null;
     this.db.prepare('INSERT OR REPLACE INTO oni_platform(saveId,mode,listener,touched,developerParticipation,searchLimit,preferSearch,dispatchEnabled) VALUES(?,?,?,?,?,?,?,?)')
-      .run(value.saveId,safeMode(value.mode),value.listener ? JSON.stringify({...value.listener,owner:SHARED_SCOPE}) : null,Date.now(),value.developerParticipation===false?0:1,searchLimit,value.preferSearch===true?1:0,value.dispatchEnabled===false?0:1);
+      .run(value.saveId,safeMode(value.mode),value.listener ? JSON.stringify({...value.listener,owner:SHARED_SCOPE}) : null,Date.now(),value.developerParticipation===true?1:0,searchLimit,value.preferSearch===true?1:0,value.dispatchEnabled===false?0:1);
   }
 
   /** 将开局消息和模型绑定原子转移到确认为新建的档位，不合并旧档。 */
@@ -229,7 +229,7 @@ export class OniChannelStore {
       this.db.prepare('UPDATE oni_channels SET saveId=? WHERE saveId=?').run(target,source);
       this.db.prepare("UPDATE oni_lessons SET saveId=?,body=json_set(body,'$.saveId',?) WHERE saveId=?").run(target,target,source);
       const safe=safeMode(mode);
-      this.put({saveId:target,listener,mode:safe,searchLimit,preferSearch,dispatchEnabled,developerParticipation:safe!=='training'});
+      this.put({saveId:target,listener,mode:safe,searchLimit,preferSearch,dispatchEnabled,developerParticipation:false});
       this.db.exec('RELEASE oni_new_game');
     } catch(error){
       this.db.exec('ROLLBACK TO oni_new_game; RELEASE oni_new_game');

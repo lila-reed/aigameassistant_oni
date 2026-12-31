@@ -79,7 +79,10 @@ namespace Lila.OniMcp
             if (args["permitted"]?.Type != JTokenType.Boolean) throw new ArgumentException("Expected permitted boolean");
             bool permitted = (bool)args["permitted"];
             string prefab = Validate(args, out bool medicine, out bool discovered);
-            if (!discovered) throw new InvalidOperationException("Undiscovered consumable");
+            // 药品可在出现第一份库存前列入饮食面板，许可沿用原生菜单口径。食物仍需实际发现。
+            bool menuMedicine = medicine && ConsumerManager.instance != null &&
+                ConsumerManager.instance.isDiscovered(new Tag(prefab));
+            if (!discovered && !menuMedicine) throw new InvalidOperationException("Undiscovered consumable");
             var identity = Crew(world).FirstOrDefault(i => i.GetComponent<KPrefabID>()?.InstanceID == id);
             var consumer = identity == null ? null : identity.GetComponent<ConsumableConsumer>();
             if (consumer == null || consumer.IsDietRestricted(prefab))

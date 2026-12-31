@@ -1,5 +1,17 @@
 [
   {
+    "id": "tip_reed_fiber",
+    "title": "汪洋星上怎样找到芦苇纤维",
+    "keywords": [
+      "芦苇纤维", "顶针芦苇", "顶针芦苇种子", "汪洋星芦苇纤维", "藻林芦苇",
+      "芦苇种子", "Reed Fiber", "Thimble Reed", "BasicFabric", "BasicFabricPlant", "BasicFabricMaterialPlantSeed"
+    ],
+    "summary": "汪洋星先沿藻林的水池找野生顶针芦苇。赶首套气压服时，比较野收、移栽和剪毛。",
+    "text": "在汪洋星或小汪洋星先找藻林水池，别只盯着岸边，水下也可能长顶针芦苇。其他地图可找湿地。已探索区没看见不代表整颗星没有。首套气压服要两份芦苇纤维，一株每次只收一份。先找两株快熟的野生芦苇，各收一份最省事。先确认能采到、能上岸换气，保留池底和根下支撑。\n只有一株时，快熟就先收，没可靠污染水就留野生，正常生长每 8 周期一份。有充足供水且急用，可挖起取种，在 22–37°C 的朝上土培砖上留三格净空，人工送污染水即可。满速每周期 160 kg，连续生长 2 周期一份，不用等水培管线。若还有成年毛鳞壁虎或绒犸兔，检查能否剪毛。\n现场一批查 plants 的 BasicFabricPlant、库存 BasicFabric 和种子 BasicFabricMaterialPlantSeed。种子可用量可再用 plant_seeds 核对。别用库存为零推断没有野生植株，也别把成熟时间当成入库时间。",
+    "sources": ["book_starts", "book_crops"],
+    "editions": ["COMMON", "DLC2_ID", "DLC5_ID"]
+  },
+  {
     "id": "tip_farm_output_accounting",
     "title": "把理论产量拆成生长、采收和到货",
     "keywords": [

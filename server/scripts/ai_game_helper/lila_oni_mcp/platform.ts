@@ -26,7 +26,7 @@ const INTERVAL=2500, CHECK_MS=15000, BATCH=12;
 export const TRAINING_ERROR='训练需要游戏助手在线，请连接游戏助手。';
 export const TRAINING_DEVELOPER_ERROR='本档已选择开发者参与，需要游戏助手和开发者同时在线，请连接助手并启动开发者信道监听。';
 
-/** 只有当前档位新收到的对话才可唤醒，只读处理，派发另走明确授权。 */
+/** 只有当前档位新收到的对话才可唤醒，私聊按本轮委托处理，群聊只读。 */
 export function incoming(row:ChannelMessage) {
   if(row.kind && row.kind!=='chat' || row.taskId || row.source==='host' ||
     /^\s*\/(改目标|中止任务|停止任务|停止值守)/.test(row.text)) return false;
@@ -106,7 +106,7 @@ export class ChannelPlatform {
     }
     const current=this.current;
     return current && {newGame:false,librarian:current.listener?.librarian,saveId:current.saveId,session:this.online?this.session:undefined,online:this.online,
-      mode:current.mode,dispatchEnabled:current.dispatchEnabled!==false,developerParticipation:current.developerParticipation!==false,
+      mode:current.mode,dispatchEnabled:current.dispatchEnabled!==false,developerParticipation:current.developerParticipation===true,
       searchLimit:current.searchLimit,preferSearch:current.preferSearch===true,ai:this.online&&this.ai,developer:this.online&&this.developer,
       connected:!!current.listener,model:current.listener?.model,screener:current.listener?.screener,issue:this.issue};
   }
@@ -120,14 +120,14 @@ export class ChannelPlatform {
   /** 写入已确认的原始回执，避免下一次轮询前切档丢失消息。 */
   capture(box:Inbox) {
     if(this.lobby||!box.saveId||box.saveId!==this.current?.saveId||box.session!==this.session||!Array.isArray(box.messages))return;
-    const enabled=this.current?.mode!=='training'||this.current.developerParticipation!==false;
+    const enabled=this.current?.mode!=='training'||this.current.developerParticipation===true;
     const messages=enabled?box.messages:box.messages.filter(row=>row.channel==='player-ai'||row.channel==='dispatch');
     const fresh=this.store.ingest(box.saveId,messages);
     if(fresh.some(row=>row.sender==='player' && row.channel==='player-ai' && !row.taskId &&
         (!row.kind||row.kind==='chat') && /^\/(?:中止任务|停止任务)$/.test(row.text.trim())))
       this.abortLesson(box.saveId);
     if(this.current.listener) this.pending.push(...fresh.filter(row=>incoming(row)&&!this.used.has(row.id)&&
-      (this.current?.mode!=='training'||this.current.developerParticipation!==false||row.channel==='player-ai')));
+      (this.current?.mode!=='training'||this.current.developerParticipation===true||row.channel==='player-ai')));
   }
 
   /** 在执行中已被模型接收的补充消息不再单独唤醒。 */
@@ -162,7 +162,7 @@ export class ChannelPlatform {
       this.checked=Date.now();
     }
     this.developer=!!this.current &&
-      (this.current.mode!=='training'||this.current.developerParticipation!==false) && !!this.session &&
+      (this.current.mode!=='training'||this.current.developerParticipation===true) && !!this.session &&
       this.listening(this.current.saveId,this.session);
   }
 
@@ -170,7 +170,7 @@ export class ChannelPlatform {
   private async beat(extra:Record<string,unknown>={}) {
     const {mode,saveId}=this.current!;
     const data=HEARTBEAT.parse(await this.game.platform({session:this.session,saveId,mode,
-      developerParticipation:this.current!.developerParticipation!==false,
+      developerParticipation:this.current!.developerParticipation===true,
       ai:this.ai,developer:this.developer,busy:this.busy(),migrated:true,...extra}));
     if(data.session!==this.session||data.saveId!==saveId||data.mode!==mode) throw Error('平台与游戏会话不匹配');
     return data;
@@ -280,7 +280,7 @@ export class ChannelPlatform {
       const same=this.session===box.session && this.current?.saveId===box.saveId;
       this.session=box.session;
       const previous=this.store.settings(box.saveId);
-      this.current=previous??{saveId:box.saveId,mode:'standby',developerParticipation:true};
+      this.current=previous??{saveId:box.saveId,mode:'standby',developerParticipation:false};
       this.store.put(this.current);
       this.checked=0;
       if(!same) {this.pending=[];this.used.clear();}
@@ -291,7 +291,7 @@ export class ChannelPlatform {
       await this.presence();
       const known=new Set(box.messages.map(row=>row.id));
       const missing=this.store.recent(box.saveId).filter(row=>!known.has(row.id)&&
-        (this.current?.mode!=='training'||this.current.developerParticipation!==false||row.channel==='player-ai'||row.channel==='dispatch'));
+        (this.current?.mode!=='training'||this.current.developerParticipation===true||row.channel==='player-ai'||row.channel==='dispatch'));
       for(let i=0;i<missing.length;i+=BATCH) await this.beat({messages:missing.slice(i,i+BATCH)});
     } else await this.presence();
     let result=await this.beat();
@@ -314,7 +314,7 @@ export class ChannelPlatform {
       this.revision=box.chatRevision;
     }
     this.issue=this.current?.mode==='training' && (!this.ai||
-      (this.current.developerParticipation!==false&&!this.developer)) ?
+      (this.current.developerParticipation===true&&!this.developer)) ?
         (this.current.developerParticipation===false?TRAINING_ERROR:TRAINING_DEVELOPER_ERROR) : '';
     const listener=this.current?.listener;
     if(!this.stopped && !this.issue && this.ai && listener && this.current?.mode==='training')
@@ -371,7 +371,7 @@ export class ChannelPlatform {
           this.checked=0;
           await this.presence();
           if(!this.online||!this.ai) throw Error(TRAINING_ERROR);
-          if(config.developerParticipation!==false&&!this.developer) throw Error(TRAINING_DEVELOPER_ERROR);
+          if(config.developerParticipation===true&&!this.developer) throw Error(TRAINING_DEVELOPER_ERROR);
         }
         config.mode=change.mode;
         if(config.mode==='training'&&config.developerParticipation===false)
@@ -413,7 +413,7 @@ export class ChannelPlatform {
           const reply=await this.beat();
           if(reply.request) await this.beat({ack:reply.request.id});
           this.issue=config.mode==='training'&&(!this.ai||
-            (config.developerParticipation!==false&&!this.developer))?
+            (config.developerParticipation===true&&!this.developer))?
               (config.developerParticipation===false?TRAINING_ERROR:TRAINING_DEVELOPER_ERROR):'';
         } catch {this.online=false;this.issue='设置已保存，等待重新同步。';}
       }

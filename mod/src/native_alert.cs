@@ -16,7 +16,7 @@ namespace Lila.OniMcp
         internal static bool Visible => dialog != null && dialog.gameObject.activeInHierarchy;
 
         /// <summary>在游戏主线程显示单按钮提示；重复调用不会堆叠弹窗。</summary>
-        internal static JObject Show(JObject args)
+        internal static JObject Show(JObject args, string title = "AI 助理")
         {
             if (args == null) throw new ArgumentNullException(nameof(args));
             McpInput.Only(args, "text");
@@ -40,7 +40,7 @@ namespace Lila.OniMcp
             {
                 dialog.Activate();
                 dialog.PopupConfirmDialog(text, () => { confirmed = true; }, null,
-                    title_text: "AI 助理", confirm_text: "确定");
+                    title_text: title, confirm_text: "确定");
                 if (!Visible) throw new InvalidOperationException("Assistant alert did not open");
                 return JObject.FromObject(new { visible = true, shown = true });
             }

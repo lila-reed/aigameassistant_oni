@@ -121,6 +121,11 @@ export class OniTransport {
   }
 
   /** 管理平台的专用宿主入口，不加入通用工具白名单。 */
+  stockMonitor(args:Record<string,unknown>,signal?:AbortSignal){
+    return this.request('oni_stock_monitor',args,signal);
+  }
+
+  /** 开局界面专用入口。 */
   setup(name:'oni_new_game'|'oni_starting_crew',args:Record<string,unknown>,signal?:AbortSignal) {
     return this.request(name,args,signal);
   }

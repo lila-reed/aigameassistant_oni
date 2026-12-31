@@ -1,5 +1,14 @@
 [
   {
+    "id": "tip_opening_settings",
+    "title": "开局班次、工作组和卫生设置",
+    "keywords": ["开局设置", "开局规划", "四班", "六班", "八班", "班次", "闹铃", "工作组", "新人默认", "消毒", "药物", "维生素咀嚼胶囊", "基础辐射药丸", "免疫增补剂", "openingSettings"],
+    "summary": "按设施与通勤选等间距班次，全组设置优先级，核对现员和新人用药权限。",
+    "text": "普通人排满 4、6 或 8 班，分别每隔 6、4 或 3 格开班，按母星日程表1起编号，关闭时段闹铃，不设专门洗浴，初期可睡两格。六班示例从 0 编号，就寝起点 22、2、6、10、14、18，每班 20 工、2 休、2 睡，前三班各一人，后三班空置。所有现员及新人默认检查全部工作组，生命维持、医疗、火箭 5，攻击、切换、整理 4，储存 3，其余专业 2，主职 3，装饰和供应 1。关闭自动消毒，现员及新人禁用 BasicBooster、BasicRadPill、IntermediateBooster。核对实际体力、拥堵、污染与辐射风险，变化时按授权调整。oni_plan 传 openingSettings 的授权 sections 子集与 shifts，只读规划。oni_execute 执行后检查内置回读。用 schedules、crew、duplicant_defaults、consumable_rules、disinfection 查状态。旧桥接不支持时提示升级。仿生班表单独核对维护窗口。",
+    "sources": ["book_opening_crew", "book_first_five", "book_first_cycle"],
+    "editions": ["COMMON"]
+  },
+  {
     "id": "tip_colony_inspection",
     "title": "基地巡检和工程收尾",
     "keywords": ["基地巡检", "基地验收", "工程收尾", "施工验收", "模块巡检", "换班巡检"],
@@ -376,6 +385,52 @@
     ]
   },
   {
+    "id": "tip_starting_interests",
+    "title": "开局选人怎样取舍单兴趣、双兴趣和三兴趣",
+    "keywords": [
+      "开局选人",
+      "初始选人",
+      "开局三人",
+      "单兴趣",
+      "双兴趣",
+      "三兴趣",
+      "3兴趣",
+      "DSS选人",
+      "兴趣数量"
+    ],
+    "summary": "普通开局优先单兴趣挖掘、建造、研究各一名。先筛兴趣数和禁工，再用 DSS 调整。",
+    "text": "普通复制人默认单挖掘、单建造、单研究。单兴趣 +7，双项各 +3，三项各 +1，实值看面板。持续挖建可考虑兼岗，临时供料不需专占兴趣。仅咨询不改人，指定保留须遵守。受托时 DSS 开启只原位编辑，先读候选，0.50.0 起 dss_edit 的 interests 为目标完整列表，canResizeInterests 为 true 可设 1–3 项。旧桥接只等量换，无法改项数就说明限制，不重抽。DSS 关闭时用 setup_until 按槽筛选 {\"interestCount\":1,\"interests\":[\"Research\"]}，必要时排除主岗禁工和少量严重特质。普通特质可接受就保留。逐次回读并报告未达目标。",
+    "sources": [
+      "book_opening_crew"
+    ],
+    "editions": [
+      "COMMON"
+    ]
+  },
+  {
+    "id": "tip_starting_traits",
+    "title": "开局如何按主岗优化复制人特质",
+    "keywords": [
+      "DSS特质",
+      "开局特质",
+      "特质优化",
+      "正面特质",
+      "负面特质",
+      "心灵手巧",
+      "鼹鼠之手",
+      "快速学习者",
+      "特质替换"
+    ],
+    "summary": "建造、挖掘和研究优先匹配各自主属性。按实际瓶颈衡量通用特质，选对副业影响小的负面特质。",
+    "text": "建造、挖掘、研究的对应特质分别为 ConstructionUp、MoleHands、FastLearner，各加 3。DSS 开启时优先匹配主岗正面收益，不能只排除缺点。长途可选健步如飞 Twinkletoes，氧紧可选潜水员之肺 DiversLung。机灵鬼加机械，美食家加烹饪，不能当作建造或研究加成。先处理互斥负面，再从 dss_read 的 traitOptions[旧ID] 选新ID，单独 dss_edit 传 candidateId、fingerprint 和 trait:{from,to}。每步回读预算和指纹，不可编辑时保留原人，不重抽。DSS 关闭时普通特质可接受就保留，setup_until 默认不加 requiredTraits，不为稀有或对岗的加成反复重抽。优先避开主岗禁工和严重负面，留替补能力。分列基础属性、特质收益和代价。",
+    "sources": [
+      "book_opening_crew"
+    ],
+    "editions": [
+      "COMMON"
+    ]
+  },
+  {
     "id": "tip_recruit_decision",
     "title": "增员前先算边际消耗与实际缺工",
     "keywords": [
@@ -384,7 +439,7 @@
       "招人",
       "复制人数量",
       "招募需求",
-      "DSS选人"
+      "DSS招募"
     ],
     "summary": "空缺工时能被新人填补，且新增消耗有余量时才接人。",
     "text": "先看最近几班是否一直有可达、有料、有设备的工单在排队。普通复制人按本档饥饿、呼吸、特质和返程时间追加预算，按最慢收获、休眠和停电时段复算可吃热量与氧气。高压力、士气严苛时核对休息、宿舍与新技能士气。仿生人另算电池、润滑、充电和废物处理。条件不足时可跳过本轮。早期先补挖建和研究，中期补农业、牧场或机电操作，跨星阶段按留守与远征分别安排持证替补。兴趣不能解除禁工。",

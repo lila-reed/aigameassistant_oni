@@ -48,7 +48,7 @@ namespace Lila.OniMcp
             ["sandbox_build"]="沙盒瞬建", ["sandbox_remove"]="沙盒移除建筑", ["sandbox_connect"]="沙盒调整线路",
             ["sandbox_spawn_entity"]="沙盒生成实体", ["sandbox_adjust_stress"]="沙盒调整压力", ["sandbox_remove_critter"]="沙盒管理动物",
             ["plant"]="安排播种", ["uproot"]="安排拔除作物", ["compost_food"]="标记带菌食物堆肥", ["connect"]="调整已建线路",
-            ["rename"]="复制人改名", ["schedule"]="调整作息", ["work_priority"]="分配工作",
+            ["rename"]="复制人改名", ["schedule"]="调整作息", ["schedule_plan"]="规划全套班次", ["work_priority"]="分配工作",
             ["dig_area"]="区域挖掘", ["build_line"]="连续建造", ["pause"]="暂停游戏", ["resume"]="继续游戏", ["save"]="保存游戏", ["speed"]="调整速度",
             ["camera"]="移动镜头", ["select"]="选择对象", ["deselect"]="取消选择", ["overlay"]="切换视图",
             ["dig"]="标记挖掘", ["cancel_dig"]="取消挖掘", ["deconstruct"]="标记拆除",

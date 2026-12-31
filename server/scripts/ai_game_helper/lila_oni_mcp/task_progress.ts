@@ -35,6 +35,7 @@ const ACTIONS = new Map(
     research_target: '设置研究目标',
     rename: '修改名称',
     schedule: '调整作息',
+    schedule_plan: '安排完整轮班表',
     work_priority: '调整工作优先级',
   }),
 );

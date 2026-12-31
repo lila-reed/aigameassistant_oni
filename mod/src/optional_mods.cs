@@ -41,6 +41,12 @@ namespace Lila.OniMcp
             ["dss"] = Probe("dss", out _), ["cgm"] = Probe("cgm", out _), ["delivery"] = Probe("delivery", out _)
         };
 
+        internal static void RefreshStartingStats(MinionStartingStats stats)
+        {
+            Probe("dss", out var mod);
+            if (mod != null) CompatDss.RefreshStartingStats(mod, stats);
+        }
+
         internal static Assembly Require(string key)
         {
             var info = Probe(key, out var dll);

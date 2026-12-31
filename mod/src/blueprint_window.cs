@@ -15,7 +15,7 @@ namespace Lila.OniMcp
     /// <summary>编辑与施工分离，仅玩家确认后在当前世界施工。</summary>
     public sealed partial class ChatWindow
     {
-        private const int EDIT_WIDTH=346, EDIT_HEIGHT=674;
+        private const int EDIT_WIDTH=346, EDIT_HEIGHT=710;
         private const string MARK_NOTE="markNote";
         private static readonly string[] LayerNames={"建筑","背景墙","管道","电线","内容物"};
         private static readonly string[] NoteNames={"名称","功能与效能","建造","启动","备注"};
@@ -197,7 +197,9 @@ namespace Lila.OniMcp
             Control("locate","定位建造",14,550,102,()=>Mode("locate"));
             Control("instant","普通施工",122,550,103,ToggleBuildMode);
             Control("build","确认建造",230,550,102,ConfirmBuild);
-            hint=TextAt(sidebar,"",14,15,588,316,80,MUTED);
+            Control("shortage","缺料规划 关",14,588,142,ToggleShortagePlanning);
+            TextAt(sidebar,"允许缺料时下单，材料仍需运到现场。",14,163,588,169,32,MUTED,TextAnchor.MiddleLeft);
+            hint=TextAt(sidebar,"",14,15,626,316,72,MUTED);
             RefreshSheet();
             Mode("add");
         }
@@ -290,6 +292,8 @@ namespace Lila.OniMcp
             blueprintButtons["instant"].interactable=SandboxCommands.Enabled;
             blueprintButtons["instant"].GetComponentInChildren<Label>().text=instantBuild?"沙盒瞬建":"普通施工";
             blueprintButtons["instant"].image.color=instantBuild?ACCENT:DARK;
+            blueprintButtons["shortage"].GetComponentInChildren<Label>().text=ShortagePlanning.Enabled?"缺料规划 开":"缺料规划 关";
+            blueprintButtons["shortage"].image.color=ShortagePlanning.Enabled?ACCENT:DARK;
             stats.text=sheet.Items.Count+" 条记录   ·   "+canvasMap.Cells.Count+" 格   ·   "+sheet.Marks.Count+" 个标记";
             foreach(var pair in canvasMap.Pins)
                 pair.Key.GetComponent<Image>().color=marked && editor.Field==MARK_NOTE &&

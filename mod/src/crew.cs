@@ -76,6 +76,7 @@ namespace Lila.OniMcp
                     return new JObject { ["id"] = args["id"], ["name"] = identity.GetProperName() };
                 case "work_priority": return SetWorkPriority(args);
                 case "schedule": return SetSchedule(args);
+                case "schedule_plan": return CrewSchedulePlan.Apply(args);
                 default: throw new ArgumentException("Unknown crew action: " + action);
             }
         }

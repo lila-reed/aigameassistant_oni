@@ -13,6 +13,7 @@ export const plugin: GamePlugin = {
   resources: [
     '/scripts/browser/oni_helper/', '/scripts/common/oni_helper/', '/image/oni/',
     '/html/oni_reference.html', '/config/oni_reference.json', '/css/oni_reference.css',
+    '/html/oni_dashboard.html', '/css/oni_dashboard.css',
     '/config/oni_atlas.json', '/css/oni_helper.css', '/css/oni_blueprint.css', '/css/oni_footprint.css',
   ],
   root: ONI_API.root,

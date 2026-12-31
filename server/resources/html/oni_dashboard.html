@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>殖民地看板 · 缺氧</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='15' fill='%23106c58'/%3E%3Cellipse cx='18' cy='18' rx='18' ry='5' transform='rotate(-32 18 18)' stroke='%23d89943' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/oni_dashboard.css">
+  <script type="module" src="/scripts/browser/oni_helper/oni_dashboard.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap toolbar">
+    <a class="back" href="/html/oni_helper.html" aria-label="返回缺氧助手" title="返回缺氧助手">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#136e5c"/><path d="M7 12q7 1 12-6M15 30q1-6 13-10" stroke="#69b6a4" stroke-width="4" fill="none"/><ellipse cx="18" cy="18" rx="19" ry="5" transform="rotate(-32 18 18)" stroke="#e4a43d" stroke-width="2.4" fill="none"/><circle cx="28" cy="5" r="2.4" fill="#e4a43d"/></svg>
+      缺氧助手
+    </a>
+    <span class="slash">/</span><h1>殖民地看板</h1>
+    <div class="save"><strong id="colony">待连接</strong><span id="cycle">—</span><span class="pill" id="simulation">—</span></div>
+    <div class="sync">
+      <span id="connection" role="status">正在连接</span>
+      <select id="interval" aria-label="自动刷新间隔" title="自动刷新间隔">
+        <option value="2">每 2 秒</option><option value="4" selected>每 4 秒</option><option value="8">每 8 秒</option><option value="0">手动刷新</option>
+      </select>
+      <button id="refresh" class="iconButton" title="立即刷新" aria-label="立即刷新"><span data-icon="refresh"></span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="warning" role="alert" hidden></div>
+  <p id="display-warning" class="form-error" role="status" hidden>浏览器无法保存显示偏好，本次调整仅在当前页面有效。</p>
+  <section class="overview card" aria-label="殖民地统计">
+    <div class="metric wide">
+      <span data-icon="research"></span>
+      <div><h2>当前研究</h2><strong id="research">—</strong><div class="progressRow"><progress id="progress" value="0" max="100"></progress><span id="percent">—</span></div></div>
+    </div>
+    <div class="metric wide">
+      <span data-icon="food"></span>
+      <div><h2>本地食物储备</h2><strong id="food">—</strong><small id="supply" title="按本地普通复制人人数及难度下的基础热量消耗估算，未计个体特质、腐坏、生产及跨星球运输。">预计可用 — 周期</small></div>
+    </div>
+    <div class="metric"><span data-icon="battery"></span><div><h2>本地可用电池</h2><strong id="battery">—</strong><small id="bionics">仿生复制人备用电量</small></div></div>
+    <div class="metric"><span data-icon="comet"></span><div><h2>灾星倒计时</h2><strong id="impact">—</strong><small id="impact-info">距撞击</small></div></div>
+    <button class="metric compact" id="filter-idle" aria-pressed="false" aria-controls="roster" disabled>
+      <span data-icon="idle"></span><span><span class="metric-title">空闲</span><strong id="idle">—</strong><small>查看名单</small></span>
+    </button>
+    <button class="metric compact" id="filter-trapped" aria-pressed="false" aria-controls="roster" disabled>
+      <span data-icon="warning"></span><span><span class="metric-title">受困</span><strong id="trapped">—</strong><small>查看名单</small></span>
+    </button>
+  </section>
+  <div class="layout">
+    <section class="card stock" aria-labelledby="stock-title">
+      <div class="head">
+        <h2 id="stock-title"><span data-icon="stock"></span>物品库存 <span class="badge" id="stock-count">—</span></h2>
+          <div class="stock-actions">
+            <button id="open-monitor" class="monitor-button" disabled><span data-icon="bell"></span>库存监控<span id="rule-count" hidden></span></button>
+            <div class="segmented" aria-label="库存口径" role="group">
+              <button id="available" aria-pressed="true" title="已扣除预留物资">可用</button><button id="total" aria-pressed="false" title="含已预留的物资">总量</button>
+            </div>
+        </div>
+      </div>
+        <div class="world-navigation">
+          <button id="world-prev" class="iconButton" aria-label="向前滚动地点" hidden><span data-icon="left"></span></button>
+          <div id="world-tabs" role="tablist" aria-label="按星球或火箭切换库存"></div>
+          <button id="world-next" class="iconButton" aria-label="向后滚动地点" hidden><span data-icon="right"></span></button>
+        </div>
+      <div class="filters">
+        <label class="search"><span data-icon="search"></span><input id="search" type="search" autocomplete="off" aria-label="搜索物品" placeholder="搜索物品或分类"></label>
+        <select id="category" aria-label="筛选分类"><option value="">全部分类</option></select>
+        <select id="color-filter" aria-label="筛选标色"><option value="">全部颜色</option></select>
+        <label class="zero"><input type="checkbox" id="zeros" checked>显示零库存</label>
+        <button class="order-button" id="stock-sort" aria-label="库存排序" aria-haspopup="dialog" disabled><span data-icon="sort"></span>排序</button>
+      </div>
+      <div id="stock-note" hidden></div>
+        <div class="scroll stock-scroll" id="stock-panel" role="tabpanel" tabindex="0" aria-label="物品列表">
+        <div id="inventory"></div><p class="empty" id="stock-empty">等待库存数据</p>
+      </div>
+        <div class="stock-foot"><span id="scope-info">按游戏库存分类</span><button class="link" id="clear">重置筛选</button></div>
+        <div class="stock-status">
+          <span id="world-supply"></span>
+          <label title="全局 MOD 设置。缺料也能下达普通施工单，仍需解锁科技并送齐建材。"><input type="checkbox" id="planning" disabled>允许缺料规划</label>
+        </div>
+        <p id="planning-error" class="form-error" role="alert" hidden></p>
+    </section>
+    <aside>
+      <section class="card people" aria-labelledby="people-title">
+        <div class="head">
+          <h2 id="people-title"><span data-icon="people"></span><span id="people-label">复制人分布</span> <span class="badge" id="crew-count">—</span></h2>
+          <span id="locations"></span><button class="link" id="clear-people" hidden>显示全部</button>
+          <button class="order-button" id="crew-sort" aria-label="复制人排序" aria-haspopup="dialog" disabled><span data-icon="sort"></span>排序</button>
+        </div>
+        <div class="scroll people-scroll" tabindex="0" aria-label="各地点的复制人及当前行动">
+          <div id="roster"></div><p id="crew-empty" class="empty">等待复制人数据</p>
+        </div>
+      </section>
+      <section class="card history" aria-labelledby="report-title">
+        <div class="head">
+          <h2 id="report-title"><span data-icon="report"></span>周期报告</h2>
+          <div class="pager">
+            <button id="older" class="iconButton" disabled aria-label="前一周期"><span data-icon="left"></span></button>
+            <select id="day" disabled aria-label="选择历史周期"><option>上一周期</option></select>
+            <button id="newer" class="iconButton" disabled aria-label="后一周期"><span data-icon="right"></span></button>
+          </div>
+        </div>
+        <p id="report-warning" role="alert" hidden></p>
+        <div id="report-empty" class="empty">等待已完成的周期</div>
+        <div id="report" hidden>
+          <table aria-label="产出与消耗"><thead><tr><th>项目</th><th>生产</th><th>消耗</th><th>浪费</th></tr></thead>
+            <tbody><tr><th>食物</th><td id="produced-food"></td><td id="used-food"></td><td>—</td></tr>
+            <tr><th>电力</th><td id="produced-power"></td><td id="used-power"></td><td id="wasted-power"></td></tr></tbody>
+          </table>
+          <div class="time-head"><h3>全员时间占比</h3><button id="show-time" class="link">查看个人明细 <span aria-hidden="true">↗</span></button></div>
+          <div id="distribution"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+<div id="mark-picker" popover="auto" role="dialog" aria-labelledby="mark-title">
+  <div class="mark-head"><h3 id="mark-title"></h3><button class="link" id="clear-mark">清除标色</button></div>
+  <div id="mark-options" role="group" aria-label="选择背景颜色"></div>
+  <button class="link" id="rename-marks">自定义颜色名称</button>
+  <form id="mark-labels" hidden>
+    <div id="label-fields"></div>
+    <div class="mark-buttons"><button type="button" class="link" id="cancel-labels">取消</button><button class="primary">保存名称</button></div>
+  </form>
+</div>
+<dialog id="order-dialog" aria-labelledby="order-title">
+  <div class="head">
+    <h2 id="order-title"><span data-icon="sort"></span><span id="order-caption">库存排序</span></h2>
+    <button class="iconButton" id="close-order" aria-label="取消排序"><span data-icon="close"></span></button>
+  </div>
+  <div class="order-content scroll">
+    <div id="stock-orders">
+      <label>分组方式<select id="group-by"><option value="category">游戏分类</option><option value="color">按颜色分组</option></select></label>
+      <label>分类排序<select id="category-order">
+        <option value="name">名称升序</option><option value="reverse">名称降序</option>
+        <option value="most">材料种类多的在前</option><option value="fewest">材料种类少的在前</option>
+        <option value="marked">标色材料多的在前</option><option value="manual">手动排序</option>
+      </select></label>
+      <label>材料排序<select id="item-order">
+        <option value="name">名称升序</option><option value="reverse">名称降序</option>
+        <option value="most">库存从多到少</option><option value="fewest">库存从少到多</option>
+        <option value="marked">标色优先</option><option value="manual">手动排序</option>
+      </select></label>
+      <p>库存排序跟随「可用 / 总量」切换，计量单位不同的材料分开比较。</p>
+    </div>
+    <div id="crew-orders" hidden>
+      <label>分组方式<select id="crew-group"><option value="world">按星球和火箭</option><option value="all">合并所有地点</option></select></label>
+      <label>名单排序<select id="crew-order">
+        <option value="game">游戏顺序</option><option value="name">姓名升序</option><option value="reverse">姓名降序</option>
+        <option value="action">当前工作</option><option value="status">异常和空闲优先</option>
+        <option value="stressHigh">压力从高到低</option><option value="stressLow">压力从低到高</option>
+        <option value="batteryLow">电量从低到高</option><option value="batteryHigh">电量从高到低</option>
+        <option value="manual">手动排序</option>
+      </select></label>
+      <p>按压力或仿生电量排序时，没有对应读数的复制人排在最后。</p>
+    </div>
+    <div id="manual-order" hidden>
+      <label>手动调整<select id="order-scope"></select></label>
+      <p>拖动行或使用右侧按钮调整顺序。这里显示完整名单，不受当前筛选影响。</p>
+      <ol class="scroll" id="order-rows" aria-label="手动调整顺序"></ol>
+    </div>
+  </div>
+  <div class="order-actions"><button class="link" id="reset-order">恢复默认</button><button class="primary" id="apply-order">应用排序</button></div>
+</dialog>
+<dialog id="monitor-dialog" aria-labelledby="monitor-title">
+  <div class="head">
+    <h2 id="monitor-title"><span data-icon="bell"></span>库存监控</h2>
+    <button class="iconButton" id="close-monitor" aria-label="关闭库存监控"><span data-icon="close"></span></button>
+  </div>
+  <div class="scroll monitor-content">
+    <p class="monitor-intro">游戏每 2 秒检查一次。满足条件时暂停并弹窗，恢复正常后可再次触发。关闭看板仍生效。</p>
+    <form id="rule-form">
+      <fieldset id="rule-fields">
+        <label>监控地点<select id="rule-world" required></select></label>
+        <label>监控项目<select id="rule-metric">
+          <option value="amount">材料可用量</option><option value="total">材料总量</option>
+          <option value="foodKcal">食物储备</option><option value="batteryJ">仿生备用电量</option>
+        </select></label>
+        <label id="item-field">物品<input type="search" id="rule-item" list="rule-catalog" placeholder="输入物品名称或 ID" autocomplete="off" required></label>
+        <datalist id="rule-catalog"></datalist>
+        <div class="condition">
+          <select id="comparison" aria-label="触发条件"><option value="lt">低于</option><option value="gt">超过</option></select>
+          <input id="threshold" type="number" min="0" step="any" required placeholder="输入阈值" aria-label="触发阈值">
+          <select id="threshold-unit" aria-label="阈值单位"></select>
+        </div>
+        <div class="rule-submit">
+          <span id="rule-value"></span>
+          <button id="cancel-edit" class="link" type="button" hidden>取消编辑</button>
+          <button id="save-rule" class="primary" type="submit">添加监控</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="rule-error" class="form-error" role="alert" hidden></p>
+    <div id="recent-alert" hidden></div>
+    <h3 class="rules-heading">本存档的监控 <span id="rules-total"></span></h3>
+    <div id="rules"></div>
+  </div>
+  <p>规则随游戏保存。未知和历史读数不会触发暂停。无人星球的材料可用量为 0，监控总量可单独设置。</p>
+</dialog>
+<dialog id="time-dialog" aria-labelledby="time-title">
+  <div class="head"><h2 id="time-title">复制人时间分配</h2><button class="iconButton" id="close-time" aria-label="关闭"><span data-icon="close"></span></button></div>
+  <div class="scroll" id="time-detail"></div>
+  <p>按该周期的四类记录时长合计计算。休息包含个人时间。</p>
+</dialog>
+</body></html>

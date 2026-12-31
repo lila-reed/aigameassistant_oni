@@ -56,7 +56,7 @@ namespace Lila.OniMcp
         private string modeRequestId, requestedMode;
         private readonly Stopwatch platformContact = new Stopwatch();
         private bool platformAi, platformDeveloper, trainingOfflineNotified, platformBusy;
-        private bool developerParticipation = true;
+        private bool developerParticipation = false;
         private int revision;
         private bool pausedByRisk;
         internal int PlayerEpoch { get; private set; }
@@ -119,7 +119,7 @@ namespace Lila.OniMcp
             modeRequested.Reset();
             platformContact.Reset();
             platformAi = platformDeveloper = trainingOfflineNotified = false;
-            developerParticipation = true;
+            developerParticipation = false;
             platformBusy = false;
             boundId = host = null;
             heartbeat.Reset();
@@ -353,7 +353,7 @@ namespace Lila.OniMcp
             }
             platformAi = (bool)args["ai"];
             platformDeveloper = (bool)args["developer"];
-            developerParticipation = (bool?)args["developerParticipation"] ?? true;
+            developerParticipation = (bool?)args["developerParticipation"] ?? false;
             platformBusy = (bool?)args["busy"] == true;
             platformContact.Restart();
             Error = mode == "training" && (!(bool)args["ai"] || (developerParticipation && !(bool)args["developer"]))

@@ -127,6 +127,17 @@ namespace Lila.OniMcp
             }
         }
 
+        /// <summary>玩家可选的常规规划设置，不影响解锁或施工运料。</summary>
+        private void ToggleShortagePlanning()
+        {
+            ShortagePlanning.SetEnabled(!ShortagePlanning.Enabled);
+            RefreshButtons();
+            if(canvasMap.Mode=="locate" && located) PreviewBuild();
+            else hint.text=ShortagePlanning.Enabled
+                ? "缺料规划已开启。仍需科技解锁、合法位置和实际运料。"
+                : "缺料规划已关闭。";
+        }
+
         /// <summary>定位与已预检分开记录，便于切换模式后重新检查。</summary>
         private bool located;
 

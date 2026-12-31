@@ -182,6 +182,7 @@ namespace Lila.OniMcp
                 pendingDig = allowed && offsets.Any(o => Grid.Objects[Grid.OffsetCell(cell, o), (int)ObjectLayer.DigPlacer] != null),
                 reachable = Components.LiveMinionIdentities.Items.Any(d => d != null && d.GetComponent<Navigator>()?.CanReach(cell) == true),
                 requirements = PlanScreen.Instance.GetBuildableState(def).ToString(),
+                shortagePlanning = ShortagePlanning.Enabled,
                 massKg = def.Mass,
                 available = valid.Select(list => list.Select(t => SystemData.Resource(t.Name, true)).Where(r => (float)r["amount"] > 0)),
                 choices = valid.Select(list => list.Select(t => t.Name))
@@ -195,10 +196,13 @@ namespace Lila.OniMcp
             {
                 if (materials[i].Type != JTokenType.String || !valid[i].Any(t => t.Name == (string)materials[i]))
                     throw new ArgumentException("Invalid material at index " + i);
-                selected.Add(valid[i].First(t => t.Name == (string)materials[i]));
+                Tag material = valid[i].First(t => t.Name == (string)materials[i]);
+                if (ShortagePlanning.Enabled && !DiscoveredResources.Instance.IsDiscovered(material))
+                    throw new ArgumentException("Undiscovered material at index " + i);
+                selected.Add(material);
             }
             if (ElementLoader.GetElement(selected[0]) == null) throw new ArgumentException("Primary material must be an element");
-            if (SandboxCommands.Enabled && !def.MaterialsAvailable(selected, ClusterManager.Instance.activeWorld))
+            if (SandboxCommands.Enabled && !ShortagePlanning.Enabled && !def.MaterialsAvailable(selected, ClusterManager.Instance.activeWorld))
                 throw new InvalidOperationException("Insufficient materials for ordinary construction");
             var links = SandboxBuild.Links(def, cell, args);
             var placed = def.TryPlace(preview, Grid.CellToPosCBC(cell, Grid.SceneLayer.Building), orientation, selected);

@@ -1,4 +1,4 @@
-import { type DocumentLibrary, rankDocuments } from './documents.js';
+import { type DocumentLibrary, type SearchPurpose, rankDocuments } from './documents.js';
 import { builtinIndex, readChapter, BOOK_ID } from './builtin_handbook.js';
 import { splitDocumentSections } from './document_sections.js';
 
@@ -23,6 +23,7 @@ export function searchDocuments(
   query: string,
   library: Pick<DocumentLibrary, 'search'>,
   include?: (entry: (typeof builtinIndex)[number]) => boolean,
+  purpose:SearchPurpose='lookup',
 ) {
   const builtIns = include ? builtinIndex.filter(include) : builtinIndex;
   const normalized = query.trim().toLocaleLowerCase();
@@ -32,11 +33,11 @@ export function searchDocuments(
     const matches=titles(entry.id).filter(t=>t.title.toLocaleLowerCase().includes(normalized));
     if(matches.length)hits.set(entry.id,matches);
   }
-  const ranked=rankDocuments(query,[...library.search(query),...builtIns],entry=>{
+  const ranked=rankDocuments(query,[...library.search(query,undefined,undefined,purpose),...builtIns],entry=>{
     const matches=hits.get(entry.id);
     if(!matches)return 0;
     return matches.some(t=>t.title.toLocaleLowerCase()===normalized)?95:42;
-  });
+  },purpose);
   return ranked.map(entry=>{
     const matches=hits.get(entry.id);
     return matches?{...entry,matchedSections:matches.slice(0,2)}:entry;

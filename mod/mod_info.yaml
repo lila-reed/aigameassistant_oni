@@ -1,5 +1,5 @@
 requiredDlcIds: []
 forbiddenDlcIds: []
 minimumSupportedBuild: 744825
-version: "0.48.0"
+version: "0.55.0"
 APIVersion: 2

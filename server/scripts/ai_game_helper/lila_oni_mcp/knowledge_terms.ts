@@ -1,4 +1,4 @@
-export const RETRIEVAL_VERSION = 'keywords-4';
+export const RETRIEVAL_VERSION = 'keywords-5';
 
 /** 游戏名本身不表示殖民地缺氧。 */
 export function normalizeQuestion(query: string) {

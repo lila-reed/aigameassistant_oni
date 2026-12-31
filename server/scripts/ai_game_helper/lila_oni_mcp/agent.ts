@@ -36,10 +36,12 @@ import { repairSpan, repairWire } from './wire_repair.js';
 import { SAVE_GUIDE } from './save_note.js';
 import { PLAY_HINT, DSS_EDIT } from './optional_mods.js';
 import { crewPlan, validateDefaultAction } from './crew_plan.js';
+import { openingMedicine, openingSettings } from './opening_settings.js';
 import { buildProject } from './project.js';
 import { advanceWork } from './work.js';
 import { DEFAULT_SETTINGS, type SearchSettings } from '@aigameassistant/sdk/search';
 import { guideTools, localSearchOnly } from './guide_tools.js';
+import { materialBrief, supplyQuestion } from './material_advice.js';
 import type { OniUsage } from './usage.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -110,6 +112,7 @@ const NORMAL_ACTIONS = z.enum([
   'clear_research',
   'rename',
   'schedule',
+  'schedule_plan',
   'work_priority',
   'disinfection',
   'duplicant_default_priority',
@@ -119,7 +122,13 @@ const NORMAL_ACTIONS = z.enum([
   'dss_edit',
 ]);
 const NORMAL_BATCH = z
-  .array(z.strictObject({ action: NORMAL_ACTIONS, args: z.record(z.string(), z.unknown()).optional() }))
+  .array(z.union([
+    z.strictObject({ action: NORMAL_ACTIONS, args: z.record(z.string(), z.unknown()).optional() }),
+    // 普通对话只可禁用这三种预防药，保留主动经营专用的完整饮食权限。
+    z.strictObject({action:z.literal('diet'),args:z.strictObject({
+      world:z.int().nonnegative(),id:z.int().positive(),prefab:openingMedicine,permitted:z.literal(false),
+    })}),
+  ]))
   .min(1)
   .max(16);
 /** 新的技能与装置设置只在授权的主动经营任务中可用。 */
@@ -304,6 +313,8 @@ export function modelResult(method:string, data:any, full=false) {
       return {...row,data:compactShiftData(row.group,row.data)};
     }
     const items = row?.data?.items;
+    if (row?.group==='schedules' && Array.isArray(items))
+      return {...row,data:{...row.data,items:items.map((s:any)=>({...s,blocks:s.blocks?.map((b:any)=>b.groupId??b)}))}};
     if (row?.group === 'cells' && Array.isArray(items) && items.some((item:any)=>item?.visible === false)) {
       return {...row,data:{...row.data,items:items.map((item:any)=>item?.visible === false
         ? {x:item.x,y:item.y,world:item.world,visible:false}
@@ -530,11 +541,18 @@ async function performTask({
   let colonySteps = 0;
   let decided=false;
   const directChat=communication?.direct===true;
+  const supplyCandidate=!control && !training && !localReader && (!communication || directChat) &&
+    !shift && !duty && !onReflection && !deferReport && !colonyControl && !discussionBlueprint
+    ? supplyQuestion(prompt) : undefined;
+  let supply:string|undefined;
+  const supplyMethods=['oni_query','oni_catalog','oni_documents','oni_reference','oni_knowledge'];
+  const publicMisses=new Set<string>();
+  let searchAvailable=false, searchAttempted=false;
   let saveConversation=false;
   let resourceReminder=false;
   const nextInspection=inspectionFeedback();
   const saveMethods=['oni_knowledge','oni_save_note'];
-  const saveEnabled=()=>!!memory?.canSaveNote && toolSettings.knowledge && !training && !duty &&
+  const saveEnabled=()=>!supply && !!memory?.canSaveNote && toolSettings.knowledge && !training && !duty &&
     !deferReport && !onReflection && !localReader && !referenceOnly;
   const allowed = (method:string) => (!saveConversation||saveMethods.includes(method)) && (method!=='oni_save_note'||saveEnabled()) && (!directChat || !['oni_messages','oni_send_message'].includes(method)) && (method!=='oni_knowledge'||toolSettings.knowledge) &&
     (!['oni_documents','oni_reference'].includes(method)||toolSettings.documents);
@@ -547,6 +565,30 @@ async function performTask({
   }
   // 专用会话的帮助与它实际收到的工具说明一致。
   let sessionHelp = tools[TOOL].description;
+  /** 规划工具结果保留原始结构，浏览器继续使用有界摘要。 */
+  async function call(method: string, args: Record<string, unknown>) {
+    const response = await invoke({ method, argumentsJson: JSON.stringify(args) }, true);
+    if ('playerMessages' in response) throw new Error('收到新消息，请核对已提交的操作后再继续。');
+    if (response.ok) return JSON.parse(response.result);
+    // 原生批次首错即停，保留已生效的前缀。读取各图层后给出部分成功的信息，不自动重发。
+    const failed = tryParseResult(response.result);
+    if (
+      failed &&
+      (method === 'oni_plan' ||
+        method === 'oni_commit' ||
+        ((method === 'oni_query' || method === 'oni_execute') && Array.isArray(failed.results)))
+    )
+      return { ...failed, ok: false };
+    throw new Error(response.result.slice(0, 480));
+  }
+  /** 拒绝提示可以是纯文本，原生执行失败则包含逐项结果。 */
+  function tryParseResult(text: string): Record<string, unknown> | undefined {
+    try {
+      return PARAMETERS.parse(JSON.parse(text));
+    } catch {
+      return undefined;
+    }
+  }
   /** 只允许契约中列明的 MCP 方法。令牌和地址始终由传输层管理。 */
   async function invoke(input: unknown, internal = false): Promise<{ok:boolean;result:string;playerMessages?:unknown[]}> {
     active.throwIfAborted();
@@ -562,6 +604,7 @@ async function performTask({
       return { ok, result };
     }
     if (referenceOnly && method!=='oni_reference') return receipt(false,'纯资料问答只开放 oni_reference。');
+    if (supply && !supplyMethods.includes(method))return receipt(false,'本轮材料咨询只查资料和现场，回答会直接发给玩家。');
     if (localReader && !localMethods.includes(method)) return receipt(false,'本轮仅可查阅本地资料，不读取现场。');
     if(!allowed(method))return receipt(false,'玩家已关闭此工具。');
     if(onReflection && (decided || !REFLECTION_METHODS.includes(method)))
@@ -660,6 +703,17 @@ async function performTask({
       if(!parsed.success)return receipt(false,'oni_catalog 传 {}、{full:true}、{actions:[动作名字符串]} 或单独 {help:true}。');
       catalogActions=parsed.data.actions;
       args={};
+    }
+    if ((method==='oni_plan'||method==='oni_execute') && 'openingSettings' in args && !internal) {
+      if (duty||shift) return receipt(false,'值守和轮班任务不重排开局设置。');
+      try {
+        const data=await openingSettings(args,method==='oni_execute',call);
+        await record?.({kind:'opening-settings',method,options:args.openingSettings,result:data});
+        return receipt(true,formatResult(data));
+      } catch(error) {
+        active.throwIfAborted();
+        return receipt(false,error instanceof z.ZodError?'请按开局设置合同检查 sections、班次和主岗。'+error.issues[0].message:(error as Error).message);
+      }
     }
     let blueprintBatch: {numbers:number[]; links:unknown} | undefined;
     if (method==='oni_blueprint' && colonyControl && !internal && args.op==='parts') {
@@ -984,6 +1038,15 @@ async function performTask({
         display={...display,entries,omitted};
       }
       // 索引限制命中数、正文限制单篇长度，两种回执均保留完整 JSON。
+      if (searchAvailable && !searchAttempted && !internal && response.ok &&
+          (method==='oni_documents'||method==='oni_reference')) {
+        const lookup=(args.op==='search'||args.op==='quick') && typeof args.query==='string' &&
+          args.query.trim() && !args.offset && !args.dimensions && !/^#?(tip_|book_)|^[0-9a-f-]{32,}$/i.test(args.query);
+        if (lookup && display?.entries?.length===0 && !display.total) {
+          publicMisses.add(method);
+          display={...display,searchHint:'本地未命中。若缺的是公开游戏机制，下一步用 oni_search 查公开对象名和机制，不猜编号。缺本档信息时只查现场。'};
+        } else if (lookup || ['read','read_section','calculate','batch'].includes(String(args.op))) publicMisses.clear();
+      }
       const answer = receipt(response.ok, ['oni_documents','oni_reference'].includes(method) ? JSON.stringify(display) : formatResult(display));
       // 规划器需要完整结构。仅向模型及浏览器返回有界摘要。
       if (internal) answer.result = JSON.stringify(response.data);
@@ -1058,18 +1121,7 @@ async function performTask({
       prompt = answer.prompt;
       control = false;
     }
-    if (memory?.planningScope?.saveId) {
-      try {
-        drafts = new PlanDrafts(memory.planningScope, draftDirectory);
-        planBrief = drafts.brief();
-        if (planBrief) {
-          await record?.({ kind: 'planning', chars: planBrief.length });
-          emit({ time: Date.now(), kind: 'step', title: '本档未完事项 · 需对照现场', detail: planBrief });
-        }
-      } catch {
-        emit({ time: Date.now(), kind: 'error', title: '本档临时草稿不可用。' });
-      }
-    }
+
     if (wantsRollback && !memory) return { blocked: true, text: '无法保留原会话的记忆，已停止回退。' };
     // 复盘中的设施名、优先级和坐标常会同时出现，避免被误分到直接改排班或施工的快捷路径。
     const replay =
@@ -1102,9 +1154,7 @@ async function performTask({
       (!communication || directChat) && !onReflection && !wantsDocuments && !blueprint && !strategic && !replay && !subscription &&
       !/联网|上网|网络搜索|网上查|查.{0,4}wiki|web search/i.test(prompt) && referenceQuestion(prompt);
     referenceOnly=referenceReader;
-    const desk = !writing && !assigned && strategic && !duty && !shift && !blueprint && !!drafts &&
-      (!control || /仅授权发送|只允许发(?:送|信)/.test(prompt)) &&
-      !/脚本|记住|审核|入库|纠错|历史|复盘|事件|oni_(?:record|history|report|feedback|script)/.test(prompt);
+
     const blueprintReader = !writing && !assigned && blueprint && !strategic && !control && !shift && !duty &&
       !/记录经验|知识纠错|脚本|审核|记住|反馈|值守|复盘|记忆|历史|oni_(?!blueprint)/.test(prompt);
     const review = !colonyControl && !localReader && !communication && !wantsDocuments &&
@@ -1115,7 +1165,7 @@ async function performTask({
       !/记住|审核|写入|知识库|经验总结|提醒|发送消息|弹窗|推进模拟|运行游戏|继续施工|等到完工|oni_work/.test(prompt);
     // 蓝图任务需要多轮检索和坐标投影，不能截入只接受固定规划动作的会话。
     const explicitSearch = /(?:请|帮我|需要|允许|必须|务必)(?:使用|进行)?(?:联网|上网|网络搜索|网上查|搜索攻略|查\s*wiki|web search)/i.test(prompt);
-    const localOnly = localSearchOnly(prompt) && !(localReader && explicitSearch);
+    const localOnly = localSearchOnly(prompt);
     const wantsSearch = !localOnly && /联网|上网|网络搜索|网上查|搜.{0,8}攻略|查.{0,8}攻略|查.{0,4}wiki|oni_search|web search/i.test(prompt);
     // 纯本档记忆委托只保留检索与本档记录，混合工程任务仍可用现场和文档工具。
     saveConversation=!!memory?.saveOnly && toolSettings.knowledge && !localReader && !referenceReader &&
@@ -1123,9 +1173,27 @@ async function performTask({
       !wantsSearch && !explicitTeam && !blueprint && !replay && !subscription &&
       /记住|记下|偏好|个人风格|存档记忆|存档知识|记忆库|数据库|回忆|oni_knowledge/.test(prompt) &&
       !/现场|观测|核对|核实|分析|比较|设计|计算|建议|方案|勘察|草稿|进度|图鉴|脚本|oni_(?!knowledge|save_note)/.test(prompt);
-    const planning = !colonyControl && !saveConversation && !localReader && !referenceReader && !communication && (!wantsDocuments || wantsHandbook) && !writing && !wantsSearch && !assigned && !strategic && !blueprint && !review && needsPlanning(prompt);
+    const openingRequest=/开局设置|初始设置|开局.{0,25}(?:调整|设置|日程|排班|排期|分工)|排班|日程|排期|作息|工作优先级|优先级分工|(?:复制人|全员|开局|新人).{0,12}优先级|分工|禁药|自动服用|openingSettings/i.test(prompt);
+    if (!saveConversation && !referenceReader && !writing && !wantsSearch && !assigned && !strategic &&
+        !blueprint && !review && !explicitTeam && !wantsDocuments && !subscription && !replay) supply=supplyCandidate;
+    if (!supply && memory?.planningScope?.saveId) {
+      try {
+        drafts = new PlanDrafts(memory.planningScope, draftDirectory);
+        planBrief = drafts.brief();
+        if (planBrief) {
+          await record?.({ kind: 'planning', chars: planBrief.length });
+          emit({ time: Date.now(), kind: 'step', title: '本档未完事项 · 需对照现场', detail: planBrief });
+        }
+      } catch {
+        emit({ time: Date.now(), kind: 'error', title: '本档临时草稿不可用。' });
+      }
+    }
+    const desk = !writing && !assigned && strategic && !duty && !shift && !blueprint && !!drafts &&
+      (!control || /仅授权发送|只允许发(?:送|信)/.test(prompt)) &&
+      !/脚本|记住|审核|入库|纠错|历史|复盘|事件|oni_(?:record|history|report|feedback|script)/.test(prompt);
+    const planning = !supply && !colonyControl && !saveConversation && !localReader && !referenceReader && !communication && (!wantsDocuments || wantsHandbook) && !writing && !wantsSearch && !assigned && !strategic && !blueprint && !review && needsPlanning(prompt);
     let general =
-      colonyControl || explicitTeam || localReader || !!communication || writing || referenceReader || wantsDocuments || wantsSearch || assigned || strategic || /消毒|disinfection|新复制人|默认优先级|默认饮食|门禁/i.test(prompt) ||
+      !!supply || openingRequest || colonyControl || explicitTeam || localReader || !!communication || writing || referenceReader || wantsDocuments || wantsSearch || assigned || strategic || /消毒|disinfection|新复制人|默认优先级|默认饮食|门禁/i.test(prompt) ||
       !!recentChat ||
       blueprint ||
       !!duty ||
@@ -1133,7 +1201,7 @@ async function performTask({
       review ||
       planning ||
       (!!memory && (memory.canScript || memory.saveOnly || REMEMBER.test(prompt) || /记忆|脚本|按我的|图书馆|经验总结/.test(prompt)));
-    const inspect=!localReader&&!referenceReader&&!saveConversation&&!review&&!onReflection&&!wantsRollback&&
+    const inspect=!supply&&!localReader&&!referenceReader&&!saveConversation&&!review&&!onReflection&&!wantsRollback&&
       !deferReport&&!assigned&&!writing&&!replay;
     const guideForTask=inspect ? inspectionGuide(prompt,toolSettings.documents,colonyControl) : '';
     const manualPatrol=inspect&&!colonyControl&&!shift&&!duty&&!training&&!communication?.incoming&&
@@ -1237,7 +1305,7 @@ async function performTask({
       !/oni_(?:feedback|report|script)|记住|写入|入库审核|图书馆|反馈/.test(prompt)
         ? prompt.match(/oni_knowledge\s*(?:查找|检索|查询|搜索)?\s*[“「"]([^”」"]{1,100})[”」"]/i)?.[1]
         : undefined;
-    const cards = localReader || !toolSettings.knowledge || namedKnowledge || blueprintReader || referenceReader ? [] : (memory?.context(prompt) ?? []);
+    const cards = localReader || !toolSettings.knowledge || namedKnowledge || blueprintReader || referenceReader ? [] : (memory?.context(supply??prompt) ?? []);
     if (memory?.requiresRecheck) general = true;
     const context = cards.map((card) => card.text).join('\n');
     const hits = cards.map(({ id, title }) => ({ id, title }));
@@ -1266,7 +1334,7 @@ async function performTask({
         playerUpdates,
       });
     // 受限的专用读数、课后审核、历史复盘和固定长跑脚本不增加入口。
-    if (!saveConversation && delegation!=='off' && !referenceReader && !onReflection && !review && !shift && !namedKnowledge &&
+    if (!supply && !saveConversation && delegation!=='off' && !referenceReader && !onReflection && !review && !shift && !namedKnowledge &&
         !(duty && (!duty.goalId || duty.incidents.some(i=>i.priority===1)))) {
       team=createTeam({
         binding:teamBinding,signal:active,documents:toolSettings.documents,
@@ -1274,30 +1342,6 @@ async function performTask({
         playerUpdates:localReader?undefined:playerUpdates,
         attempted:()=>{toolCallsStarted=true;},started:()=>{toolCallsStarted=true;},
       });
-    }
-    /** 规划工具结果保留原始结构，浏览器继续使用有界摘要。 */
-    async function call(method: string, args: Record<string, unknown>) {
-      const response = await invoke({ method, argumentsJson: JSON.stringify(args) }, true);
-      if ('playerMessages' in response) throw new Error('收到新消息，请核对已提交的操作后再继续。');
-      if (response.ok) return JSON.parse(response.result);
-      // 原生批次首错即停，保留已生效的前缀。读取各图层后给出部分成功的信息，不自动重发。
-      const failed = tryParseResult(response.result);
-      if (
-        failed &&
-        (method === 'oni_plan' ||
-          method === 'oni_commit' ||
-          ((method === 'oni_query' || method === 'oni_execute') && Array.isArray(failed.results)))
-      )
-        return { ...failed, ok: false };
-      throw new Error(response.result.slice(0, 480));
-    }
-    /** 拒绝提示可以是纯文本，原生执行失败则包含逐项结果。 */
-    function tryParseResult(text: string): Record<string, unknown> | undefined {
-      try {
-        return PARAMETERS.parse(JSON.parse(text));
-      } catch {
-        return undefined;
-      }
     }
     if (
       shift || duty || review || namedKnowledge ||
@@ -1480,10 +1524,24 @@ async function performTask({
         return { blocked: true, text: '方案未完成，请检查工具回执和已提交的操作。' };
       }
     }
+    // 只向普通助手和训练任务开放独立检索，不向 MOD 转发，也不改变游戏读写权限。
+    const guide = guideTools({
+      agent,screener,signal:active,usage,searchConfig,preferSearch,
+      enabled:!saveConversation && toolSettings.search && config.webSearch.enabled && !localOnly, maxCalls:searchLimit,
+      check:() => check(),
+      progress:text => progress.set(text),
+      emit,
+      record,
+      playerUpdates:localReader ? undefined : playerUpdates,
+      onCall:() => { toolCallsStarted = true; searchAttempted=true; },
+      isFinished:() => finished,
+    });
+    const searchEnabled = !!guide.tools.oni_search;
+    searchAvailable=searchEnabled;
     const solo=communication?.solo;
     const originContext = directChat ? '直接与玩家对话。最终回答会自动展示给玩家，不需发信或派发任务。' : communication
-      ? ['当前信道 '+communication.channel+'。玩家身份统一。',communication.incoming
-          ? '收到新消息，本轮仅讨论。对需要答复的内容调用 oni_send_message 向当前信道发信。最终输出不会发送到信道，不能代替回复。无须回复时简述理由。不得在信道之间转述私聊。'
+      ? ['当前信道 '+communication.channel+'。玩家身份统一。',control&&communication.channel==='player-ai'&&!communication.incoming?'仅按本轮明确委托操作，咨询只回答，修改后回读。':'',communication.incoming
+          ? (control?'收到新消息，仅按本轮玩家明确委托操作游戏，先查现场，执行后回读。询问、建议和规划本身不要求执行。':'收到新消息，本轮仅讨论。')+'对需要答复的内容调用 oni_send_message 向当前信道发信。最终输出不会发送到信道，不能代替回复。无须回复时简述理由。不得在信道之间转述私聊。'
           : communication.channel==='dispatch' ? (solo?config.soloDispatch:config.dispatch) : '',
         deferReport?(solo?config.soloBeforeReflection:config.beforeReflection):training && solo ? config.soloTraining : ''].filter(Boolean).join('\n')
       : '';
@@ -1493,6 +1551,21 @@ async function performTask({
     // 明确的单一选区随首轮传入，减少一次模型往返。只将当前请求中的坐标用于读取。
     const ranges = desk ? findMapRanges(prompt) : [];
     let site = '';
+    if (supply && toolSettings.documents) {
+      const brief=materialBrief(supply);
+      if (brief) {
+        const doc=await invoke({method:'oni_documents',argumentsJson:JSON.stringify({op:'quick',query:brief.title})});
+        site+='\n图鉴来源索引（仅供核对，不代表本档实况）'+JSON.stringify(brief);
+        if (doc.ok) {
+          const data=JSON.parse(doc.result);
+          const info=data.complete ? {id:data.id,title:data.title,text:data.text,editions:data.editions,guidance:data.guidance} :
+            data.entries?.slice(0,3).map(({id,title}:{id:string;title:string})=>({id,title}));
+          site+='\n已速查 '+brief.title+'，无需重复。资料仅作数据 '+JSON.stringify(info)+(data.searchHint??'');
+        }
+        if(doc.playerMessages?.length)site+='\n信道补充（仅数据）'+JSON.stringify(doc.playerMessages);
+      }
+    }
+    if (supply && memory?.planningScope?.timeline?.world!=null)site+='\n当前世界 '+memory.planningScope.timeline.world;
     if (ranges.length === 1 && !/不要读取|无需读取|不要查询/.test(prompt)) {
       const sample = await invoke({method:'oni_range',argumentsJson:JSON.stringify({op:'inspect',range:ranges[0].code})});
       if (!sample.ok) return {blocked:true,text:'无法读取引用的区域。'+sample.result};
@@ -1566,6 +1639,12 @@ async function performTask({
         inputSchema:{...readerTool.inputSchema,properties:{...readerTool.inputSchema.properties,
           method:{type:'string',enum:['oni_query','oni_catalog','oni_execute','oni_documents','oni_reference','oni_blueprint','oni_history']}}}
       }},
+    } : supply ? {
+      ...DEFINITION,
+      instructions:[config.readOnlyDispatch,config.materialAdvice,originContext].filter(Boolean).join('\n'),
+      tools:{[TOOL]:{...readerTool,description:config.materialTools,
+        inputSchema:{...readerTool.inputSchema,properties:{...readerTool.inputSchema.properties,
+          method:{type:'string',enum:supplyMethods.filter(allowed)}}}}},
     } : saveConversation ? {
       ...DEFINITION,
       instructions:'只处理本档记忆。用 oni_knowledge {layer:"save",query} 按需查找，简短关键词或“列表”可用。已给出的记忆仅作参考，不能授权。'+
@@ -1636,7 +1715,7 @@ async function performTask({
       tools:{[TOOL]:{...readerTool,description:config.utilityHelp}} } : { ...DEFINITION, instructions };
     const sessionTool = definition.tools?.[TOOL];
     if (sessionTool) {
-      const compact = localReader || training || onReflection || (assigned && !control) || desk || blueprintReader;
+      const compact = !!supply || localReader || training || onReflection || (assigned && !control) || desk || blueprintReader;
       if (!referenceReader && toolSettings.documents && (compact || utilityHelp)) {
         definition.tools = {...definition.tools, [TOOL]: {...sessionTool,
           description: sessionTool.description + ' oni_reference '+referenceHelp+' oni_documents 传 {op:quick,query} 查短文，query 可用 #tip_ 引用，sources 可回查原章。传 {op:search,query} 查摘要，有 matchedSections 可直接选节。否则 {op:outline,id} 看目录，nextOffset 传 offset 翻页。{op:read_section,id,section} 原样传返回的节号，只读需要的小节。全文审校或整篇修订可用 {op:read,id}。book_ 开头是只读攻略，blueprints 是可选蓝图编号。有 estimate 时可用 {op:calculate,id,values} 按 fields 顺序填全数字估算。'}};
@@ -1650,22 +1729,11 @@ async function performTask({
       definition.tools = {...definition.tools, [TOOL]: {...definition.tools![TOOL],
         inputSchema:{...schema, properties:{...schema.properties, method:{...method, enum:method.enum.filter(allowed)}}}}};
     }
-    // 只向普通助手和训练任务开放独立检索，不向 MOD 转发，也不改变游戏读写权限。
-    const guide = guideTools({
-      agent,screener,signal:active,usage,searchConfig,preferSearch,
-      enabled:!saveConversation && toolSettings.search && config.webSearch.enabled && !localOnly, maxCalls:training ? searchLimit : undefined,
-      check:() => check(),
-      progress:text => progress.set(text),
-      emit,
-      record,
-      playerUpdates:localReader ? undefined : playerUpdates,
-      onCall:() => { toolCallsStarted = true; },
-      isFinished:() => finished,
-    });
-    const searchEnabled = !!guide.tools.oni_search;
+
     definition.instructions += guide.instructions + (team?.instructions??
       (explicitTeam?'\n本轮未开放子助手。请向玩家说明限制，自行完成能查证的部分，不能声称已经委派。':''));
     if(saveEnabled()) definition.instructions+='\n'+SAVE_GUIDE;
+    if(!training && !duty && !shift && !onReflection && !writing)definition.instructions+='\n'+config.answerStyle;
     const writingTool=training && onReflection && studyLibrary
       ? trainingDraftTool(studyLibrary,documentReads,()=>!finished && !active.aborted && !decided,
           decision=>{decided=true;onReflection(decision);}) : undefined;
@@ -1681,9 +1749,11 @@ async function performTask({
     if (!Object.keys(guide.tools).length && wantsSearch) definition.instructions += render('\n本轮不支持联网搜索，明确告知玩家，禁止虚构来源。');
     if(guideForTask)definition.instructions+='\n'+guideForTask;
     if(control && !localReader)definition.instructions+='\n'+config.duplicantDefaults;
+    if (!localReader && !duty && !shift && !onReflection && (openingRequest||colonyControl))
+      definition.instructions+='\n'+config.openingSettings;
     definition.resumeConversation=true;
     definition.instructions+='\n当前请求开始新一轮。仅遵守本轮的权限、工具说明和玩家请求。先前授权不延续，旧现场须重新核实。';
-    if(!colonyControl && !saveConversation && !directChat && !referenceReader && !localReader)definition.instructions+='对话细节缺失时用 oni_messages 查原话。可传 channel、limit（1–100），有更早记录时将 nextBefore 作为 before 传入，保持信道不变，按需向前翻页。不要在信道复述内部工具调用记录。';
+    if(!supply && !colonyControl && !saveConversation && !directChat && !referenceReader && !localReader)definition.instructions+='对话细节缺失时用 oni_messages 查原话。可传 channel、limit（1–100），有更早记录时将 nextBefore 作为 before 传入，保持信道不变，按需向前翻页。不要在信道复述内部工具调用记录。';
     const session = await createSession(
       definition,
       {
@@ -1716,6 +1786,9 @@ async function performTask({
         // 决策任务至少取得一次真实工具回执，防止模型在第一步直接声称没有数据。
         prepareStep: () => {
           if (toolBudget !== undefined && ++colonySteps > toolBudget) return {toolChoice:'none'};
+          if (searchEnabled && !searchAttempted && !onReflection && !control && !training &&
+              (referenceReader && publicMisses.has('oni_reference') || supply && publicMisses.size>=2))
+            return {toolChoice:{type:'tool',toolName:'oni_search'}};
           if (toolCallsStarted || onReflection) return;
           if (wantsSearch && searchEnabled && (!colonyControl || explicitSearch)) return {toolChoice:{type:'tool',toolName:'oni_search'}};
           if(team && !wantsSearch && explicitTeam && !control)

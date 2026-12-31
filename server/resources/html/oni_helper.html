@@ -55,6 +55,7 @@
     <p id="notice" role="status" hidden></p>
     <nav class="workspace-switch" aria-label="工作区">
       <button id="show-assistant" aria-pressed="true">助手工作台</button>
+      <a id="show-dashboard" href="/html/oni_dashboard.html" target="_blank" rel="noopener">殖民地看板 <span aria-hidden="true">↗</span></a>
       <a id="show-reference" href="/html/oni_reference.html" target="_blank" rel="noopener">图鉴与计算 <span aria-hidden="true">↗</span></a>
       <button id="show-documents" aria-pressed="false" aria-controls="documents">文档库</button>
       <button id="show-library" aria-pressed="false" aria-controls="library">审核与存档 <span id="pending-reviews" hidden></span></button>
@@ -268,8 +269,8 @@
               <button class="text" type="button" id="new-accept">确认当前人选并启程</button>
             </div>
           </section>
-          <label class="permission"><input type="checkbox" id="developer-participation" checked disabled>开发者参与训练</label>
-          <small>只和助手训练时，取消勾选后连接助手。选择开发者参与时，还需开发者在线。</small>
+          <label class="permission"><input type="checkbox" id="developer-participation" disabled>开发者参与训练</label>
+          <small>默认只和助手训练。勾选后还需要开发者在线。</small>
           <div id="dispatch-setting" hidden>
             <label class="permission"><input type="checkbox" id="dispatch-enabled" checked>启用任务发布</label>
             <small>关闭后直接与助手对话，不派发任务或进入验收。此设置随存档保存。</small>
@@ -305,7 +306,7 @@
           <small id="memory-note">进入存档后确认可用记忆范围。</small>
           <div class="row actions">
             <label class="permission"><input type="checkbox" id="control"><span id="control-text">允许本次操作游戏</span></label>
-            <label class="opening-count" id="task-count" hidden>调用上限 <input id="task-rolls" type="number" min="1" max="100" value="3" step="1"> 次</label>
+            <label class="opening-count" id="task-count" hidden>选人调用上限 <input id="task-rolls" type="number" min="1" max="100" value="12" step="1"> 次</label>
             <button class="primary" id="submit" disabled>发送任务 <span aria-hidden="true">↗</span></button>
           </div>
           <label id="replace-row" class="permission" hidden><input type="checkbox" id="replace-task">停止当前任务并替换为这条委托</label>
@@ -367,7 +368,7 @@
         </select>
         <div class="row" id="lesson-permissions">
           <label class="permission"><input id="lesson-control" type="checkbox"><span id="retry-label">本轮允许操作游戏</span></label>
-          <label class="opening-count" id="retry-count" hidden>调用上限 <input id="retry-rolls" type="number" min="1" max="100" value="3" step="1"> 次</label>
+          <label class="opening-count" id="retry-count" hidden>选人调用上限 <input id="retry-rolls" type="number" min="1" max="100" value="12" step="1"> 次</label>
           <label class="permission"><input id="lesson-scripts" type="checkbox">本轮允许沙盒计算脚本</label>
         </div>
         <div class="row" id="lesson-actions">
@@ -449,8 +450,8 @@
           <div id="pending-blueprint" hidden><button type="button" id="pending-title"></button><button type="button" id="remove-attachment" aria-label="移除蓝图">移除</button></div>
           <textarea id="chat-text" rows="2" required aria-label="消息内容" placeholder="输入消息"></textarea>
           <div id="reroll-option" hidden>
-            <label class="permission"><input type="checkbox" id="allow-reroll">仅本条消息允许重抽或定制人选</label>
-            <label class="opening-count">调用上限 <input id="chat-rolls" type="number" min="1" max="100" step="1" value="3"> 次</label>
+            <small>启用 DSS 时只修改当前人选，关闭时按岗位筛选。启程由你确认。</small>
+            <label class="opening-count">选人调用上限 <input id="chat-rolls" type="number" min="1" max="100" step="1" value="12"> 次</label>
           </div>
           <div class="chat-actions">
             <button type="button" id="chat-attach" class="text">＋ 添加蓝图</button>

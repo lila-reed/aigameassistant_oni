@@ -93,20 +93,13 @@ async function receiveRange(messages) {
   } finally { state.sending=false; update(); }
 }
 
-/** 仅训练中的玩家私聊允许直接委托操作。 */
+/** 开局选人默认可用，已入档时按当前信道和训练状态处理。 */
 function updateChat() {
   rangeOptIn.disabled=!!state.platform?.connected || chat.mode==='training' || !state.game?.identified || !state.game?.memorySession || get('model').disabled || !get('model').value;
   const opening=state.platform?.newGame;
-  const trainingChat=state.platform?.mode==='training'&&chat.channel==='player-ai'&&!state.dispatchLocked&&!state.waitingForAnswer;
-  const rerollSession=opening&&trainingChat?state.platform.session:undefined;
-  if(chat.rerollSession!==rerollSession) {
-    chat.rerollSession=rerollSession;
-    get('allow-reroll').checked=!!rerollSession;
-  }
-  get('reroll-option').hidden=!opening||state.dispatchLocked||state.waitingForAnswer;
-  get('allow-reroll').disabled=!opening||state.dispatchLocked||state.waitingForAnswer||state.platform.replying;
-  if(get('reroll-option').hidden)get('allow-reroll').checked=false;
-  get('chat-rolls').disabled=!opening||!get('allow-reroll').checked;
+  const privateChat=chat.channel==='player-ai'&&!state.dispatchLocked&&!state.waitingForAnswer;
+  get('reroll-option').hidden=!opening||state.waitingForAnswer;
+  get('chat-rolls').disabled=get('reroll-option').hidden||!!state.platform?.replying;
   get('chat-send').hidden=!!opening||directChat();
   const canAsk=['player-ai','group'].includes(chat.channel);
   const canWrite=canAsk || chat.channel==='player-dev';
@@ -119,7 +112,7 @@ function updateChat() {
   get('chat-send').disabled = disabled || !!chat.attachment;
   get('chat-ai').disabled = !canAsk || disabled || state.busy || state.sending || get('refresh').disabled || changing || !get('model').value;
   get('chat-ai').textContent=directChat()?'发送给助手':opening?(state.platform.replying?'助手回复中…':'发送给开局助手'):state.waitingForAnswer && chat.channel==='player-ai'?'回复学习问题':'发送并请助手回复';
-  get('chat-ai').title = !get('model').value ? '请先选择助手模型' : state.busy ? '请等待当前任务结束' : opening?(get('allow-reroll').checked?'仅本条消息授权重抽或定制人选':'本条消息不授权改动人选，可讨论和查阅知识'):trainingChat?'本轮可按玩家请求操作游戏':'发送游戏只读问题';
+  get('chat-ai').title = !get('model').value ? '请先选择助手模型' : state.busy ? '请等待当前任务结束' : opening?'启用 DSS 时原位定制，关闭时按岗位筛选':privateChat?'本轮可按玩家请求操作游戏':'发送游戏只读问题';
   get('pending-blueprint').hidden = !chat.attachment;
   get('pending-title').textContent = chat.attachment ? '▦  ' + (chat.attachment.notes.title || '未命名蓝图') : '';
   get('chat-send').title = chat.attachment ? '游戏只接收文字，请先移除附件' : '';
@@ -178,13 +171,12 @@ let openingMode='standby';
 function currentSession(){
   return state.platform?.newGame?state.platform.session:state.game?.memorySession;
 }
-/** 对单轮重抽授权执行浏览器和服务端双重范围校验。 */
+/** 对选人调用上限执行浏览器和服务端双重范围校验。 */
 function rolls(key){
   const value=get(key).valueAsNumber;
   if(!Number.isInteger(value)||value<1||value>100)throw Error('AI 重抽或定制调用次数应为 1 至 100 的整数。');
   return value;
 }
-get('allow-reroll').onchange=updateChat;
 get('stop-roll').onclick=()=>setupAction('stop');
 const toolsField=get('assistant-tools');
 const toolBoxes=Array.from(toolsField.querySelectorAll('input'));
@@ -295,15 +287,17 @@ function renderPlatform(p) {
   get('new-crew').hidden=!opening||!p.draft?.ready;
   get('new-names').textContent=p?.draft?.screen?.candidates?.map(c=>c.name).join(' · ')??'';
   const auto=p?.draft?.auto;
-  get('timeout-row').hidden=!opening;
-  get('filter-seconds').disabled=!opening||!!p?.replying;
+  const nativeSelection=opening && !['ready','unavailable'].includes(mods?.dss?.state);
+  get('timeout-row').hidden=!nativeSelection;
+  get('filter-seconds').disabled=!nativeSelection||!!p?.replying;
   get('auto-roll').hidden=!opening||!auto?.timeoutSeconds||(!auto.running&&p.phase!=='draft');
   get('stop-roll').hidden=!auto?.running;
   get('stop-roll').disabled=changing;
   const reason={running:'筛选中',criteria_met:'已达标',stopped:'已停止',manual_override:'手动操作已接管',timeout:'超时',roll_timeout:'等待候选超时',screen_left:'已离开选人界面'};
   get('roll-status').textContent=auto?'重抽 '+auto.rolls+' 轮 · 限时 '+auto.timeoutSeconds+' 秒 · '+(reason[auto.reason]??auto.reason):'';
   get('new-accept').hidden=!!p?.draft?.manual;
-  if(p?.draft?.manual)get('new-game-note').textContent='可请助手分析候选人，最终确认请在游戏内完成。';
+  if(p?.draft?.manual)get('new-game-note').textContent=(nativeSelection?'可按岗位重抽，普通特质也可保留。':
+    mods?.dss?.state==='ready'?'DSS 已启用，助手只修改当前人选，不重抽。':'DSS 暂不可用，保留当前人选。')+'最终确认请在游戏内完成。';
   get('new-accept').disabled=changing||!!p?.replying||!p?.online;
   get('connect-channel').hidden=opening||menu;
   if(opening)get('librarian').value=p.librarian??'';
@@ -336,7 +330,7 @@ function renderPlatform(p) {
   get('connect-channel').disabled=changing || !p || (!active&&(!matching||!get('model').value));
   get('connect-channel').textContent=active?'断开助手':'连接助手';
   const participation=get('developer-participation');
-  if(!changing)participation.checked=p?.developerParticipation!==false;
+  if(!changing)participation.checked=p?.developerParticipation===true;
   participation.parentElement.hidden=participation.parentElement.nextElementSibling.hidden=opening||menu;
   participation.disabled=opening||changing||!p||state.busy||state.dispatchLocked||state.waitingForAnswer;
   const solo=soloTraining(p);
@@ -364,7 +358,7 @@ function renderPlatform(p) {
   status.classList.toggle('warn',!!p?.issue);
   const model=[...get('model').options].find(option=>option.value===p?.model)?.textContent;
   get('listener-note').textContent=direct?'直接对话已开启。助手只按本轮请求操作，历史对话不授予操作权限。':opening?(p.issue||'开局支持私聊和双人派发。聊天、任务与评价随新档保留。'):p?.issue || (active?'收件模型 · '+(model??'请核对模型配置')+'。切换模型需重新连接。':
-    '连接后，训练私聊可按玩家要求操作游戏，群聊只读。关闭网页后继续收件。');
+    '连接后，私聊可按玩家要求操作游戏，群聊只读。关闭网页后继续收件。');
   const issue=!menu&&p?.mode==='training'&&p.online?p.issue:'';
   if(issue&&issue!==lastIssue)platformError(issue);
   lastIssue=issue;
@@ -453,7 +447,7 @@ get('older-messages').onclick=async()=>{
 const tabs=[...document.querySelectorAll('#channels button')];
 const channelTitles=Object.fromEntries(tabs.map(tab=>[tab.dataset.channel,tab.textContent]));
 const channelHints={
-  'player-ai':'连接后自动收件。训练私聊默认可按玩家请求操作，讲解和文档整理期间只读。',
+  'player-ai':'连接后自动收件。私聊可直接委托操作游戏，区域提问、讲解和文档整理期间只读。',
   'player-dev':'开发者通过本地 Codex 会话查收。消息不会交给游戏助手。',
   'ai-dev':'可旁观助手向开发者提出的需求和开发者的答复。',
   group:'三方都能看到。群聊不会授予游戏操作权限。',
@@ -492,7 +486,7 @@ function showMessages(messages, sent) {
     tab.setAttribute('aria-pressed',String(selected));
     tab.classList.toggle('unread',last!==chat.read.get(key));
   }
-  get('channel-hint').textContent=directChat()?'对话随存档保留，重新读档后可以继续。':soloTraining()&&chat.channel==='dispatch'?'派发任务、助手报告与玩家验收。':channelHints[chat.channel];
+  get('channel-hint').textContent=state.platform?.newGame&&chat.channel==='player-ai'?'直接说明选人目标。只想看建议时可说“先不要修改”。':directChat()?'对话随存档保留，重新读档后可以继续。':soloTraining()&&chat.channel==='dispatch'?'派发任务、助手报告与玩家验收。':channelHints[chat.channel];
   const feed=messages.filter(m=>chat.channel==='all' || (m.channel??'player-ai')===chat.channel);
   get('message-count').textContent=feed.length+' 条 · 已加载 '+messages.length;
   get('older-messages').hidden=!state.platform||chat.channel==='all'||ended.has(chat.channel)||feed.length<100;
@@ -588,9 +582,8 @@ async function syncChat(text) {
     const key=chat.channel;
     const opening=state.platform?.newGame;
     const session=opening?state.platform.session:state.game.memorySession;
-    const allowReroll=opening&&get('allow-reroll').checked;
-    const maxCalls=text&&allowReroll?rolls('chat-rolls'):undefined;
-    const response = await api(ONI_API.messages, text ? { text,channel:key,session,allowReroll,maxCalls,timeoutSeconds:maxCalls?get('filter-seconds').valueAsNumber:undefined } : undefined);
+    const maxCalls=text&&opening&&!state.waitingForAnswer?rolls('chat-rolls'):undefined;
+    const response = await api(ONI_API.messages, text ? { text,channel:key,session,maxCalls,timeoutSeconds:maxCalls&&!get('timeout-row').hidden?get('filter-seconds').valueAsNumber:undefined } : undefined);
     if (version!==chat.revision || session!==(opening?state.platform?.session:state.game?.memorySession)) return;
     if (!response.session && !response.saveId) {
       get('channel-mode').textContent='信道版本不匹配';
@@ -611,7 +604,7 @@ async function syncChat(text) {
     if (text && key!==chat.channel && chat.drafts.get(key)?.text===text) chat.drafts.delete(key);
     if (text && key===chat.channel && get('chat-text').value === text) get('chat-text').value = '';
     if (text) chat.problem='';
-    if (text&&opening){get('allow-reroll').checked=state.platform.mode==='training';state.selected=response.id??'';void refresh();}
+    if (text&&opening){state.selected=response.id??'';void refresh();}
     get('chat-note').textContent = chat.problem || (opening?'开局私聊会随新档保留。载入旧档会关闭本次会话。':chat.notice);
     get('chat-note').classList.toggle('warn',!!chat.problem);
   } catch (error) {
@@ -667,23 +660,22 @@ function update() {
   const discussion=assigning ? get('lesson-wait').checked || get('lesson-type').value==='theory'
     : selectedPlayer?.channel==='group' || !!mapQuestion(get('prompt').value);
   const readOnly=training&&(state.waitingForAnswer||state.dispatchLocked||discussion);
-  const practice=training&&!readOnly ? currentSession()+(assigning?'-practice':'-direct') : undefined;
+  const practice=!opening&&training&&!readOnly ? currentSession()+(assigning?'-practice':'-direct') : undefined;
   if(practiceSession!==practice) {
     practiceSession=practice;
     get('control').checked=!!practice;
   }
-  get('control').parentElement.hidden=opening&&readOnly;
-  get('control').disabled=readOnly||state.dispatchLocked;
-  get('control-text').textContent=opening?'允许本次重抽或定制人选':'允许本次操作游戏';
-  get('task-count').hidden=!opening||readOnly||state.dispatchLocked;
-  get('task-rolls').disabled=get('task-count').hidden||!get('control').checked;
+  get('control').parentElement.hidden=!!opening;
+  get('control').disabled=!!opening||readOnly||state.dispatchLocked;
+  get('task-count').hidden=!opening||state.waitingForAnswer||state.dispatchLocked||assigning&&get('lesson-wait').checked;
+  get('task-rolls').disabled=get('task-count').hidden;
   get('scripts').parentElement.hidden=get('rollback-help').hidden=get('memory-note').hidden=opening;
   document.querySelector('#composer .suggestions').hidden=opening;
   get('duty').hidden=opening;
   get('prompt').placeholder=opening?'例如，按我讲解的标准筛选第 2 位复制人，并说明取舍。':'例如，检查复制人的状态，列出需要优先处理的问题。';
   get('scripts').disabled=readOnly||(training&&!assigning)||!state.game?.sandbox||state.busy||state.sending;
   if(training&&!assigning)get('scripts').checked=false;
-  if(readOnly||state.dispatchLocked)get('control').checked=get('scripts').checked=false;
+  if(opening||readOnly||state.dispatchLocked)get('control').checked=get('scripts').checked=false;
   get('assistant-role').textContent=assigning?'游戏助手 · 本次任务与约束':'想让助手做什么？';
   const developer=soloTraining(p)?'':get('developer-task').value.trim();
   const size=get('prompt').value.trim().length+developer.length;
@@ -705,7 +697,7 @@ function update() {
   get('submit').title = state.busy && !get('replace-task').checked ? '游戏正在执行任务' : '';
   get('submit').textContent = assigning ? '派发任务 ↗' : get('replace-task').checked ? '替换任务 ↗' : directChat(p)?'发送给助手':'发送任务 ↗';
   get('permission-hint').classList.toggle('warn', get('control').checked);
-  get('permission-hint').textContent = opening?(readOnly?'可讨论人选和星图方案，不授权改动人选。':'每次只调整一人，连续重抽计一次调用。限时在新游戏设置中调整。启程由你确认。'):get('control').checked
+  get('permission-hint').textContent = opening?'定制和重抽共用调用次数，每次调整一人。连续筛选计一次，限时在新游戏设置中调整。启程由你确认。':get('control').checked
     ? '将允许修改当前存档和监测规则。停止任务不会撤销已下达的操作。'
     : practice?'本轮已取消操作权限，只读游戏。':'默认只读。每项任务独立执行。';
 }
@@ -1048,13 +1040,13 @@ async function refresh() {
       sessionStorage.setItem('oni-setup-notice',result.setupNotice.id);
     }
     if(state.platform?.newGame!==result.platform?.newGame&&(state.platform?.newGame||result.platform?.newGame)){
-      get('allow-reroll').checked=get('assign').checked=get('control').checked=get('lesson-wait').checked=false;
+      get('assign').checked=get('control').checked=get('lesson-wait').checked=false;
       get('chat-text').value='';
       chat.drafts.clear();chat.attachment=undefined;chat.read.clear();
     }
     if(state.platform?.saveId!==result.platform?.saveId){
       chat.mode=undefined;
-      get('control').checked=get('assign').checked=get('allow-reroll').checked=false;
+      get('control').checked=get('assign').checked=false;
       archive.clear();ended.clear();chat.last='';chat.rows=[];get('chat-history').replaceChildren();
     }
     if(soloTraining(result.platform)!==soloTraining()) {
@@ -1247,13 +1239,13 @@ get('composer').onsubmit = async (event) => {
     const source = !state.platform?.newGame && !dispatch && selectedPlayer?.text === prompt ? { messageId: selectedPlayer.id } : { prompt };
     const result = await api(ONI_API.run, {
       ...source,dispatch,session:currentSession(),
-      timeoutSeconds:state.platform?.newGame&&get('control').checked?get('filter-seconds').valueAsNumber:undefined,
-      maxCalls:state.platform?.newGame&&get('control').checked?rolls('task-rolls'):undefined,
+      timeoutSeconds:state.platform?.newGame&&!get('task-count').hidden&&!get('timeout-row').hidden?get('filter-seconds').valueAsNumber:undefined,
+      maxCalls:state.platform?.newGame&&!get('task-count').hidden?rolls('task-rolls'):undefined,
       replace: get('replace-task').checked ? state.running : undefined,
       model: get('model').value,
       screener: get('screener').value || undefined,
       librarian: get('librarian').value || undefined,
-      control: get('control').checked,
+      control: state.platform?.newGame?undefined:get('control').checked,
       scripts: get('scripts').checked,
     });
     state.selected = result.waiting?'':result.id;

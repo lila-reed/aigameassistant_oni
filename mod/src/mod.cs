@@ -23,6 +23,7 @@ namespace Lila.OniMcp
         public override void OnLoad(Harmony harmony)
         {
             base.OnLoad(harmony);
+            WindowsExit.Install();
             try
             {
                 string folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lila.OniMcp");
@@ -273,12 +274,14 @@ namespace Lila.OniMcp
                     }
                     if (server.load.Phase == "playing" && clock != null && speed != null)
                     {
-                        GameApi.ObserveClock(clock.GetTimeAsDouble());
-                        CrewAudit.Observe(clock.GetTimeAsDouble());
+                        double simSeconds = clock.GetTimeAsDouble();
+                        GameApi.ObserveClock(simSeconds);
+                        CrewAudit.Observe(simSeconds);
                         if (server.bridge.replay.log.Session == null) ReplayGame.Tick();
                         if (RollbackGame.Tick()) return;
                         SampleIncidents(server.bridge);
                         server.bridge.Pump(api, true);
+                        StockMonitor.Tick(now, simSeconds);
                         ChatWindow.Tick();
                     }
                     server.latest = clock == null || speed == null || Grid.WidthInCells <= 0 || Grid.HeightInCells <= 0
@@ -454,6 +457,9 @@ namespace Lila.OniMcp
                 TimerObserver.Reset();
                 CropMeter.Reset("unload");
                 RollbackGame.Clear();
+                StockMonitor.Clear();
+                ShortagePlanning.Clear();
+                DashboardInventory.Clear();
                 ChatWindow.Reset();
                 crew = new CrewSignals();
                 CrewAudit.Reset();

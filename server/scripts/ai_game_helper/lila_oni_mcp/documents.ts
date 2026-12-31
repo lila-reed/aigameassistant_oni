@@ -126,7 +126,8 @@ export class DocumentLibrary {
   }
 
   /** 按标题、关键字和摘要搜索，正文和文件路径不会进入候选或结果。 */
-  search(query: string, dimensions?: Engineering['dimensions'], allowed?: (id: string, guidance?: DocumentGuidance) => boolean): Array<DocumentIndexEntry & { managed?: true; guidance?: DocumentGuidance }> {
+  search(query: string, dimensions?: Engineering['dimensions'], allowed?: (id: string, guidance?: DocumentGuidance) => boolean,
+    purpose:SearchPurpose='lookup'): Array<DocumentIndexEntry & { managed?: true; guidance?: DocumentGuidance }> {
     if (typeof query !== 'string') throw new Error('检索词必须是文本');
     if (query.length > 160) throw new Error('检索词不能超过 160 字');
     if (!query.trim()) return [];
@@ -138,7 +139,7 @@ export class DocumentLibrary {
       const actual=ENGINEERING.safeParse(metadata.engineering);
       return actual.success && matchesDimensions(actual.data.dimensions,dimensions);
     });
-    const matches=dimensions && query.trim()==='列表' ? eligible.slice(0,8) : rankDocuments(query,eligible);
+    const matches=dimensions && query.trim()==='列表' ? eligible.slice(0,8) : rankDocuments(query,eligible,undefined,purpose);
     return matches.map(entry => {
       const { managedMetadata: _metadata, ...publicEntry } = entry;
       return entry.managedMetadata ? { ...publicEntry, managed: true as const, ...publicGuidance(entry.managedMetadata) } : publicEntry;
@@ -149,7 +150,7 @@ export class DocumentLibrary {
   reader(allowed: (id:string, guidance?:DocumentGuidance)=>boolean = (_, guidance) =>
     guidance?.difficulty === 'all' && !guidance.environment.some(condition=>/沙盒实验|仅沙盒/.test(condition))): Pick<DocumentLibrary,'search'|'read'> {
     return {
-      search:(query,dimensions)=>this.search(query,dimensions,allowed),
+      search:(query,dimensions,_,purpose)=>this.search(query,dimensions,allowed,purpose),
       read:id=>{
         const doc=this.read(id);
         if(doc.managed && !allowed(doc.id,doc.guidance))throw Error('当前存档不满足文档适用条件');
@@ -635,36 +636,58 @@ function serializeIndex(entries: StoredDocumentEntry[]) {
   return JSON.stringify(entries, null, 2) + '\n';
 }
 
-/** 玩家索引与随包手册共用权重。只在候选集排序，不扫描 Markdown。 */
-export function rankDocuments<T extends DocumentIndexEntry & { blueprints?: readonly string[] }>(query: string, entries: readonly T[], boost?: (entry:T)=>number): T[] {
-  const normalized = query.trim().toLocaleLowerCase();
-  if (!normalized) return [];
-  const terms = tokens(normalized);
-  return entries.map(entry => {
-    const scoreField = (value: string, exact: number, weight: number) => {
-      const text = value.toLocaleLowerCase();
-      const words = tokens(text);
-      let valueScore = text.includes(normalized) ? exact : 0;
-      for (const term of terms) if (words.has(term)) valueScore += weight;
-      return valueScore;
-    };
-    const score = scoreField(entry.title, 100, 12) + scoreField([...entry.keywords, ...(entry.blueprints ?? [])].join(' '), 80, 8)
-      + scoreField(entry.summary, 35, 2) + (entry.id === normalized ? 10000 : entry.title.toLocaleLowerCase()===normalized ? 6000 :
-        entry.keywords.some(keyword=>keyword.toLocaleLowerCase()===normalized) ? 3000 : 0) + (boost?.(entry) ?? 0);
-    return { entry, score };
-  }).filter(row => row.score > 0)
-    .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
-    .slice(0, 8).map(row => row.entry);
-}
-
-function tokens(text: string): Set<string> {
-  const result = new Set<string>();
-  const words = text.match(/[\p{Script=Han}]+|[a-z0-9_-]+/giu) ?? [];
-  for (const word of words) {
-    const value = word.toLocaleLowerCase();
-    if (!/^[\p{Script=Han}]+$/u.test(value) || value.length < 2) result.add(value);
-    else for (let index = 1; index < value.length; index++) result.add(value.slice(index - 1, index + 1));
+/** 忽略询问方式，保留资源、地点和条件。英文标识按完整词匹配，中文用相邻双字容忍简称。 */
+function queryTerms(text: string) {
+  const subject = text.toLowerCase()
+    .replace(/(?:请问|我应该|我该|怎样|如何|怎么|哪里|哪儿|哪种方式|才能|可以|能够|获取|获得|找到|弄到|有哪些|[呢吗呀])+/g, ' ')
+    .replace(/(?:^|[\s，、])在(?=[\p{Script=Han}]{2})/gu, ' ')
+    .replace(/(星|星体|行星)上(?=[\s，、]|$)/g, '$1 ');
+  const terms = new Set<string>();
+  for (const value of subject.match(/[\p{Script=Han}]+|[a-z0-9_-]+/gu) ?? []) {
+    if (value.length < 2 || /^[a-z0-9_-]/.test(value)) terms.add(value);
+    else for (let i = 1; i < value.length; i++) terms.add(value.slice(i - 1, i + 1));
   }
-  return result;
+  return [...terms];
 }
 
+function matchesTerm(text: string, term: string) {
+  if (/^\p{Script=Han}/u.test(term)) return text.includes(term);
+  return text.split(/[^a-z0-9_-]+/).includes(term);
+}
+
+/** quick 只对完整覆盖查询词项的唯一短文交付正文。 */
+export function matchesAllQueryTerms(query: string, entry: DocumentIndexEntry) {
+  const terms = queryTerms(query);
+  const text = [entry.title, ...entry.keywords, entry.summary].join(' ').toLowerCase();
+  return terms.length > 0 && terms.every(term => matchesTerm(text, term));
+}
+
+/** 终审用整段候选稿查重，需召回局部重叠的资料。玩家查阅用短关键词，优先完整覆盖。 */
+export type SearchPurpose='lookup'|'review';
+export function rankDocuments<T extends DocumentIndexEntry & { blueprints?: readonly string[] }>(query: string, entries: readonly T[], boost?: (entry:T)=>number, purpose:SearchPurpose='lookup'): T[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return [];
+  const terms = queryTerms(normalized);
+  const rows = entries.map(entry => {
+    const title = entry.title.toLowerCase();
+    const keywords = [...entry.keywords, ...(entry.blueprints ?? [])].join(' ').toLowerCase();
+    const summary = entry.summary.toLowerCase();
+    const exact = entry.id.toLowerCase() === normalized ? 10000 : title === normalized ? 6000 :
+      entry.keywords.some(keyword => keyword.toLowerCase() === normalized) ? 3000 : 0;
+    const section = boost?.(entry) ?? 0;
+    let count = 0, points = 0;
+    for (const term of terms) {
+      const weight = matchesTerm(title,term) ? 12 : matchesTerm(keywords,term) ? 8 : matchesTerm(summary,term) ? 2 : 0;
+      if (weight) { count++; points += weight; }
+    }
+    const phrase = title.includes(normalized) ? 100 : keywords.includes(normalized) ? 82 : summary.includes(normalized) ? 24 : 0;
+    const coverage = count / Math.max(1, terms.length);
+    const full = !!(exact || section || phrase || (count && count === terms.length));
+    return {entry, full, coverage, score:exact + section + phrase + 45 * coverage + points};
+  });
+  // 有完整多词命中时不再拿只匹配星名、某一材料或相邻双字的文章凑数。
+  const precise = terms.length > 1 && rows.some(row => row.full);
+  return rows.filter(row => purpose==='review' ? row.score>0 : row.full || (!precise && row.coverage >= 0.5))
+    .sort((a,b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
+    .slice(0,8).map(row => row.entry);
+}

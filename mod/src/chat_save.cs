@@ -17,6 +17,7 @@ namespace Lila.OniMcp
                 var bridge = Mod.Bridge;
                 var bytes = bridge.identity.Attach(__result, SaveGame.Instance?.BaseName, GameClock.Instance?.GetTimeAsDouble());
                 bytes = bridge.chat.Attach(bytes);
+                bytes = StockMonitor.Rules.Attach(bytes);
                 header.headerSize = bytes.Length;
                 __result = bytes;
             }
@@ -34,6 +35,7 @@ namespace Lila.OniMcp
             var chat = Mod.Bridge?.chat;
             if (chat == null) return;
             chat.Clear();
+            StockMonitor.Clear();
             Mod.Bridge?.identity.ClearSave();
             RollbackGame.LoadingFile(filename,__result);
             if (!__result) return;
@@ -48,6 +50,7 @@ namespace Lila.OniMcp
                     byte[] header = file.ReadBytes(size);
                     chat.Restore(header);
                     Mod.Bridge?.identity.Loaded(header, SaveGame.Instance?.BaseName);
+                    StockMonitor.Rules.Restore(header);
                     UnityEngine.Debug.Log("[Lila.OniMcp] Restored messages=" + chat.Entries.Count);
                 }
             }

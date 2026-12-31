@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { AgentTool } from '@aigameassistant/sdk';
-import { DocumentLibrary } from './documents.js';
+import { DocumentLibrary, matchesAllQueryTerms } from './documents.js';
 import { DIMENSIONS } from './engineering.js';
 import { EDITION, blueprintProfile } from './content_packs.js';
 import { BOOK_ID, BUILTIN_ID, handbook, readBuiltin, searchDocuments } from './handbook.js';
@@ -57,7 +57,8 @@ export function documentResult(input: unknown, library: Pick<DocumentLibrary,'se
         const key=query.toLocaleLowerCase();
         const short=matches.filter(row=>!BOOK_ID.test(row.id));
         const exact=short.filter(row=>row.id===key || row.title.toLocaleLowerCase()===key);
-        const candidates=exact.length?exact:short.filter(row=>row.keywords.some(term=>term.toLocaleLowerCase()===key));
+        const exactKeywords=short.filter(row=>row.keywords.some(term=>term.toLocaleLowerCase()===key));
+        const candidates=exact.length?exact:exactKeywords.length?exactKeywords:short.filter(row=>matchesAllQueryTerms(query,row));
         if(candidates.length===1){
           const match=candidates[0];
           if(match.id.startsWith('tip_'))return {ok:true,data:{...readBuiltin(match.id),complete:true}};

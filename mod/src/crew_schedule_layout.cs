@@ -7,6 +7,23 @@ namespace Lila.OniMcp
     /// <summary>Pure 24-hour default-layout transformation for travel-aware schedule extensions.</summary>
     internal static class CrewScheduleLayout
     {
+        /// <summary>生成以睡眠开始时刻为基准的均匀轮班，每班休闲紧接在睡眠之前。</summary>
+        internal static string[][] BuildPlan(int shifts, int firstSleep, int sleepBlocks, int recreationBlocks)
+        {
+            if (shifts != 4 && shifts != 6 && shifts != 8) throw new ArgumentOutOfRangeException(nameof(shifts));
+            if (firstSleep < 0 || firstSleep > 23) throw new ArgumentOutOfRangeException(nameof(firstSleep));
+            if (sleepBlocks < 2 || sleepBlocks > 8) throw new ArgumentOutOfRangeException(nameof(sleepBlocks));
+            if (recreationBlocks < 2 || recreationBlocks > 8 || sleepBlocks + recreationBlocks >= 24)
+                throw new ArgumentOutOfRangeException(nameof(recreationBlocks));
+            return Enumerable.Range(0, shifts).Select(shift => {
+                int sleepStart = (firstSleep + shift * (24 / shifts)) % 24;
+                var blocks = Enumerable.Repeat("Worktime", 24).ToArray();
+                for (int i = 1; i <= recreationBlocks; i++) blocks[(sleepStart - i + 24) % 24] = "Recreation";
+                for (int i = 0; i < sleepBlocks; i++) blocks[(sleepStart + i) % 24] = "Sleep";
+                return blocks;
+            }).ToArray();
+        }
+
         internal static bool TryTaggedOrigin(string name, string prefix, out string signature)
         {
             signature = null;

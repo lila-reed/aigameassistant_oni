@@ -10,6 +10,8 @@ export const ONI_API = Object.freeze({
   speech: '/speech',
   audio: '/audio',
   state: '/state',
+  dashboard: '/dashboard',
+  stockMonitor: '/dashboard/monitor',
   journal: '/journal',
   messages: '/messages',
   platform: '/platform',

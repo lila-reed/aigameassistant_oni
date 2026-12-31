@@ -74,7 +74,8 @@ namespace Lila.OniMcp
             {
                 var choices=MaterialSelector.GetValidMaterials(new Tag(def.MaterialCategory[i]),!instant);
                 string name=(string)materials[i];
-                if(!choices.Any(t=>t.Name==name)) throw new ArgumentException(id+" 建材不可用 "+name);
+                if(!choices.Any(t=>t.Name==name) || (!instant && !DiscoveredResources.Instance.IsDiscovered(new Tag(name))))
+                    throw new ArgumentException(id+" 建材不可用或尚未发现 "+name);
                 tags.Add(choices.First(t=>t.Name==name));
             }
             if(ElementLoader.GetElement(tags[0])==null) throw new ArgumentException(id+" 主材无效");

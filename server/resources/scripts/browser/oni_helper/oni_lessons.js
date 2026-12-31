@@ -99,7 +99,7 @@ export function setupLessons(state,api,refresh,selectChannel) {
       item.feedback&&'最近评价\n'+item.feedback].filter(Boolean).join('\n\n');
     get('lesson-hint').textContent=canRetry && !available?'开始或续做需要原档训练模式、助手及所选参与者在线。':
       waiting?(p?.newGame?'通过助手私聊讲解，准备好后点击「开始答题」或「开始实践」。':'通过通讯区讲解知识或发送蓝图，准备好后点击「开始答题」或「开始实践」。'):
-      review?'只有验收通过或中止才能结束任务。实践续做默认允许操作，可取消勾选。':'评价随时可发，不改变任务状态。';
+      review?(p?.newGame?'开局续做可直接定制或重抽人选。':'只有验收通过或中止才能结束任务。实践续做默认允许操作，可取消勾选。'):'评价随时可发，不改变任务状态。';
     get('lesson-permissions').hidden=!canRetry||item.type==='theory';
     const round=canRetry&&item.type==='practice' ? item.id+':'+item.rounds : undefined;
     if(practiceRound!==round) {
@@ -107,7 +107,7 @@ export function setupLessons(state,api,refresh,selectChannel) {
       control.checked=!!round;
     }
     scripts.parentElement.hidden=!!p?.newGame;
-    get('retry-label').textContent=p?.newGame?'本轮允许重抽':'本轮允许操作游戏';
+    control.parentElement.hidden=!!p?.newGame;
     get('retry-count').hidden=!p?.newGame;
     scripts.disabled=!!p?.newGame||!state.game?.sandbox;
     if(scripts.disabled)scripts.checked=false;
@@ -157,9 +157,9 @@ export function setupLessons(state,api,refresh,selectChannel) {
     try {
       const result=await api(ONI_API.assessment,{id:item.id,revision:item.revision,op,text:text.value,
         developerAction:action.value||undefined,...(op==='retry'?{session:state.platform.newGame?state.platform.session:state.game.memorySession,
-        timeoutSeconds:state.platform.newGame&&control.checked?get('filter-seconds').valueAsNumber:undefined,
-        maxCalls:state.platform.newGame&&control.checked?get('retry-rolls').valueAsNumber:undefined,
-        control:control.checked,scripts:scripts.checked,model:get('model').value,librarian:get('librarian').value||undefined}:{})});
+        timeoutSeconds:state.platform.newGame&&item.type==='practice'?get('filter-seconds').valueAsNumber:undefined,
+        maxCalls:state.platform.newGame&&item.type==='practice'?get('retry-rolls').valueAsNumber:undefined,
+        control:state.platform.newGame?undefined:control.checked,scripts:scripts.checked,model:get('model').value,librarian:get('librarian').value||undefined}:{})});
       if(op==='retry')state.selected=result.id;
       reset();
       note.textContent=op==='abort'?'任务已中止。已发出的游戏订单保留。':'已提交到任务派发信道。';

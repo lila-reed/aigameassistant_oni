@@ -10,7 +10,7 @@ namespace Lila.OniMcp
     internal static class McpProtocol
     {
         /// <summary>宿主用此版本识别可用的桥接操作。</summary>
-        internal const string MOD_VERSION = "0.48.0";
+        internal const string MOD_VERSION = "0.55.0";
         /// <summary>仅本机开发宿主可调用原生开局选择。</summary>
         private const string DRAFT = "oni_starting_crew";
         internal const string NEW = "oni_new_game";
@@ -34,7 +34,7 @@ namespace Lila.OniMcp
 
         /// <summary>用于 MCP 工具发现的输入约束。游戏动态参数由 oni_catalog 给出。</summary>
         private static readonly string[] EXTENSIONS = { "oni_catalog", "oni_query", "oni_history", "oni_record", "oni_execute", "oni_watch", "oni_watches", "oni_unwatch", "oni_events",
-            "oni_rollback","oni_assist", "oni_platform", "oni_messages", "oni_send_message", "oni_training", "oni_task_status", "oni_ui", "oni_test_reply", "oni_screenshot", "oni_alert", "oni_test_confirm", "oni_blueprint", "oni_test_blueprint" };
+            "oni_rollback","oni_assist", "oni_platform", "oni_messages", "oni_send_message", "oni_training", "oni_task_status", "oni_ui", "oni_test_reply", "oni_screenshot", "oni_alert", "oni_test_confirm", "oni_stock_monitor", "oni_blueprint", "oni_test_blueprint" };
 
         /// <summary>构造扩展工具的输入描述。</summary>
         private static object Extended(string name, string description, string properties, params string[] required) => new
@@ -137,7 +137,7 @@ namespace Lila.OniMcp
                             Extended("oni_unwatch", "Remove a watch by id. Requires X-ONI-Control.", "{guard:{type:'object'},id:{type:'string'}}", "id"),
                             Extended("oni_events", "Replay up to 32 events after a cursor. Check session, next and gap. Requires X-ONI-Control.", "{after:{type:'integer',minimum:0}}"),
                             Extended("oni_messages", "Read the last 100 messages per channel in the current colony, current mode and developer participation policy. Includes platformVersion and chatRevision for polling.", "{}"),
-                            Extended("oni_platform", "Host only. Apply mode, refresh online leases and silently backfill messages for the exact session and save. Legacy takeover values resolve to standby; training remains available. developerParticipation defaults to true for training message synchronization.", "{session:{type:'string'},saveId:{type:'string'},mode:{enum:['standby','assist','training','takeover']},ai:{type:'boolean'},developer:{type:'boolean'},developerParticipation:{type:'boolean'},busy:{type:'boolean'},ack:{type:'string'},migrated:{type:'boolean'},messages:{type:'array',maxItems:20,items:{type:'object'}}}", "session","saveId","mode","ai","developer"),
+                            Extended("oni_platform", "Host only. Apply mode, refresh online leases and silently backfill messages for the exact session and save. Legacy takeover values resolve to standby; training remains available. developerParticipation defaults to false for training message synchronization.", "{session:{type:'string'},saveId:{type:'string'},mode:{enum:['standby','assist','training','takeover']},ai:{type:'boolean'},developer:{type:'boolean'},developerParticipation:{type:'boolean'},busy:{type:'boolean'},ack:{type:'string'},migrated:{type:'boolean'},messages:{type:'array',maxItems:20,items:{type:'object'}}}", "session","saveId","mode","ai","developer"),
                             Extended("oni_send_message", "Deliver a session-bound chat, assignment, report or player feedback. Dispatch feedback remains available in every mode.", "{channel:{type:'string',enum:['player-ai','player-dev','ai-dev','group','dispatch']},sender:{type:'string',enum:['player','assistant','developer']},kind:{type:'string',enum:['chat','assignment','report','feedback']},taskId:{type:'string'},session:{type:'string'},id:{type:'string'},guard:{type:'object'},text:{type:'string',minLength:1,maxLength:1000}}", "text"),
                             Extended("oni_training", "Host feedback only: toggle training feedback with enabled, or deliver text with the current session. Requires X-ONI-Control.", "{enabled:{type:'boolean'},text:{type:'string',minLength:1,maxLength:1000},session:{type:'string'}}"),
                             Extended("oni_task_status", "Host only. Refresh transient agent task status, no chat or history.", "{id:{type:'string'},phase:{enum:['start','update','end']},text:{type:'string',maxLength:48}}", "id","phase"),
@@ -148,6 +148,7 @@ namespace Lila.OniMcp
                             Extended("oni_ui", "Inspect the local UI or show a tab. Local sandbox test clicks require the current session.", "{open:{type:'boolean'},tab:{enum:['chat','operations','watches','events','history','blueprint']},click:{type:'string'},session:{type:'string'}}"),
                             Extended("oni_alert", "Show one in-game acknowledgment dialog for an important reminder.", "{guard:{type:'object'},text:{type:'string',minLength:1,maxLength:240}}", "text"),
                             Extended("oni_test_confirm", "Local test only: acknowledge the assistant's own dialog.", "{}"),
+                            Extended("oni_stock_monitor", "Local player dashboard only. Configure per-world stock, food or spare battery alerts, or the global plan-when-short option. Requires current session and revision.", "{session:{type:'string'},revision:{type:'integer',minimum:0},op:{enum:['set','remove','enabled','planning']},id:{type:'string'},world:{type:'integer',minimum:0},metric:{enum:['amount','total','foodKcal','batteryJ']},item:{type:'string'},comparison:{enum:['lt','gt']},threshold:{type:'number',minimum:0},enabled:{type:'boolean'}}", "session","revision","op"),
                             Extended("oni_test_reply", "Local testing only. Fill the player's input and click Send. Never expose to agents.", "{text:{type:'string',minLength:1,maxLength:1000}}", "text"),
                             Extended("oni_screenshot", "Request a game screenshot and return its local PNG path.", "{}"),
                             Extended("oni_blueprint", "Read the player's explicitly shared regional blueprint in this world. Requires X-ONI-Control.", "{}"),
