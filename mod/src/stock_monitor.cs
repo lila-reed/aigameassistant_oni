@@ -75,7 +75,7 @@ namespace Lila.OniMcp
             return value.ToString("G7", CultureInfo.InvariantCulture);
         }
 
-        private static string Line(McpStockRules.Rule rule)
+        private static string Line(McpStockRules.Rule rule, out string summary)
         {
             var world = FindWorld(rule.World);
             string place = world?.GetComponent<ClusterGridEntity>()?.Name ?? world?.worldName ?? ("地点 " + rule.World);
@@ -87,6 +87,7 @@ namespace Lila.OniMcp
                 name = Plain(name) + (rule.Metric == "amount" ? "可用量" : "总量");
             }
             else if (rule.Metric == "batteryJ") { name = "仿生备用电量"; unit = "J"; }
+            summary = name + (rule.Comparison == "lt" ? "低于" : "超过") + Number(rule.Threshold) + " " + unit;
             return Plain(place) + " · " + name + " " + Number(rule.Value.Value) + " " + unit +
                 (rule.Comparison == "lt" ? "，低于 " : "，超过 ") + Number(rule.Threshold) + " " + unit;
         }
@@ -120,18 +121,21 @@ namespace Lila.OniMcp
                 if (hit) Mod.Bridge.attention.PlayerControl();
                 var speed = SpeedControlScreen.Instance;
                 if (!speed.IsPaused) speed.Pause(false);
-                if (NativeAlert.Visible || RollbackGame.Pending) return;
                 var lines = new List<string>();
+                string summary = null;
                 int length = 0;
                 foreach (var rule in pending)
                 {
-                    string line = Line(rule);
+                    string line = Line(rule, out string label);
+                    if (summary == null) summary = label;
                     if (length + line.Length > 190 || lines.Count == 4) break;
                     lines.Add(line);
                     length += line.Length + 1;
                 }
                 if (pending.Count > lines.Count) lines.Add("另有 " + (pending.Count - lines.Count) + " 项，请查看殖民地看板。");
                 string text = string.Join("\n", lines);
+                if (speed.IsPaused) PauseNotice.Show(text, summary);
+                if (NativeAlert.Visible || RollbackGame.Pending) return;
                 NativeAlert.Show(new JObject { ["text"] = text }, "库存预警 · 游戏已暂停");
                 lastReport = text;
                 lastSeconds = GameClock.Instance.GetTimeAsDouble();

@@ -25,6 +25,42 @@ namespace Lila.OniMcp
         /// <summary>按调用方提供的编号管理。</summary>
         private readonly Dictionary<string, Rule> rules = new Dictionary<string, Rule>();
 
+        /// <summary>常用指标显示中文，其他分组保留精确的定位条件。</summary>
+        internal static string DescribeRule(JToken spec, bool compact = false)
+        {
+            var query = spec["query"];
+            string group = (string)query["group"];
+            string path = (string)spec["path"];
+            string field = group + " · " + path;
+            if (group == "status")
+            {
+                switch (path)
+                {
+                    case "cycle": field = "周期"; break;
+                    case "paused": field = "暂停状态"; break;
+                    case "duplicants": field = "复制人数"; break;
+                    case "timeSeconds": field = "模拟秒数"; break;
+                    case "speed": field = "速度档位"; break;
+                }
+            }
+            else if (group == "resources" && path == "amount") field = "可用资源 · " + (string)query["tag"];
+            else if (compact) field = path;
+            else field = query.ToString(Newtonsoft.Json.Formatting.None) + "\n" + path;
+            string op;
+            switch ((string)spec["op"])
+            {
+                case "lt": op = "<"; break;
+                case "lte": op = "≤"; break;
+                case "gt": op = ">"; break;
+                case "gte": op = "≥"; break;
+                case "ne": op = "≠"; break;
+                default: op = "="; break;
+            }
+            var value = spec["value"];
+            string target = value.Type == JTokenType.Boolean ? ((bool)value ? "是" : "否") : value.ToString();
+            return field + " " + op + " " + target;
+        }
+
         /// <summary>字段路径以点分段，数组使用非负下标。</summary>
         private static JToken Value(IMcpGame game, JObject spec, out bool available)
         {
@@ -134,6 +170,8 @@ namespace Lila.OniMcp
                         {
                             data["result"] = action == "pause" ? game.Execute("pause", new JObject())
                                 : game.Execute("speed", new JObject { ["level"] = 1 });
+                            if (action == "pause" && (bool?)data["result"]?["paused"] == true)
+                                game.ShowPauseReason(DescribeRule(spec, compact: true) + "（" + pair.Key + "）");
                         }
                         catch (Exception e) { data["error"] = e.Message; }
                         activity.Record(action == "pause" ? "自动暂停" : "自动调至一档", pair.Key, (string)data["error"]);

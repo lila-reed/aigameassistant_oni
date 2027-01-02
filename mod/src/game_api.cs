@@ -40,6 +40,8 @@ namespace Lila.OniMcp
     /// <summary>仅在 Unity 主线程构造标量快照及调用玩家操作。</summary>
     internal sealed class GameApi : IMcpGame
     {
+        public void ShowPauseReason(string reason) => PauseNotice.Show(reason);
+
         /// <summary>公开的视图和控制动作。</summary>
         private static readonly Dictionary<string, HashedString> overlays = new Dictionary<string, HashedString>
         {

@@ -289,7 +289,12 @@ namespace Lila.OniMcp
                 if (!(bool)status["paused"])
                 {
                     pausedByRisk = (bool)game.Execute("pause", new JObject())["paused"];
-                    if (pausedByRisk) bridge.activity.Record("紧急暂停", (string)critical["summary"]);
+                    if (pausedByRisk)
+                    {
+                        string reason = (string)critical["summary"];
+                        bridge.activity.Record("紧急暂停", reason);
+                        game.ShowPauseReason(reason);
+                    }
                 }
                 foreach (var v in incidents.Values.Where(v => (int)v["priority"] == 1)) v["paused"] = true;
             }

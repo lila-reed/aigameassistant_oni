@@ -18,6 +18,7 @@ namespace Lila.OniMcp
         JObject Read(JObject query);
         /// <summary>执行一项已知操作。</summary>
         JObject Execute(string action, JObject args);
+        void ShowPauseReason(string reason);
     }
 
     /// <summary>会话无关的主线程调度器，所有游戏调用只在 Pump 中执行。</summary>

@@ -457,6 +457,7 @@ namespace Lila.OniMcp
                 TimerObserver.Reset();
                 CropMeter.Reset("unload");
                 RollbackGame.Clear();
+                PauseNotice.Clear();
                 StockMonitor.Clear();
                 ShortagePlanning.Clear();
                 DashboardInventory.Clear();

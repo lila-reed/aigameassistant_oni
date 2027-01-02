@@ -364,41 +364,6 @@ namespace Lila.OniMcp
             foreach (Transform child in content) Destroy(child.gameObject);
         }
 
-        /// <summary>常用指标显示中文，其他分组保留精确的定位条件。</summary>
-        private static string DescribeRule(JToken spec)
-        {
-            var query = spec["query"];
-            string group = (string)query["group"];
-            string path = (string)spec["path"];
-            string field = group + " · " + path;
-            if (group == "status")
-            {
-                switch (path)
-                {
-                    case "cycle": field = "周期"; break;
-                    case "paused": field = "暂停状态"; break;
-                    case "duplicants": field = "复制人数"; break;
-                    case "timeSeconds": field = "模拟秒数"; break;
-                    case "speed": field = "速度档位"; break;
-                }
-            }
-            else if (group == "resources" && path == "amount") field = "可用资源 · " + (string)query["tag"];
-            else field = query.ToString(Newtonsoft.Json.Formatting.None) + "\n" + path;
-            string op;
-            switch ((string)spec["op"])
-            {
-                case "lt": op = "<"; break;
-                case "lte": op = "≤"; break;
-                case "gt": op = ">"; break;
-                case "gte": op = "≥"; break;
-                case "ne": op = "≠"; break;
-                default: op = "="; break;
-            }
-            var value = spec["value"];
-            string target = value.Type == JTokenType.Boolean ? ((bool)value ? "是" : "否") : value.ToString();
-            return field + " " + op + " " + target;
-        }
-
         /// <summary>切换右栏时保留对话和输入草稿。</summary>
         private void SelectTab(bool history, int offset = 0)
         {
@@ -521,7 +486,7 @@ namespace Lila.OniMcp
                 string state = (bool)rule["fault"] ? "异常" : (bool)rule["active"] ? "已满足" : "监测中";
                 string action = (string)spec["action"];
                 top = Row(area, top, state + "   " + (string)spec["id"],
-                    DescribeRule(spec) + "\n"
+                    McpWatches.DescribeRule(spec) + "\n"
                     + (action == "pause" ? "自动暂停" : action == "slow" ? "调至一档" : "仅通知")
                     + ((bool?)spec["once"] == true ? " · 一次" : ""), GREEN);
             }
